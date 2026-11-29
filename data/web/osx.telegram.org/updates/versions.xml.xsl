@@ -6,6 +6,13 @@
 <item>
 <title>Telegram macOS</title>
 <description>• Bug fixes, minor improvements, and more.</description>
+<pubDate>2026-29-11 01:06:44</pubDate>
+<enclosure sparkle:version="283603" sparkle:shortVersionString="13.3.0" sparkle:dsaSignature="MCwCFBqU29HHO9HquA4TdxJzwl0WTiCkAhQH4Gu4FzMYh8hBX4C7Lh/ck6pYmw==" sparkle:edSignature="NdGmRog5I6I3gi9onbkWek24ujVRzEh9UgtHWgAkbgcWvQF5rEJ6zr3RLuhbtYIort5qczcnxdq6eRhxGzXsAQ==" url="https://osx.telegram.org/updates/Telegram-13.3.0.283603.app.zip" length="169002044" forbidden="false" critical="false" environment="updates" fileName="Telegram-13.3.0.283603.app.zip" internalUrl="https://t.me/macos_stable_updates_files/405" dmgName="Telegram-13.3.0.283603.dmg" arm64Url="https://osx.telegram.org/updates/Telegram-13.3.0.283603-arm64-37f2f2d0572c.app.tar.xz" arm64Length="49936360" arm64DsaSignature="MC4CFQC1cwNwAoMtU02geAncsCghtZf2EQIVAIsaOugirkIhq12BC/bgOFVrK+pl" arm64FileName="Telegram-13.3.0.283603-arm64-37f2f2d0572c.app.tar.xz" arm64EdSignature="0nuaDok+VKLxQdwnVyY/YZG4l7qebLZdjnXCoHFoFZ7VUEggO0YimolX6PV4AoHav35vt4lUqANP+39fJ7ZJCg==" arm64InternalUrl="https://t.me/macos_stable_updates_files/403" arm64Delta0From="283602" arm64Delta0CDHash="f3e26146b74e86e43b54c72b837bc8fc96178875" arm64Delta0Url="https://osx.telegram.org/updates/Telegram-13.3.0.283603-arm64-from-283602-bd4dc70f26f9.delta" arm64Delta0Length="2633380" arm64Delta0DsaSignature="MC0CFAkC1n8G9Gc7GZgO4IesyH+vxuKxAhUAm74gn9pks6lXg/WtDvoEb/bNxDQ=" arm64Delta0FileName="Telegram-13.3.0.283603-arm64-from-283602-bd4dc70f26f9.delta" arm64Delta0EdSignature="xaLyIxPEXlCK25qt3yjbC29BK8hx9kGA99zAbW9m3leztOSUMdm5XEwozRjDw/lJKNc2CiRD1ymDhO3N6ZDOCQ==" arm64Delta0InternalUrl="https://t.me/macos_stable_updates_files/407" arm64BcjUrl="https://osx.telegram.org/updates/Telegram-13.3.0.283603-arm64-bcj-36dcbfdfb9e5.app.tar.xz" arm64BcjLength="42846492" arm64BcjDsaSignature="MCwCFGyNld71prkMDDRzh/fHF4Yaovs/AhRxx+BpRPl91rwCBReX4wp7B2AL0g==" arm64BcjFileName="Telegram-13.3.0.283603-arm64-bcj-36dcbfdfb9e5.app.tar.xz" arm64BcjEdSignature="LOYA6cjG4wM2GW9syLdOjbQV4HX2w0vcMRZBTKqwXyf6JhGjEjA9Vzl5BjBWojdZ3grC2vcLid56iz3RrVZGDw==" arm64BcjInternalUrl="https://t.me/macos_stable_updates_files/406" x86_64Url="https://osx.telegram.org/updates/Telegram-13.3.0.283603-x86_64-d3a9992588a7.app.tar.xz" x86_64Length="62176600" x86_64DsaSignature="MC0CFQCcM1/KJVituq1UjbXe6JIMJw0NGAIUOgRwFTmrGG3WUX4y1F4IfEMV5Os=" x86_64FileName="Telegram-13.3.0.283603-x86_64-d3a9992588a7.app.tar.xz" x86_64EdSignature="USaKU9pe/WbEpH76hEpHKd/fUol3TkdoQ2lp7c/EuYBy2iqDi0+di2tOtXe9PK1/ihwK1kFBnCFicd5oFqTXBA==" x86_64InternalUrl="https://t.me/macos_stable_updates_files/404" type="application/octet-stream"/>
+<sparkle:minimumSystemVersion>10.13</sparkle:minimumSystemVersion>
+</item>
+<item>
+<title>Telegram macOS</title>
+<description>• Bug fixes, minor improvements, and more.</description>
 <pubDate>2026-28-11 20:43:17</pubDate>
 <enclosure sparkle:version="283602" sparkle:shortVersionString="13.3.0" sparkle:dsaSignature="MCwCFBL6Mt42Nily8m/NpeWJASFch5M2AhRZT7xc+Le9t36S59ThCcgx+GdIqw==" sparkle:edSignature="r+r7Y4NHObbikeV35xA6jnv/+GElDNrmn16YSeLyTv9WQN7puB/D1cj+o2wylc1cVn7JUpjgF+2mdUVpRvRnBQ==" url="https://osx.telegram.org/updates/Telegram-13.3.0.283602.app.zip" length="169002030" forbidden="false" critical="false" environment="updates" fileName="Telegram-13.3.0.283602.app.zip" internalUrl="https://t.me/macos_stable_updates_files/401" dmgName="Telegram-13.3.0.283602.dmg" arm64Url="https://osx.telegram.org/updates/Telegram-13.3.0.283602-arm64-100a577e4677.app.tar.xz" arm64Length="49935708" arm64DsaSignature="MC0CFD77J/6seoZTsijzAYkMFhLmFRcVAhUA496u05Lyur1DCu7EfPTk7vLkj20=" arm64FileName="Telegram-13.3.0.283602-arm64-100a577e4677.app.tar.xz" arm64EdSignature="Q+LGeaSBEstb3l0r4gy4WLlSQeJKQwA7wWXJdTmginHRL0mYDZ9j77OObMsIeBQVLpZGhdu/HaBh0iepm03UBg==" arm64InternalUrl="https://t.me/macos_stable_updates_files/399" arm64BcjUrl="https://osx.telegram.org/updates/Telegram-13.3.0.283602-arm64-bcj-344af780c647.app.tar.xz" arm64BcjLength="42828740" arm64BcjDsaSignature="MC0CFQDhwPNDIxnRaRkxsmRSmyX5TWnPkQIUMt0JaGVUBpt7CHWV0S118PAEi48=" arm64BcjFileName="Telegram-13.3.0.283602-arm64-bcj-344af780c647.app.tar.xz" arm64BcjEdSignature="PSwYNejbkBQUEMdwnufr7/eDZS/9xLpSm/iKv/yNo940IR55jwGwy2Xuy3JRdtxFliIePrPl8qmnyvZt5jhWAg==" arm64BcjInternalUrl="https://t.me/macos_stable_updates_files/402" x86_64Url="https://osx.telegram.org/updates/Telegram-13.3.0.283602-x86_64-6d063d865229.app.tar.xz" x86_64Length="62178304" x86_64DsaSignature="MCwCFEtbikY6EYAta/zu8mPSjiUbJ0ZiAhQpHsrrP5iPV+V+URX8GQMKqGIVdQ==" x86_64FileName="Telegram-13.3.0.283602-x86_64-6d063d865229.app.tar.xz" x86_64EdSignature="rRmIQFQrqOBP+5y0kuh7A0p+8sgl7yxBWKm5boigoGXLg7lYxndTeduVR7fS5x7kcDItUeJnUgabHjt50E9qBg==" x86_64InternalUrl="https://t.me/macos_stable_updates_files/400" type="application/octet-stream"/>
 <sparkle:minimumSystemVersion>10.13</sparkle:minimumSystemVersion>
@@ -136,16 +143,9 @@
 <enclosure sparkle:version="281562" sparkle:shortVersionString="12.7" sparkle:dsaSignature="MCwCFFXc/FnjRAGOFN/E1ctpodIxJwd8AhQCgMp6BxIHQ+RWUpJF1X0ip2d67w==" url="https://osx.telegram.org/updates/Telegram-12.7.281562.app.zip" length="133129891" forbidden="false" critical="false" environment="updates" fileName="Telegram-12.7.281562.app.zip" internalUrl="https://t.me/macos_stable_updates_files/379" dmgName="Telegram-12.7.281562.dmg" type="application/octet-stream"/>
 <sparkle:minimumSystemVersion>10.13</sparkle:minimumSystemVersion>
 </item>
-<item>
-<title>Telegram macOS</title>
-<description>• Bug fixes, minor improvements, and more.</description>
-<pubDate>2026-18-05 18:57:14</pubDate>
-<enclosure sparkle:version="281496" sparkle:shortVersionString="12.7" sparkle:dsaSignature="MC0CFDtqILcTB4/O/KySTt4DrJ6ylf6NAhUAlRTVN3KCq6FlJxLfrdgsAMThtPg=" url="https://osx.telegram.org/updates/Telegram-12.7.281496.app.zip" length="133137646" forbidden="false" critical="false" environment="updates" fileName="Telegram-12.7.281496.app.zip" internalUrl="https://t.me/macos_stable_updates_files/378" dmgName="Telegram-12.7.281496.dmg" type="application/octet-stream"/>
-<sparkle:minimumSystemVersion>10.13</sparkle:minimumSystemVersion>
-</item>
 </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: DI8tMUgLmLscyx50KE39v7FrEX59rPt0l66/wqvWlsOoxYm5qc40rRLOPUR2Phn4MfB92Ladam1lGvezWFmfDg==
-length: 15654
+edSignature: i18/3E6nLcmzjAFfM2H2b0jxG8VNt2v5mGZfKAsA4DVNU8a6oBE79t1gyrz/XET6dE7v/sW3Vr3ycuwxUrwIAw==
+length: 17722
 -->
