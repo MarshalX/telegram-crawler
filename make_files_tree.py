@@ -30,6 +30,11 @@ mimetypes.add_type('application/octet-stream', '.delta')
 
 PROTOCOL = 'https://'
 ILLEGAL_PATH_CHARS = punctuation.replace('.', '') + whitespace
+ILLEGAL_FILENAME_REGEX = re.compile(
+    r'[<>:"\\|?*\x00-\x1f]|[. ]\Z|'
+    r'^(?=(?:aux|con|conin\$|conout\$|com[1-9]|lpt[1-9]|nul|prn) *(?:[.:]|\Z)).',
+    re.IGNORECASE,
+)
 
 CRAWL_STATUS_CODE_EXCLUSIONS = {
     'webappinternal.telegram.org/botfather',
@@ -1146,7 +1151,8 @@ async def _crawl(url: str, session: httpx.AsyncClient, output_dir: str):
     if is_hashable_only or is_sucking_file:
         ext = '.sha256'
 
-    filename = os.path.join(output_dir, *url_parts) + ext
+    path_parts = [ILLEGAL_FILENAME_REGEX.sub(lambda m: f'%{ord(m[0]):02X}', p) for p in url_parts]
+    filename = os.path.join(output_dir, *path_parts) + ext
     os.makedirs(os.path.dirname(filename), exist_ok=True)
 
     if is_sucking_file or is_hashable_only:

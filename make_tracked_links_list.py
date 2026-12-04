@@ -174,7 +174,9 @@ CRAWL_STATUS_CODE_EXCLUSIONS = {
 }
 
 DIRECT_LINK_REGEX = r'([-a-zA-Z0-9@:%._\+~#]{0,249}' + BASE_URL_REGEX + r')'
-ABSOLUTE_LINK_REGEX = r'([-a-zA-Z0-9@:%._\+~#]{0,248}' + BASE_URL_REGEX + r'\b[-a-zA-Z0-9@:%_\+.~#?&//=]*)'
+ABSOLUTE_LINK_REGEX = (
+    r'([-a-zA-Z0-9@:%._\+~#]{0,248}' + BASE_URL_REGEX + r'\b(?:(?:[/?#&]|%2[36Ff]|%3[Ff])[-a-zA-Z0-9@:%_\+.~#?&//=]*(?<![.:]))?)'
+)
 RELATIVE_LINK_REGEX = r'\/(?!\/)([-a-zA-Z0-9\/@:%._\+~#]{0,249})'
 RELATIVE_JS_SCRIPTS_REGEX = r'["\'](.*\.js)["\'\?]'
 
