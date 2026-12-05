@@ -2845,8 +2845,32 @@ var BotHandlers = {
   },
 };
 
+var BotTasks = {
+  init() {
+    $(document).on('click.curPage', '.js-tasks-sync', BotTasks.onSync);
+  },
+
+  onSync() {
+    var $row = $('.js-tasks-sync');
+    if ($row.hasClass('js-tasks-syncing')) return;
+    $row.addClass('js-tasks-syncing');
+    $row.find('.js-status-action').html(l('WEB_TASKS_SYNCING'));
+    Aj.apiRequest('syncCloudTasks', { bid: Aj.state.botId }, function(res) {
+      if (res.ok) {
+        $('#js-tasks-status').html(res.status_html);
+        TWebApp.showSuccessToast(l('WEB_TASKS_SYNCED'));
+      } else {
+        $row.removeClass('js-tasks-syncing');
+        $row.find('.js-status-action').html(l('WEB_TASKS_SYNC'));
+        TWebApp.showErrorToast(res.error || l('WEB_TASKS_SYNC_ERROR'));
+      }
+    });
+  },
+};
+
 var BotConsole = {
   cm: null,
+  moduleName: null,
   guarded: null,
   history: [],
   historyIndex: 0,
@@ -2854,6 +2878,7 @@ var BotConsole = {
   isRunning: false,
 
   init(moduleName) {
+    BotConsole.moduleName = moduleName;
     var isMac = /Mac|iPhone|iPad/.test(navigator.platform);
     var el = document.getElementById('console-editor');
     if (!el) return;
@@ -2932,7 +2957,7 @@ var BotConsole = {
 
     var editable = BotConsole.guarded.getEditable();
     var isHandler = Aj.state.consoleMethod === 'runCloudHandler';
-    var moduleName = isHandler ? Aj.state.handlerType : Aj.state.endpointName;
+    var moduleName = BotConsole.moduleName;
 
     $('#console .tm-console-line').remove();
 
@@ -3183,6 +3208,295 @@ var BotEndpoint = {
         });
       });
     }
+  },
+};
+
+var BotTaskCreate = {
+  init() {
+    var $input = $('#task-name');
+
+    $input.on('input', function() {
+      var filtered = $input.val().replace(/[^a-zA-Z0-9_]/g, '');
+      while (filtered && !/^[a-zA-Z]/.test(filtered)) {
+        filtered = filtered.substring(1);
+      }
+      $input.val(filtered);
+    });
+
+    WebApp.MainButton.setText(uncleanHTML(l('WEB_GENERIC_CONTINUE')));
+    WebApp.MainButton.show();
+    WebApp.MainButton.onClick(BotTaskCreate.onContinue);
+    Aj.onUnload(function() {
+      WebApp.MainButton.hide();
+      WebApp.MainButton.offClick(BotTaskCreate.onContinue);
+    });
+  },
+
+  isValidName(name) {
+    return name.length <= 58 && /^[a-z](?:_?[a-z0-9]+)*$/i.test(name);
+  },
+
+  onContinue() {
+    var name = $('#task-name').val().trim();
+    if (!BotTaskCreate.isValidName(name)) {
+      TWebApp.showErrorToast(l('WEB_TASK_NAME_INVALID'));
+      $('#task-name').focus();
+      return;
+    }
+    WebApp.MainButton.showProgress();
+    Aj.apiRequest('checkCloudModuleName', { bid: Aj.state.botId, module: 'tasks/' + name }, function(res) {
+      WebApp.MainButton.hideProgress();
+      if (res.error) {
+        TWebApp.showErrorToast(res.error);
+        return;
+      }
+      if (!res.exists) {
+        Aj.location('/botfather/bot/' + Aj.state.botId + '/serverless/task/' + name);
+        return;
+      }
+      WebApp.showPopup({
+        title: uncleanHTML(l('WEB_TASK_EXISTS_TITLE')),
+        message: uncleanHTML(l('WEB_TASK_EXISTS_BODY')),
+        buttons: [
+          { id: 'edit', text: uncleanHTML(l('WEB_TASK_EXISTS_EDIT')) },
+          { type: 'cancel' },
+        ],
+      }, function(result) {
+        if (result === 'edit') {
+          Aj.location('/botfather/bot/' + Aj.state.botId + '/serverless/task/' + name);
+        } else {
+          $('#task-name').focus();
+        }
+      });
+    });
+  },
+};
+
+var BotTask = {
+  init() {
+    var isNew = Aj.state.isTaskNew;
+
+    BotCodeEditor.init('task-editor', {
+      apiMethod: 'saveCloudTask',
+      apiParams: { name: Aj.state.taskName, new: isNew ? 1 : 0 },
+      savedLangKey: 'WEB_TASK_SAVED',
+      saveErrorLangKey: 'WEB_TASK_SAVE_ERROR',
+    });
+
+    BotConsole.init(Aj.state.taskName);
+
+    if (!isNew) {
+      $(document).on('click.curPage', '.js-editor-delete', function() {
+        var scheduleNames = Aj.state.taskScheduleNames || [];
+        if (scheduleNames.length) {
+          WebApp.showPopup({
+            title: uncleanHTML(l('WEB_TASK_DELETE_BLOCKED_TITLE')),
+            message: uncleanHTML(l('WEB_TASK_DELETE_BLOCKED_BODY', { schedule: scheduleNames[0] })),
+            buttons: [{ type: 'ok' }]
+          });
+          return;
+        }
+        WebApp.showPopup({
+          title: uncleanHTML(l('WEB_TASK_DELETE_CONFIRM_TITLE')),
+          message: uncleanHTML(l('WEB_TASK_DELETE_CONFIRM_BODY')),
+          buttons: [
+            { id: 'delete', text: uncleanHTML(l('WEB_EDITOR_DELETE')), type: 'destructive' },
+            { type: 'cancel' },
+          ]
+        }, function(result) {
+          if (result !== 'delete') return;
+          Aj.apiRequest('deleteCloudTask', { bid: Aj.state.botId, name: Aj.state.taskName }, function(res) {
+            if (res.ok) {
+              BotCodeEditor.savedCode = BotCodeEditor.cm ? BotCodeEditor.cm.getValue() : BotCodeEditor.savedCode;
+              Aj.onUnload(function() { TWebApp.showSuccessToast(l('WEB_TASK_DELETED')); });
+              TBackButton.onClick();
+            } else {
+              TWebApp.showErrorToast(res.error);
+            }
+          });
+        });
+      });
+    }
+  },
+};
+
+var BotSchedule = {
+  initialSnapshot: '',
+  cm: null,
+  guarded: null,
+
+  init() {
+    BotSchedule.initInputEditor();
+
+    $('#schedule-name').on('input', function() {
+      var filtered = $(this).val().replace(/[^a-zA-Z0-9_-]/g, '');
+      $(this).val(filtered);
+    });
+
+    $(document).on('click.curPage', '.js-schedule-enabled', function() {
+      $(this).find('.tm-toggle').toggleClass('tm-toggle-on');
+    });
+
+    WebApp.MainButton.setText(uncleanHTML(l('WEB_EDITOR_SAVE')));
+    WebApp.MainButton.show();
+    WebApp.MainButton.onClick(BotSchedule.onSave);
+    Aj.onUnload(function() {
+      WebApp.MainButton.hide();
+      WebApp.MainButton.offClick(BotSchedule.onSave);
+    });
+
+    BotSchedule.initialSnapshot = JSON.stringify(BotSchedule.getParams());
+    Aj.onBeforeUnload(function() {
+      if (JSON.stringify(BotSchedule.getParams()) !== BotSchedule.initialSnapshot) {
+        return uncleanHTML(l('WEB_UNSAVED_CHANGES'));
+      }
+    });
+
+    if (!Aj.state.isScheduleNew) {
+      $(document).on('click.curPage', '.js-schedule-delete', BotSchedule.onDelete);
+    }
+  },
+
+  initInputEditor() {
+    var el = document.getElementById('schedule-input-editor');
+    if (!el) return;
+
+    var taskName = $('#schedule-task-input').val().trim() || 'task';
+    BotSchedule.cm = CodeMirror(el, {
+      mode: 'javascript',
+      theme: 'custom',
+      lineNumbers: false,
+      matchBrackets: true,
+      autoCloseBrackets: true,
+      indentUnit: 2,
+      tabSize: 2,
+      lineWrapping: true,
+      guardedRegion: {
+        prefix: taskName + '({',
+        suffix: '})',
+        placeholder: l('WEB_CONSOLE_PLACEHOLDER'),
+      },
+    });
+    BotSchedule.guarded = BotSchedule.cm.getGuardedRegion();
+
+    var inputJson = (Aj.state.scheduleInputJson || '{}').trim();
+    var editable = '';
+    if (inputJson.charAt(0) === '{' && inputJson.charAt(inputJson.length - 1) === '}') {
+      editable = inputJson.slice(1, -1).trim();
+    }
+    BotSchedule.guarded.setEditable(editable);
+
+    var taskNames = Aj.state.scheduleTaskNames || [];
+    var taskOptions = Object.keys(taskNames).map(function(index) {
+      return { value: taskNames[index], data: null };
+    });
+    $('#schedule-task-input').devbridgeAutocomplete({
+      lookup: taskOptions,
+      minChars: 0,
+      autoSelectFirst: true,
+      onSelect: function(suggestion) {
+        $('#schedule-task-input').val(suggestion.value);
+        BotSchedule.onTaskInput();
+      }
+    });
+    $('#schedule-task-input').on('input', BotSchedule.onTaskInput);
+  },
+
+  onTaskInput() {
+    var taskName = $('#schedule-task-input').val().trim();
+    Aj.state.scheduleTask = taskName;
+    BotSchedule.guarded.setPrefix((taskName || 'task') + '({');
+  },
+
+  getInputJson() {
+    if (!BotSchedule.guarded) return Aj.state.scheduleInputJson || '{}';
+    var editable = BotSchedule.guarded.getEditable().trim();
+    if (!editable) return '{}';
+    try {
+      return JSON.stringify(JSON5.parse('{' + editable + '}'));
+    } catch (e) {
+      return '{' + editable + '}';
+    }
+  },
+
+  getParams() {
+    return {
+      name: $('#schedule-name').length ? $('#schedule-name').val().trim() : Aj.state.scheduleName,
+      task: $('#schedule-task-input').val().trim(),
+      cron: $('#schedule-cron').val().trim(),
+      input: BotSchedule.getInputJson(),
+      enabled: $('.js-schedule-enabled .tm-toggle').hasClass('tm-toggle-on') ? 1 : 0,
+    };
+  },
+
+  onSave() {
+    var params = BotSchedule.getParams();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(params.name)) {
+      TWebApp.showErrorToast(l('WEB_SCHEDULE_NAME_INVALID'));
+      $('#schedule-name').focus();
+      return;
+    }
+    if (Aj.state.scheduleTaskNames.indexOf(params.task) === -1) {
+      TWebApp.showErrorToast(l('WEB_SCHEDULE_TASK_NOT_FOUND', { task: params.task }));
+      $('#schedule-task-input').focus();
+      return;
+    }
+    if (!params.cron) {
+      TWebApp.showErrorToast(l('WEB_SCHEDULE_CRON_INVALID'));
+      $('#schedule-cron').focus();
+      return;
+    }
+    try {
+      var input = JSON.parse(params.input);
+      if (!input || Array.isArray(input) || typeof input !== 'object') {
+        throw new Error('Input must be an object');
+      }
+    } catch (e) {
+      TWebApp.showErrorToast($('<textarea>').html(l('WEB_SCHEDULE_INPUT_INVALID')).val());
+      if (BotSchedule.cm) BotSchedule.cm.focus();
+      return;
+    }
+
+    params.bid = Aj.state.botId;
+    params.expected_revision = Aj.state.cloudRevision;
+    params.new = Aj.state.isScheduleNew ? 1 : 0;
+    WebApp.MainButton.showProgress();
+    Aj.apiRequest('saveCloudSchedule', params, function(res) {
+      WebApp.MainButton.hideProgress();
+      if (res.ok) {
+        BotSchedule.initialSnapshot = JSON.stringify(BotSchedule.getParams());
+        Aj.onUnload(function() { TWebApp.showSuccessToast(l('WEB_SCHEDULE_SAVED')); });
+        TBackButton.onClick();
+      } else {
+        TWebApp.showErrorToast(res.error || l('WEB_SCHEDULE_SAVE_ERROR'));
+      }
+    });
+  },
+
+  onDelete() {
+    WebApp.showPopup({
+      title: uncleanHTML(l('WEB_SCHEDULE_DELETE_CONFIRM_TITLE')),
+      message: uncleanHTML(l('WEB_SCHEDULE_DELETE_CONFIRM_BODY')),
+      buttons: [
+        { id: 'delete', text: uncleanHTML(l('WEB_EDITOR_DELETE')), type: 'destructive' },
+        { type: 'cancel' },
+      ]
+    }, function(result) {
+      if (result !== 'delete') return;
+      Aj.apiRequest('deleteCloudSchedule', {
+        bid: Aj.state.botId,
+        name: Aj.state.scheduleName,
+        expected_revision: Aj.state.cloudRevision,
+      }, function(res) {
+        if (res.ok) {
+          BotSchedule.initialSnapshot = JSON.stringify(BotSchedule.getParams());
+          Aj.onUnload(function() { TWebApp.showSuccessToast(l('WEB_SCHEDULE_DELETED')); });
+          TBackButton.onClick();
+        } else {
+          TWebApp.showErrorToast(res.error || l('WEB_SCHEDULE_SAVE_ERROR'));
+        }
+      });
+    });
   },
 };
 

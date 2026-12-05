@@ -68,6 +68,34 @@ function fetchGraph(id, tokenData, retry) {
   });
 }
 
+function fyUsageLoadPartial() {
+  var wrap = document.getElementById('fy_usage_partial_wrap');
+  if (!wrap) {
+    return;
+  }
+  var basePath = window.basePath || '';
+  fetch(basePath + '/for_you_usage', {
+    method: 'post',
+    headers: {
+      "Content-type": "application/x-www-form-urlencoded; charset=UTF-8"
+    },
+    body: 'app=' + encodeURIComponent(wrap.getAttribute('data-app') || 0) +
+      '&country=' + encodeURIComponent(wrap.getAttribute('data-country') || 0)
+  }).then(function (response) {
+    return response.json();
+  }).then(function (data) {
+    if (!data || !data.html) {
+      return;
+    }
+    wrap.innerHTML = data.html;
+    if (data.js) {
+      var script = document.createElement('script');
+      script.text = data.js;
+      document.body.appendChild(script);
+    }
+  });
+}
+
 function renderGraph(id, json, initial) {
   var domEl = document.getElementById(id);
   var loadingEl = domEl.querySelector('.chart_wrap_loading');
