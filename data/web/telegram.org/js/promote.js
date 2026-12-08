@@ -3044,6 +3044,285 @@ var Account = {
     $form.data('disabled', true);
     Aj.apiRequest('incrStarsBudget', params, onSuccess);
     return false;
+  },
+  initAddFiatPopup: function() {
+    var cont = Aj.layer;
+    Aj.onLayerLoad(function(layerState) {
+      var payment = layerState.fiatPayment = {
+        busy: false,
+        stopped: false,
+        timer: false,
+        methods: [],
+        frame: false,
+        frameOrigin: '',
+        messageListener: false,
+        orderId: '',
+        attemptId: '',
+        ownerId: $('.js-fiat-payment-form', cont).field('owner_id').value()
+      };
+      cont.on('submit.curLayer', '.js-fiat-payment-form', Account.eFiatCreateOrder);
+      cont.on('click.curLayer', '.js-fiat-create', Account.eFiatCreateOrder);
+      cont.on('click.curLayer', '.js-fiat-payment-method', function() {
+        Account.fiatOpenMethod($(this).attr('data-method'));
+        return false;
+      });
+      payment.messageListener = function(event) {
+        Account.fiatHostedMessage(event);
+      };
+      window.addEventListener('message', payment.messageListener);
+      try {
+        var saved = JSON.parse(localStorage.getItem('adsFiatPayment_' + payment.ownerId) || 'false');
+        if (saved && saved.orderId && saved.attemptId) {
+          payment.orderId = saved.orderId;
+          payment.attemptId = saved.attemptId;
+          $('.js-fiat-payment-form', cont).hide();
+          $('.js-fiat-payment-flow', cont).prop('hidden', false);
+          Account.fiatStatus();
+        }
+      } catch (e) {}
+    });
+    Aj.onLayerUnload(function(layerState) {
+      var payment = layerState.fiatPayment;
+      if (!payment) return;
+      payment.stopped = true;
+      clearTimeout(payment.timer);
+      window.removeEventListener('message', payment.messageListener);
+      if (payment.frame) payment.frame.remove();
+      cont.off('submit.curLayer', '.js-fiat-payment-form', Account.eFiatCreateOrder);
+      cont.off('click.curLayer', '.js-fiat-create', Account.eFiatCreateOrder);
+    });
+  },
+  fiatNonce: function() {
+    var bytes = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, function(byte) {
+      return ('0' + byte.toString(16)).slice(-2);
+    }).join('');
+  },
+  fiatText: function(text) {
+    $('.js-fiat-payment-status', Aj.layer).text(text);
+  },
+  fiatApi: function(method, params, onSuccess) {
+    var payment = Aj.layerState.fiatPayment;
+    if (!payment || payment.stopped || payment.busy) return;
+    payment.busy = true;
+    Aj.apiRequest(method, params, function(result) {
+      payment.busy = false;
+      if (payment.stopped) return;
+      if (result.error && !result.ok) {
+        Account.fiatText(result.error);
+        Account.fiatFlushHostedCredentials();
+        return;
+      }
+      onSuccess(result);
+      Account.fiatFlushHostedCredentials();
+    });
+  },
+  fiatSave: function() {
+    var payment = Aj.layerState.fiatPayment;
+    try {
+      localStorage.setItem('adsFiatPayment_' + payment.ownerId, JSON.stringify({
+        orderId: payment.orderId,
+        attemptId: payment.attemptId
+      }));
+    } catch (e) {}
+  },
+  fiatUpdate: function(result) {
+    var payment = Aj.layerState.fiatPayment;
+    payment.orderId = result.order_id;
+    payment.attemptId = result.attempt_id || payment.attemptId;
+    Account.fiatSave();
+    $('.js-fiat-payment-form', Aj.layer).hide();
+    $('.js-fiat-payment-flow', Aj.layer).prop('hidden', false);
+    if (result.status === 'form_ready') {
+      Account.fiatText('Choose a payment method.');
+      Account.fiatMethods(result.hosted_methods || []);
+    } else if (result.status === 'form_pending' || result.status === 'created') {
+      Account.fiatText('Preparing the secure checkout…');
+      Account.fiatPoll();
+    } else if (result.status === 'verification_required') {
+      Account.fiatText('Complete bank verification. The balance will update after confirmation.');
+      Account.fiatOpenFrame(result.verification_url);
+      Account.fiatPoll();
+    } else if (result.status === 'failed' || result.status === 'expired' || result.status === 'settlement_conflict') {
+      Account.fiatText('Payment was not completed. You can retry with the same locked amount.');
+      Account.fiatRetry();
+    } else if (result.status === 'credited') {
+      Account.fiatText('Payment completed. Gram has been credited to your balance.');
+      Account.fiatCloseFrame();
+      $('.js-fiat-payment-methods', Aj.layer).empty();
+      $('<div class="popup-button submit-form-btn js-fiat-payment-method"></div>')
+        .attr('data-method', 'new_order')
+        .text('Make another top-up')
+        .appendTo($('.js-fiat-payment-methods', Aj.layer));
+    } else {
+      Account.fiatText('Payment is being confirmed. You can close this window and return later.');
+      Account.fiatPoll();
+    }
+    if (result.error) {
+      Account.fiatText(result.error);
+    }
+  },
+  fiatMethods: function(methods) {
+    var payment = Aj.layerState.fiatPayment;
+    payment.methods = methods;
+    var box = $('.js-fiat-payment-methods', Aj.layer).empty();
+    methods.forEach(function(method) {
+      $('<div class="popup-button submit-form-btn js-fiat-payment-method"></div>')
+        .attr('data-method', method.key)
+        .text(method.title)
+        .appendTo(box);
+    });
+  },
+  fiatRetry: function() {
+    Account.fiatCloseFrame();
+    var box = $('.js-fiat-payment-methods', Aj.layer).empty();
+    $('<div class="popup-button submit-form-btn js-fiat-payment-method"></div>')
+      .attr('data-method', 'retry')
+      .text('Try again')
+      .appendTo(box);
+  },
+  fiatOpenMethod: function(key) {
+    var payment = Aj.layerState.fiatPayment;
+    if (payment.busy) return;
+    if (key === 'new_order') {
+      payment.orderId = '';
+      payment.attemptId = '';
+      Account.fiatCloseFrame();
+      $('.js-fiat-payment-methods', Aj.layer).empty();
+      $('.js-fiat-payment-flow', Aj.layer).prop('hidden', true);
+      $('.js-fiat-payment-form', Aj.layer).show();
+      try {
+        localStorage.removeItem('adsFiatPayment_' + payment.ownerId);
+      } catch (e) {}
+      return;
+    }
+    if (key === 'retry') {
+      Account.fiatApi('createPaymentAttempt', {
+        order_id: payment.orderId,
+        nonce: Account.fiatNonce()
+      }, function(result) {
+        Account.fiatUpdate(result);
+        Account.fiatForm();
+      });
+      return;
+    }
+    var method = false;
+    payment.methods.forEach(function(candidate) {
+      if (candidate.key === key) method = candidate;
+    });
+    if (method) Account.fiatOpenFrame(method.checkout_url);
+  },
+  fiatOpenFrame: function(url) {
+    var payment = Aj.layerState.fiatPayment;
+    var parsed;
+    try {
+      parsed = new URL(url);
+      if (parsed.protocol !== 'https:') return;
+    } catch (e) {
+      return;
+    }
+    Account.fiatCloseFrame();
+    payment.frameOrigin = parsed.origin;
+    payment.frame = $('<iframe class="js-fiat-hosted-frame"></iframe>').attr({
+      src: url,
+      title: 'Secure payment',
+      allow: 'payment',
+      sandbox: 'allow-forms allow-scripts allow-modals allow-same-origin'
+    });
+    $('.js-fiat-payment-frame', Aj.layer).empty().append(payment.frame);
+  },
+  fiatCloseFrame: function() {
+    var payment = Aj.layerState.fiatPayment;
+    if (payment.frame) payment.frame.remove();
+    payment.frame = false;
+    payment.frameOrigin = '';
+    payment.pendingCredentials = false;
+    $('.js-fiat-payment-frame', Aj.layer).empty();
+  },
+  fiatHostedMessage: function(event) {
+    var payment = Aj.layerState.fiatPayment;
+    if (!payment || !payment.frame || event.source !== payment.frame[0].contentWindow || event.origin !== payment.frameOrigin) return;
+    var raw = event.data;
+    if (typeof raw === 'string') {
+      if (raw.length > 32768) return;
+      try {
+        raw = JSON.parse(raw);
+      } catch (e) {
+        return;
+      }
+    }
+    if (!raw || raw.eventType !== 'payment_form_submit' || !raw.eventData || !raw.eventData.credentials) return;
+    try {
+      if (JSON.stringify(raw).length > 32768) return;
+    } catch (e) {
+      return;
+    }
+    var credentials = raw.eventData.credentials;
+    if (credentials.type !== 'card' || typeof credentials.token !== 'string' || credentials.token.length < 4 || credentials.token.length > 512) return;
+    payment.pendingCredentials = {
+      order_id: payment.orderId,
+      attempt_id: payment.attemptId,
+      credentials: {
+        type: 'card',
+        token: credentials.token
+      }
+    };
+    Account.fiatFlushHostedCredentials();
+  },
+  fiatFlushHostedCredentials: function() {
+    var payment = Aj.layerState.fiatPayment;
+    if (!payment || !payment.pendingCredentials || payment.busy) return;
+    var pending = payment.pendingCredentials;
+    payment.pendingCredentials = false;
+    Account.fiatApi('submitPaymentCredentials', pending, function(result) {
+      Account.fiatCloseFrame();
+      Account.fiatUpdate(result);
+    });
+  },
+  fiatForm: function() {
+    var payment = Aj.layerState.fiatPayment;
+    Account.fiatApi('getPaymentForm', {
+      order_id: payment.orderId,
+      attempt_id: payment.attemptId
+    }, Account.fiatUpdate);
+  },
+  fiatStatus: function() {
+    var payment = Aj.layerState.fiatPayment;
+    Account.fiatApi('getPaymentStatus', {
+      order_id: payment.orderId,
+      attempt_id: payment.attemptId
+    }, Account.fiatUpdate);
+  },
+  fiatPoll: function() {
+    var payment = Aj.layerState.fiatPayment;
+    clearTimeout(payment.timer);
+    if (payment.stopped) return;
+    payment.timer = setTimeout(Account.fiatStatus, 1500);
+  },
+  eFiatCreateOrder: function(e) {
+    e.preventDefault();
+    var payment = Aj.layerState.fiatPayment;
+    var form = $('.js-fiat-payment-form', Aj.layer);
+    var amount = Number(form.field('amount_usd').value());
+    if (!isFinite(amount) || amount < 0.1 || amount > 10000) {
+      Account.fiatText('Enter an amount between 0.10 and 10000.00 USD.');
+      return false;
+    }
+    payment.ownerId = form.field('owner_id').value();
+    Account.fiatApi('createPaymentOrder', {
+      owner_id: payment.ownerId,
+      amount_minor: Math.round(amount * 100),
+      nonce: Account.fiatNonce()
+    }, function(result) {
+      Account.fiatUpdate(result);
+      Account.fiatForm();
+    });
+    return false;
   }
 };
 
