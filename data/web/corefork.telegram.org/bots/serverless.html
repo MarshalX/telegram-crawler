@@ -63,12 +63,19 @@
 <li><a href="#command-line-interface">CLI reference</a></li>
 </ul>
 <h3><a class="anchor" name="recent-changes" href="#recent-changes"><i class="anchor-icon"></i></a>Recent changes</h3>
+<h4><a class="anchor" name="december-8-2026" href="#december-8-2026"><i class="anchor-icon"></i></a>December 8, 2026</h4>
+<ul>
+<li>Added <a href="#background-tasks">tasks</a>, functions that run in the background — right away or at a later time. Enqueue one from any module with <code>tasks.enqueue</code>.</li>
+<li>Added <a href="#schedules">schedules</a>, which run a task on a cron expression. They are declared in the <code>schedules</code> block of <a href="#project-config">tgcloud.jsonc</a> and deployed with the code.</li>
+<li>Added <a href="#cache-and-key-value-storage">cache and kv</a>, two key‑value stores available to every module.</li>
+<li>Updated the <a href="#command-line-interface">CLI</a> to version 0.3.0, which adds the <a href="#tasks">tasks</a> command.</li>
+</ul>
 <h4><a class="anchor" name="october-6-2026" href="#october-6-2026"><i class="anchor-icon"></i></a>October 6, 2026</h4>
 <ul>
 <li>Added <a href="#mini-app-front-end">Mini App hosting</a>. The build output of your Mini App&#39;s front‑end is deployed together with the bot and served at <code>https://app&lt;app_id&gt;.tgcloud.ai/</code>.</li>
 <li>Added <a href="#endpoints">endpoints</a>, the functions your Mini App calls with <a href="/bots/webapps#serverless">Telegram.WebApp.Serverless.call</a>.</li>
 <li>Updated the <a href="#command-line-interface">CLI</a> to version 0.2.0.</li>
-<li>Added the project config file <a href="#mini-app-front-end">tgcloud.jsonc</a>.</li>
+<li>Added the project config file <a href="#project-config">tgcloud.jsonc</a>.</li>
 <li>Project modules can now be imported by <a href="#the-module-system">relative path</a>, with the <code>.js</code> extension.</li>
 <li>All modules now live in the <code>tgcloud/</code> folder. Run <a href="#upgrade">npx tgcloud upgrade</a> once in a project created with an earlier version of the CLI.</li>
 </ul>
@@ -92,11 +99,11 @@
 <tbody>
 <tr>
 <td>Your project folder</td>
-<td>JavaScript modules — schema, shared code, update handlers, Mini App endpoints — and, if you have one, the Mini App&#39;s front‑end</td>
+<td>JavaScript modules — schema, shared code, update handlers, Mini App endpoints, background tasks — and, if you have one, the Mini App&#39;s front‑end</td>
 </tr>
 <tr>
 <td>The cloud</td>
-<td>The deployed copy of those modules, your bot&#39;s database, and the Mini App&#39;s files</td>
+<td>The deployed copy of those modules, your bot&#39;s database, its task queue and schedules, and the Mini App&#39;s files</td>
 </tr>
 <tr>
 <td>The <code>tgcloud</code> CLI</td>
@@ -105,13 +112,15 @@
 </tbody>
 </table>
 <p>You never SSH into anything. You edit files locally, run <code>npx tgcloud push</code>, and the platform takes it from there. Your bot&#39;s traffic is handled by the deployed modules; your database persists between invocations.</p>
-<p>A project has just four kinds of code, all inside one <code>tgcloud/</code> folder:</p>
+<p>A project has just five kinds of code, all inside one <code>tgcloud/</code> folder:</p>
 <pre><code class="lang-bash">tgcloud/
 ├─ endpoints/  # functions your Mini App calls
 ├─ handlers/   # functions that react to Telegram update types
 ├─ lib/        # shared code you import from anywhere
+├─ tasks/      # functions that run in the background, later or on a schedule
 └─ schema.js   # your database tables</code></pre>
 <p>When an update arrives — a message, a button press, an inline query — Telegram routes it to the matching handler (<code>handlers/message.js</code>, <code>handlers/callback_query.js</code>, …) and calls its default export. That function talks to the Bot API and the database through the SDK, and returns. That is the whole loop. An update with no matching handler is simply ignored, so you add only the handlers you need.</p>
+<p>Work that should not hold up a reply, or that has to happen later — a reminder in an hour, a broadcast, a nightly cleanup — goes into a task. Your code puts it in the bot&#39;s queue with <code>tasks.enqueue</code>, or a cron schedule does, and the platform runs it in the background. See <a href="#background-tasks">Background tasks</a>.</p>
 <p>A Mini App is optional. If your bot has one, its front‑end lives in the same project, next to <code>tgcloud/</code>. Serverless hosts its build output and runs the <code>endpoints/</code> it calls. See <a href="#mini-app-front-end">Mini App front‑end</a>.</p>
 <h3><a class="anchor" name="quick-demo" href="#quick-demo"><i class="anchor-icon"></i></a>Quick demo</h3>
 <p>Here is a complete, working demo bot. It replies to every message and remembers how many it has seen from each chat.</p>
@@ -170,9 +179,11 @@ cd example_bot</code></pre>
 <p>This gives you a ready‑to‑edit project:</p>
 <pre><code class="lang-bash">example_bot/
 ├─ tgcloud/             # everything the platform runs
+│  ├─ endpoints/        # functions for a Mini App go here (empty to start)
 │  ├─ handlers/
 │  │  └─ message.js     # a starter message handler (echoes text back)
 │  ├─ lib/              # your shared modules go here (empty to start)
+│  ├─ tasks/            # background tasks go here (empty to start)
 │  └─ schema.js         # your database tables
 ├─ docs/
 │  └─ tgcloud-sdk.md    # SDK reference (for you and your AI tools)
@@ -278,17 +289,19 @@ opencode            # or Claude Code, Cursor, … — any agent that reads AGENT
 │  │  └─ callback_query.js
 │  ├─ endpoints/        # functions your Mini App calls — flat, one level only
 │  │  └─ getProfile.js
+│  ├─ tasks/            # background tasks — flat, one level only
+│  │  └─ sendReminder.js
 │  ├─ lib/              # shared modules; subdirectories allowed
 │  │  ├─ reply.js
 │  │  └─ internal/util.js
 │  └─ schema.js         # database schema — one file
 └─ .tgcloud/            # CLI state, git‑ignored</code></pre>
-<p>Only <code>.js</code> files inside <code>tgcloud/</code> — <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code>, <code>endpoints/</code> — are <strong>deployed</strong>. Everything else — Markdown, config files, the <code>.tgcloud/</code> folder, anything outside <code>tgcloud/</code> — stays on your machine. Module names are relative to <code>tgcloud/</code>. The file <code>tgcloud/handlers/message.js</code> is the module <code>handlers/message</code>, and that is the name <code>npx tgcloud run</code> takes.</p>
+<p>Only <code>.js</code> files inside <code>tgcloud/</code> — <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code>, <code>endpoints/</code>, <code>tasks/</code> — are <strong>deployed</strong>. Everything else — Markdown, config files, the <code>.tgcloud/</code> folder, anything outside <code>tgcloud/</code> — stays on your machine. Module names are relative to <code>tgcloud/</code>. The file <code>tgcloud/handlers/message.js</code> is the module <code>handlers/message</code>, and that is the name <code>npx tgcloud run</code> takes.</p>
 <blockquote>
 <p><strong>Upgrading from an older project?</strong> Projects created before CLI 0.2.0 kept <code>schema.js</code>, <code>lib/</code> and <code>handlers/</code> at the project root. Run <a href="#upgrade"><code>npx tgcloud upgrade</code></a> once to move them into <code>tgcloud/</code>.</p>
 </blockquote>
 <p><strong><code>schema.js</code></strong> — your database. It declares tables as named exports using the schema DSL and lives in <code>tgcloud/</code> as a single file. It is deployed like any other module, but deploying it never changes the database — schema changes are applied separately with <code>npx tgcloud migrate</code>. See <a href="#the-database">The database</a>.</p>
-<p><strong><code>lib/</code></strong> — shared code, anything you want to reuse across handlers: pure helpers, database access layers, formatting, integrations with outside services. <code>lib/</code> is the only directory that may contain <strong>subdirectories</strong> (<code>lib/internal/util.js</code>, <code>lib/payments/stripe.js</code>), so you can organize a larger codebase however you like. Modules in <code>lib/</code> are never invoked directly by the platform; they exist to be imported by handlers and by each other.</p>
+<p><strong><code>lib/</code></strong> — shared code, anything you want to reuse across handlers: pure helpers, database access layers, formatting, integrations with outside services. <code>lib/</code> is the only directory that may contain <strong>subdirectories</strong> (<code>lib/internal/util.js</code>, <code>lib/payments/stripe.js</code>), so you can organize a larger codebase however you like. Modules in <code>lib/</code> are never invoked directly by the platform; they exist to be imported by handlers, endpoints and tasks, and by each other.</p>
 <p><strong><code>handlers/</code></strong> — the entry points of your bot. Each file corresponds to one <strong>Telegram update type</strong>, and the platform routes each incoming update to the matching handler:</p>
 <table class="table">
 <thead>
@@ -322,6 +335,7 @@ opencode            # or Claude Code, Cursor, … — any agent that reads AGENT
 <p>To scaffold a new handler, run <a href="#add"><code>npx tgcloud add handlers/&lt;type&gt;</code></a>.</p>
 </blockquote>
 <p><strong><code>endpoints/</code></strong> — the server side of your Mini App. Each file is a function the Mini App calls by name, so <code>endpoints/getProfile.js</code> answers <code>POST /api/getProfile</code>. The platform checks that the call comes from a Telegram user inside your Mini App before your code runs, and hands you that user. <code>endpoints/</code> is <strong>flat</strong>, like <code>handlers/</code>. See <a href="#endpoints">Endpoints</a>.</p>
+<p><strong><code>tasks/</code></strong> — background work. Each file is a function the platform runs outside any update or Mini App call: when your code enqueues it with <code>tasks.enqueue(&#39;sendReminder&#39;, …)</code>, or when a <a href="#schedules">schedule</a> fires. The file name is the task&#39;s name, so <code>tasks/sendReminder.js</code> is the task <code>sendReminder</code>. <code>tasks/</code> is <strong>flat</strong> too. See <a href="#background-tasks">Background tasks</a>.</p>
 <p><strong><code>.tgcloud/</code></strong> — machine‑local state managed entirely by the CLI, including your saved credentials. It is git‑ignored, and you should never read from or write to it by hand — use the CLI commands instead.</p>
 <h4><a class="anchor" name="the-module-system" href="#the-module-system"><i class="anchor-icon"></i></a>The module system</h4>
 <p>At runtime, a module can see exactly two things: <strong>the platform SDK</strong> and <strong>the other modules in your project</strong>. There are no npm packages, no filesystem, and no network except through the SDK&#39;s <code>fetch</code>.</p>
@@ -329,7 +343,7 @@ opencode            # or Claude Code, Cursor, … — any agent that reads AGENT
 <pre><code class="lang-js">// tgcloud/handlers/message.js
 import { users } from &#39;../schema.js&#39;;              // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> the schema module
 import { addItem } from &#39;../lib/cart.js&#39;;          // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> a lib module
-import { format } from &#39;../lib/internal/fmt.js&#39;;  // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> nested lib module
+import { format } from &#39;../lib/internal/fmt.js&#39;;   // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> nested lib module
 import { db, api, fetch } from &#39;sdk&#39;;              // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> the platform SDK</code></pre>
 <pre><code class="lang-js">// tgcloud/lib/cart.js
 import { format } from &#39;./internal/fmt.js&#39;;        // <img class="emoji" src="//telegram.org/img/emoji/40/E29C85.png" width="20" height="20" alt="✅" /> a neighbour
@@ -339,7 +353,7 @@ import { users } from &#39;../schema.js&#39;;</code></pre>
 import config from &#39;../../config.js&#39;;    // <img class="emoji" src="//telegram.org/img/emoji/40/E29D8C.png" width="20" height="20" alt="❌" /> outside tgcloud/
 import { z } from &#39;zod&#39;;                 // <img class="emoji" src="//telegram.org/img/emoji/40/E29D8C.png" width="20" height="20" alt="❌" /> no npm packages</code></pre>
 <p>Every module also has a <strong>name</strong> — its path inside <code>tgcloud/</code> without the extension, such as <code>schema</code>, <code>lib/cart</code> or <code>handlers/message</code>. That name is what <code>npx tgcloud run</code> and the CLI&#39;s output use, and a module can be imported by it as well (<code>from &#39;lib/cart&#39;</code>, no extension). Prefer relative imports in your code. They are what your editor understands — jump‑to‑definition, autocomplete, rename.</p>
-<p>What&#39;s available at runtime is exactly two things: <strong><code>sdk</code></strong> and its submodules (<code>sdk/db</code>, <code>sdk/api</code>, <code>sdk/fetch</code>) — the whole platform surface, see <a href="#the-sdk">The SDK</a> — and <strong>your own modules</strong> in <code>tgcloud/</code>. That&#39;s the complete list. If your code <code>import</code>s anything else, it won&#39;t resolve. This constraint is what keeps modules fast to load and safe to run.</p>
+<p>What&#39;s available at runtime is exactly two things: <strong><code>sdk</code></strong> and its submodules (<code>sdk/db</code>, <code>sdk/api</code>, <code>sdk/fetch</code>, <code>sdk/tasks</code>) — the whole platform surface, see <a href="#the-sdk">The SDK</a> — and <strong>your own modules</strong> in <code>tgcloud/</code>. That&#39;s the complete list. If your code <code>import</code>s anything else, it won&#39;t resolve. This constraint is what keeps modules fast to load and safe to run.</p>
 <h4><a class="anchor" name="handlers" href="#handlers"><i class="anchor-icon"></i></a>Handlers</h4>
 <p>A handler is a module in <code>handlers/</code> whose default export the platform invokes when a matching update arrives.</p>
 <pre><code class="lang-js">// handlers/message.js
@@ -385,8 +399,118 @@ export default async function (input, ctx) {
 <p><code>err.type</code> is <code>&#39;ENDPOINT_ERROR&#39;</code> when your endpoint threw an <code>EndpointError</code>. Any other value means the platform refused the call or the endpoint failed unexpectedly, for example <code>&#39;UNAUTHORIZED&#39;</code> when the init data is missing or invalid.</p>
 <p>Endpoint names are like JavaScript identifiers — letters, digits and <code>_</code>, not starting with a digit (<code>getProfile</code>, <code>place_order</code>). Scaffold one with <a href="#add"><code>npx tgcloud add endpoints/&lt;name&gt;</code></a>, and try it without the Mini App with <a href="#run"><code>run</code></a>, passing the init data yourself:</p>
 <pre><code class="lang-bash">npx tgcloud run endpoints/getProfile &#39;{}&#39; --ctx &#39;{ initData: { user: { id: 1, first_name: &quot;Ann&quot; } } }&#39;</code></pre>
+<h4><a class="anchor" name="background-tasks" href="#background-tasks"><i class="anchor-icon"></i></a>Background tasks</h4>
+<p>A task is a module in <code>tasks/</code> that the platform runs <strong>in the background</strong> — outside any update or Mini App call. It is the place for work that shouldn&#39;t hold up a reply, like a broadcast or a slow request to another service, and for anything that has to happen later: a reminder in an hour, a cleanup every night. The runtime has no timers — there is no <code>setTimeout</code> — so “later” always means a task.</p>
+<pre><code class="lang-js">// tasks/sendReminder.js
+import { api } from &#39;sdk&#39;;
+
+export default async function (input, ctx) {
+  await api.sendMessage({ chat_id: input.chatId, text: input.text });
+}</code></pre>
+<p>A task runs when your code <strong>enqueues</strong> it, or when a <a href="#schedules">schedule</a> fires. To enqueue one, call <code>tasks.enqueue</code> with the task&#39;s name — the file name without <code>.js</code>:</p>
+<pre><code class="lang-js">// handlers/message.js
+import { api, tasks } from &#39;sdk&#39;;
+
+export default async function (message) {
+  const chatId = message.chat.id;
+  await tasks.enqueue(&#39;sendReminder&#39;, { chatId, text: &#39;Time to stretch!&#39; }, { delay: 3600 });
+  await api.sendMessage({ chat_id: chatId, text: &quot;OK, I&#39;ll remind you in an hour.&quot; });
+}</code></pre>
+<p>The first argument is the name of a <strong>deployed</strong> task. The second, <code>input</code>, is a JSON object, <code>{}</code> when you leave it out. The third says when to run:</p>
+<pre><code class="lang-js">await tasks.enqueue(&#39;sendReminder&#39;, input);                                 // as soon as possible
+await tasks.enqueue(&#39;sendReminder&#39;, input, { delay: 3600 });                // in an hour
+await tasks.enqueue(&#39;sendReminder&#39;, input, { at: message.date + 86400 });   // at a moment in time</code></pre>
+<p><code>delay</code> is in seconds, and <code>at</code> is a <code>Date</code> or a time in <strong>unix seconds</strong>, like <code>message.date</code> and every other timestamp in the Bot API — not <code>Date.now()</code>, which is in milliseconds. A task can be set up to 24 hours ahead.</p>
+<p>You can call <code>tasks.enqueue</code> from any code — a handler, an endpoint, a <code>lib/</code> module, another task, or the task itself. It returns nothing: a task has no id and can&#39;t be listed or cancelled. Once accepted, it runs even if the code that enqueued it throws afterwards. When the platform refuses a task — for example, no task with that name is deployed — <code>enqueue</code> throws a <code>TaskError</code> with <code>.type</code>, <code>.description</code> and <code>.parameters</code>.</p>
+<p>A task receives the <code>input</code> it was enqueued with and, as its second argument, a context object with <strong><code>ctx.task</code></strong>: its <code>name</code>, and the <code>enqueued_at</code> and <code>run_at</code> times in unix seconds. A task has no caller, so there is no user in <code>ctx</code> — if the task is about a user or a chat, pass the id in <code>input</code>. The return value is ignored.</p>
+<p><strong>A task runs at most once.</strong> There are no automatic retries: if it throws, it is not started again, because a blind restart could send the same message twice.</p>
+<p>A waiting task survives deploys and runs the code that is deployed <strong>when it starts</strong>. It never starts early, but under load it may start late, and the order of waiting tasks is not guaranteed.</p>
+<h5><a class="anchor" name="long-jobs-and-retries" href="#long-jobs-and-retries"><i class="anchor-icon"></i></a>Long jobs and retries</h5>
+<p>Only the task itself can repeat or continue its work — by enqueueing itself again, with its progress in <code>input</code>. A broadcast is the typical case: it is too much for one run, and a single run can enqueue only a handful of tasks, so the task sends one batch and enqueues itself for the next:</p>
+<pre><code class="lang-js">// tasks/broadcast.js
+import { api, tasks } from &#39;sdk&#39;;
+import { nextChats } from &#39;../lib/chats.js&#39;;   // the next chat ids after `cursor`
+
+export default async function ({ text, cursor = 0 }, ctx) {
+  const chats = await nextChats(cursor, 25);
+  for (const chatId of chats) {
+    try {
+      await api.sendMessage({ chat_id: chatId, text });
+    } catch (e) {
+      if (e.parameters?.retry_after) {
+        // flood control: go on from this same chat, later
+        return tasks.enqueue(ctx.task.name, { text, cursor }, { delay: e.parameters.retry_after });
+      }
+      // anything else (the bot was blocked, …): skip this chat
+    }
+    cursor = chatId;
+  }
+  if (chats.length) await tasks.enqueue(ctx.task.name, { text, cursor });
+}</code></pre>
+<p>The same pattern retries an unreliable call: keep an attempt count in <code>input</code> and enqueue the task again with a <code>delay</code>. To “cancel” a task, store what you are waiting for in the database and let the task check it when it starts. To wait longer than 24 hours, store the time in the database and let a <a href="#schedules">schedule</a> pick up what is due.</p>
+<h5><a class="anchor" name="trying-a-task" href="#trying-a-task"><i class="anchor-icon"></i></a>Trying a task</h5>
+<p>Scaffold a task with <a href="#add"><code>npx tgcloud add tasks/&lt;name&gt;</code></a>. Task names follow the same rule as endpoint names. To try a task you don&#39;t have to enqueue it — <code>npx tgcloud run</code> executes it at once, with your local code and the input you give it, and prints what it logged:</p>
+<pre><code class="lang-bash">npx tgcloud run tasks/sendReminder &#39;{ chatId: 1, text: &quot;hi&quot; }&#39;</code></pre>
+<p><code>run</code> doesn&#39;t go through the queue, so <code>ctx.task</code> is empty unless you pass it with <code>--ctx</code>. To see what is waiting in the real queue, run <a href="#tasks"><code>npx tgcloud tasks</code></a>.</p>
+<h4><a class="anchor" name="schedules" href="#schedules"><i class="anchor-icon"></i></a>Schedules</h4>
+<p>A schedule runs a task at the times set by a cron expression — every 15 minutes, every morning, every Monday. Schedules are declared in the <code>&quot;schedules&quot;</code> block of <code>tgcloud.jsonc</code>, the <a href="#project-config">project&#39;s config file</a>, and deployed with the code:</p>
+<pre><code class="lang-jsonc">{
+  &quot;schedules&quot;: {
+    &quot;morning-digest&quot;: { &quot;task&quot;: &quot;sendDigest&quot;, &quot;cron&quot;: &quot;0 6 * * *&quot; },
+    &quot;weekly-report&quot;:  { &quot;task&quot;: &quot;sendDigest&quot;, &quot;cron&quot;: &quot;0 10 * * MON&quot;, &quot;input&quot;: { &quot;weekly&quot;: true } },
+    &quot;cleanup&quot;:        { &quot;task&quot;: &quot;cleanup&quot;,    &quot;cron&quot;: &quot;*/15 * * * *&quot;, &quot;enabled&quot;: false }
+  }
+}</code></pre>
+<p>The key is the schedule&#39;s name — letters, digits, <code>_</code> and <code>-</code>. <code>&quot;task&quot;</code> is the task to run and <code>&quot;cron&quot;</code> says when. The optional <code>&quot;input&quot;</code> is a small JSON object passed to the task, so several schedules can run the same task differently. <code>&quot;enabled&quot;: false</code> keeps a schedule declared without running it.</p>
+<p>The cron expression has five fields — minute, hour, day of month, month, day of week — and the time is <strong>always UTC</strong>:</p>
+<pre><code class="lang-bash">*/15 * * * *      # every 15 minutes
+0 6 * * *         # every day at 06:00 UTC
+0 10 * * MON      # every Monday at 10:00 UTC
+30 8 1 * *        # at 08:30 UTC on the 1st of every month</code></pre>
+<p>Lists (<code>1,15</code>), ranges (<code>MON-FRI</code>), steps (<code>*/15</code>) and the names <code>JAN</code>–<code>DEC</code> and <code>MON</code>–<code>SUN</code> are supported. There is no seconds field, no <code>@daily</code>‑style macros, and no time zone setting — if the local hour matters, run the schedule every hour and check the local time in the task.</p>
+<p>When a schedule fires, its task runs like any other, with the schedule&#39;s <code>input</code>, and <code>ctx.task.schedule</code> is <code>{ name, time }</code> — <code>time</code> being the minute the run was scheduled for, in unix seconds.</p>
+<ul>
+<li><strong>A run starts within a minute of its time, not at second :00.</strong> The exact second is not guaranteed.</li>
+<li><strong>Ticks don&#39;t pile up.</strong> While the previous run of a schedule hasn&#39;t finished, its next tick is skipped. Missed ticks are not made up later.</li>
+<li><strong>Scheduled runs take turns.</strong> A bot&#39;s scheduled runs go one at a time, so a slow one delays the others. Keep scheduled tasks short, and hand heavy work over with <code>tasks.enqueue</code>.</li>
+</ul>
+<p>Schedules can&#39;t be created from code, so there is no “schedule per user”. Use one schedule that runs every few minutes and handles whoever is due according to the database.</p>
+<p><code>npx tgcloud push</code> deploys schedules together with the code:</p>
+<ul>
+<li><strong>The block is the full set.</strong> A schedule you remove from it stops on the next push, and <code>&quot;schedules&quot;: {}</code> removes them all.</li>
+<li><strong>No <code>&quot;schedules&quot;</code> block</strong> means this project doesn&#39;t manage schedules: <code>push</code> leaves the deployed ones alone, and <code>status</code> warns you if the bot has some. So deleting the block doesn&#39;t stop anything — write <code>{}</code> for that.</li>
+<li>Only a full <code>push</code> deploys schedules. One that names files or folders leaves them untouched.</li>
+</ul>
+<p><a href="#status"><code>status</code></a> and <a href="#diff"><code>diff</code></a> show what changed in the block, <a href="#pull"><code>pull</code></a> brings deployed schedules into the config, and <a href="#tasks"><code>npx tgcloud tasks</code></a> shows them with the time of their next run.</p>
 <h4><a class="anchor" name="what-gets-deployed" href="#what-gets-deployed"><i class="anchor-icon"></i></a>What gets deployed</h4>
-<p>When you <code>npx tgcloud push</code>, the CLI gathers every <code>.js</code> file under <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code>, and <code>endpoints/</code>, and sends that exact set as your project&#39;s module space — together with the Mini App&#39;s build folder, if <code>tgcloud.jsonc</code> names one (see below). Anything present in the cloud but absent from your project is removed, so the deployed state always mirrors your folder — deletions included. Nothing outside <code>tgcloud/</code> is deployed as code — the rest of the project root is yours. Inside <code>tgcloud/</code>, a <code>.js</code> file that isn&#39;t in one of those locations (<code>tgcloud/util.js</code>, <code>tgcloud/helpers/x.js</code>) is flagged, so it doesn&#39;t silently go undeployed. Markdown, dotfiles, and <code>.tgcloud/</code> are never deployed.</p>
+<p>When you <code>npx tgcloud push</code>, the CLI gathers every <code>.js</code> file under <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code>, <code>endpoints/</code>, and <code>tasks/</code>, and sends that exact set as your project&#39;s module space — together with the <a href="#schedules">schedules</a> and the Mini App&#39;s build folder, if <code>tgcloud.jsonc</code> declares them (see below). Anything present in the cloud but absent from your project is removed, so the deployed state always mirrors your folder — deletions included. Nothing outside <code>tgcloud/</code> is deployed as code — the rest of the project root is yours. Inside <code>tgcloud/</code>, a <code>.js</code> file that isn&#39;t in one of those locations (<code>tgcloud/util.js</code>, <code>tgcloud/helpers/x.js</code>) is flagged, so it doesn&#39;t silently go undeployed. Markdown, dotfiles, and <code>.tgcloud/</code> are never deployed.</p>
+<h4><a class="anchor" name="project-config" href="#project-config"><i class="anchor-icon"></i></a>Project config</h4>
+<p>Settings that aren&#39;t code live in <strong><code>tgcloud.jsonc</code></strong>, the config file at the project root. <code>init</code> creates it for you.</p>
+<pre><code class="lang-jsonc">{
+  &quot;$schema&quot;: &quot;./node_modules/@tgcloud/cli/schema/tgcloud.json&quot;,
+  &quot;static&quot;:    { &quot;source&quot;: &quot;dist&quot; },
+  &quot;schedules&quot;: { &quot;morning-digest&quot;: { &quot;task&quot;: &quot;sendDigest&quot;, &quot;cron&quot;: &quot;0 6 * * *&quot; } }
+}</code></pre>
+<table class="table">
+<thead>
+<tr>
+<th>Block</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;static&quot;</code></td>
+<td>The Mini App&#39;s build folder and how it is served → <a href="#mini-app-front-end">Mini App front‑end</a></td>
+</tr>
+<tr>
+<td><code>&quot;schedules&quot;</code></td>
+<td>Tasks that run on a cron expression → <a href="#schedules">Schedules</a></td>
+</tr>
+</tbody>
+</table>
+<p>Both blocks are optional. A block you leave out is not managed by this project: <code>push</code> doesn&#39;t touch what the bot already has deployed for it.</p>
+<p>The <code>$schema</code> line gives your editor autocomplete and validation for every key. The file is JSON with comments and trailing commas allowed. If another tool of yours has to read it as plain JSON, name it <code>tgcloud.json</code> instead — then it must be strict JSON.</p>
 <h4><a class="anchor" name="mini-app-front-end" href="#mini-app-front-end"><i class="anchor-icon"></i></a>Mini App front-end</h4>
 <p>The project root is yours, and it is the natural place for your Mini App&#39;s front‑end — built with React, Vue, Svelte or plain HTML, by Vite or any other bundler. Serverless hosts its <strong>build output</strong> next to your bot. One <code>push</code> deploys the code and the static files together, and the app is served at <code>https://app&lt;app_id&gt;.tgcloud.ai/</code> (<code>push</code> prints the exact address — use it as your Mini App&#39;s URL in <a href="https://t.me/BotFather">@BotFather</a>).</p>
 <blockquote>
@@ -397,7 +521,7 @@ export default async function (input, ctx) {
 cd example_app
 npm create @tgcloud/bot .</code></pre>
 <p>The project creator never overwrites your files. It adds the <code>tgcloud/</code> folder next to the front‑end, recognizes the build folder, and adds an <code>npm run deploy</code> script that builds the app and deploys it together with the bot.</p>
-<p>What gets hosted is set in <strong><code>tgcloud.jsonc</code></strong>, the project&#39;s config file at the project root:</p>
+<p>What gets hosted is set in the <code>&quot;static&quot;</code> block of <a href="#project-config">tgcloud.jsonc</a>:</p>
 <pre><code class="lang-jsonc">{
   &quot;$schema&quot;: &quot;./node_modules/@tgcloud/cli/schema/tgcloud.json&quot;,
   &quot;static&quot;: {
@@ -408,7 +532,7 @@ npm create @tgcloud/bot .</code></pre>
     &quot;redirects&quot;: [{ &quot;from&quot;: &quot;/old&quot;, &quot;to&quot;: &quot;/new&quot;, &quot;status&quot;: 301 }]
   }
 }</code></pre>
-<p>Only <code>&quot;source&quot;</code> is required. It is the build folder, relative to the project root. The other keys of <code>&quot;static&quot;</code> configure how it is served (below). <code>init</code> creates <code>tgcloud.jsonc</code> for you. When it recognizes the front‑end, it also fills in <code>&quot;source&quot;</code>:</p>
+<p>Only <code>&quot;source&quot;</code> is required. It is the build folder, relative to the project root. The other keys of <code>&quot;static&quot;</code> configure how it is served (below). When <code>init</code> recognizes the front‑end, it fills in <code>&quot;source&quot;</code> for you:</p>
 <table class="table">
 <thead>
 <tr>
@@ -428,7 +552,6 @@ npm create @tgcloud/bot .</code></pre>
 </tbody>
 </table>
 <p>With any other setup, set <code>&quot;source&quot;</code> to your build folder yourself.</p>
-<p>The <code>$schema</code> line gives your editor autocomplete and validation for every key. The file is JSON with comments and trailing commas allowed. If another tool of yours has to read it as plain JSON, name it <code>tgcloud.json</code> instead — then it must be strict JSON.</p>
 <p><strong>Build before you push.</strong> <code>push</code> uploads the folder exactly as it is on disk — except files and folders whose name starts with a dot, which are skipped — and never runs your build, so a plain <code>npx tgcloud push</code> after editing the front‑end would deploy the previous build. Use <code>npm run deploy</code> (it runs your <code>build</code> script, then <code>tgcloud push</code>), or build yourself first.</p>
 <p>The serving options:</p>
 <ul>
@@ -704,12 +827,13 @@ export const oldSessions = table(&#39;old_sessions&#39;, { /* … */ }).deprecat
 <h5><a class="anchor" name="changing-a-column-39s-type" href="#changing-a-column-39s-type"><i class="anchor-icon"></i></a>Changing a column&#39;s type</h5>
 <p>Type changes are <strong>manual</strong> — SQLite can&#39;t always do them in place, and coercing existing values is a judgment call. <code>migrate</code> will show the change and its reasoning; perform it yourself with raw SQL (<code>db.run(...)</code>), typically by creating a new column or table, copying data, and swapping.</p>
 <h3><a class="anchor" name="the-sdk" href="#the-sdk"><i class="anchor-icon"></i></a>The SDK</h3>
-<p>At runtime a module has one library: <code>sdk</code>. It bundles the three things a bot backend needs — a database, the Telegram Bot API, and outbound HTTP — with nothing to install and no credentials to configure. The database (<code>db</code>) is covered in <a href="#the-database">The database</a>; this section covers <code>api</code>, <code>fetch</code>, and the <code>console</code> global.</p>
-<pre><code class="lang-js">import { db, api, fetch, InputFile, BotApiError, EndpointError } from &#39;sdk&#39;;   // the whole surface
+<p>At runtime a module has one library: <code>sdk</code>. It bundles what a bot backend needs — a database, the Telegram Bot API, outbound HTTP, key‑value storage, and a queue for background tasks — with nothing to install and no credentials to configure. The database (<code>db</code>) is covered in <a href="#the-database">The database</a>, and <code>tasks</code> in <a href="#background-tasks">Background tasks</a>; this section covers <code>api</code>, <code>fetch</code>, and the <code>console</code> global.</p>
+<pre><code class="lang-js">import { db, api, fetch, cache, kv, tasks, InputFile, BotApiError, EndpointError, TaskError } from &#39;sdk&#39;;   // the whole surface
 // or from submodules:
 import { table, integer, text, eq, sql } from &#39;sdk/db&#39;;
 import { api } from &#39;sdk/api&#39;;
-import { fetch } from &#39;sdk/fetch&#39;;</code></pre>
+import { fetch } from &#39;sdk/fetch&#39;;
+import { tasks } from &#39;sdk/tasks&#39;;</code></pre>
 <table class="table">
 <thead>
 <tr>
@@ -731,12 +855,28 @@ import { fetch } from &#39;sdk/fetch&#39;;</code></pre>
 <td>Outbound HTTP → <a href="#http">below</a></td>
 </tr>
 <tr>
+<td><code>cache</code></td>
+<td>The fastest key‑value storage, for data you can get again → <a href="#cache-and-key-value-storage">below</a></td>
+</tr>
+<tr>
+<td><code>kv</code></td>
+<td>Storage that keeps a value by its key → <a href="#cache-and-key-value-storage">below</a></td>
+</tr>
+<tr>
 <td><code>InputFile</code></td>
 <td>A file (bytes + name) to upload — works with both <code>api</code> and <code>fetch</code> → <a href="#files">Files</a></td>
 </tr>
 <tr>
 <td><code>EndpointError</code></td>
 <td>Refuse a Mini App&#39;s call with a message it can show → <a href="#endpoints">Endpoints</a></td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>Run a task in the background — <code>tasks.enqueue(...)</code> → <a href="#background-tasks">Background tasks</a></td>
+</tr>
+<tr>
+<td><code>TaskError</code></td>
+<td>What <code>tasks.enqueue</code> throws when the platform refuses a task → <a href="#background-tasks">Background tasks</a></td>
 </tr>
 </tbody>
 </table>
@@ -816,6 +956,181 @@ const res = await fetch(&#39;https://api.example.com/upload&#39;, { method: &#39
 <li>The <strong>response</strong> is read as text — <code>await res.json()</code> / <code>await res.text()</code>, or streamed chunk‑by‑chunk with <code>res.body</code>.</li>
 <li>The <strong>total response is capped at 30 MB</strong>. That cap covers the whole response — streaming with <code>res.body</code> lets you process a large body incrementally, but it does not raise the limit.</li>
 </ul>
+<h4><a class="anchor" name="cache-and-key-value-storage" href="#cache-and-key-value-storage"><i class="anchor-icon"></i></a>Cache and key-value storage</h4>
+<p><code>cache</code> and <code>kv</code> store a value under a key — no schema, no migration. <code>cache</code> is the faster one, for data you can get again. <code>kv</code> is for data that has to stay.</p>
+<table class="table">
+<thead>
+<tr>
+<th>Store</th>
+<th><code>cache</code></th>
+<th><code>kv</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Good for</td>
+<td>answers from slow APIs, rate limits, short‑lived locks</td>
+<td>dialog state, per‑chat settings, counters you can&#39;t lose</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>faster than <code>kv</code></td>
+<td>faster than the database</td>
+</tr>
+<tr>
+<td>Without <code>ttl</code></td>
+<td>kept for at most 30 days</td>
+<td>kept until you delete it</td>
+</tr>
+<tr>
+<td>When space runs out</td>
+<td>the values unused for the longest are dropped, the write succeeds</td>
+<td>a write that needs new space fails</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="lang-js">import { cache, kv, fetch } from &#39;sdk&#39;;
+
+// cache: keep an expensive answer for ten minutes
+let rates = await cache.get(&#39;rates&#39;);
+if (rates === null) {
+  rates = await (await fetch(&#39;https://api.example.com/rates&#39;)).json();
+  await cache.set(&#39;rates&#39;, rates, { ttl: 600 });
+}
+
+// kv: remember where a chat is in a dialog
+await kv.set(`state:${chatId}`, { step: &#39;ask_email&#39; });
+const state = await kv.get(`state:${chatId}`);   // → { step: &#39;ask_email&#39; }, or null</code></pre>
+<p>Use a <a href="#the-database">table</a> instead when you need to find records by anything other than their key, or to sort or count them.</p>
+<h5><a class="anchor" name="keys-values-and-ttl" href="#keys-values-and-ttl"><i class="anchor-icon"></i></a>Keys, values and <code>ttl</code></h5>
+<ul>
+<li><strong>Key</strong> — a string of 1–128 characters from <code>A–Z a–z 0–9 _ - . : /</code>. <code>cache</code> and <code>kv</code> have separate key spaces.</li>
+<li><strong>Value</strong> — anything JSON can hold, up to 64 KB as JSON text. It reads back as the type you wrote.</li>
+<li><strong><code>ttl</code></strong> — the lifetime in seconds, from 1 to 2,592,000 (30 days). Every write sets it anew: writing without <code>ttl</code> over a key that had one removes it.</li>
+</ul>
+<p><code>null</code> and <code>undefined</code> can&#39;t be stored — <code>null</code> from <code>get</code> always means “no such key”. Neither can <code>NaN</code>, <code>Infinity</code>, binary data, <code>Map</code> or <code>Set</code>, anywhere inside the value.</p>
+<h5><a class="anchor" name="methods" href="#methods"><i class="anchor-icon"></i></a>Methods</h5>
+<p>Both stores have the same methods.</p>
+<table class="table">
+<thead>
+<tr>
+<th>Method</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get(key)</code></td>
+<td>the value, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>getMany(keys)</code></td>
+<td>an array in the order of <code>keys</code>, with <code>null</code> for a missing key; up to 100 keys</td>
+</tr>
+<tr>
+<td><code>set(key, value, { ttl })</code></td>
+<td>always writes</td>
+</tr>
+<tr>
+<td><code>add(key, value, { ttl })</code></td>
+<td>writes only if the key doesn&#39;t exist → <code>true</code> if written</td>
+</tr>
+<tr>
+<td><code>replace(key, value, { ttl })</code></td>
+<td>writes only if the key exists → <code>true</code> if written</td>
+</tr>
+<tr>
+<td><code>delete(key)</code></td>
+<td><code>true</code> if the key existed</td>
+</tr>
+<tr>
+<td><code>incr(key, delta = 1, { ttl, create })</code></td>
+<td>adds <code>delta</code>, which may be negative → the new number</td>
+</tr>
+<tr>
+<td><code>decr(key, delta = 1)</code></td>
+<td>subtracts <code>delta</code> → the new number, or <code>null</code> if there is no such key</td>
+</tr>
+<tr>
+<td><code>compareAndSwap(key, expected, value, { ttl })</code></td>
+<td>writes only if the key holds <code>expected</code> → <code>{ ok, value }</code>, where <code>value</code> is what the key holds now</td>
+</tr>
+</tbody>
+</table>
+<p><code>kv</code> has two more, <code>list</code> and <code>entries</code> — see <a href="#listing-keys">Listing keys</a>.</p>
+<h5><a class="anchor" name="atomic-operations" href="#atomic-operations"><i class="anchor-icon"></i></a>Atomic operations</h5>
+<p><code>add</code>, <code>incr</code>, <code>decr</code> and <code>compareAndSwap</code> are atomic: when two runs of your code touch the same key at once, neither overwrites the other. Use them instead of “read, change, write”:</p>
+<pre><code class="lang-js">// Let only one run at a time rebuild the report
+if (!await cache.add(&#39;lock:report&#39;, 1, { ttl: 30 })) return;
+
+// At most 20 messages a minute per user
+const n = await cache.incr(`flood:${message.from.id}`, 1, { ttl: 60 });
+if (n &gt; 20) return;
+
+// Take one item from a list without losing a concurrent change
+for (;;) {
+  const queue = await kv.get(&#39;queue&#39;) ?? [];
+  if (queue.length === 0) break;
+  const { ok } = await kv.compareAndSwap(&#39;queue&#39;, queue, queue.slice(1));
+  if (ok) { await process(queue[0]); break; }
+}</code></pre>
+<p><strong>Counters.</strong> <code>incr</code> on a missing key starts from zero, and its <code>ttl</code> applies only then; with <code>create: false</code> the key stays missing and the result is <code>null</code>. <code>decr</code> never creates a key, and the number may go below zero. Both work on whole numbers only: on any other value they throw and leave it untouched.</p>
+<p><strong>Numbers past 2<sup>53</sup> − 1.</strong> Counters are 64‑bit integers, and a JavaScript number is exact only up to 2<sup>53</sup> − 1 — beyond that a value comes back rounded. If yours can get that large (amounts in the smallest unit of a currency, for example), pass <code>{ bigint: true }</code> to <code>get</code>, <code>getMany</code>, <code>incr</code>, <code>decr</code>, <code>compareAndSwap</code> or <code>entries</code>, and such a value is returned as a <code>BigInt</code>. A <code>BigInt</code> can be written as a value too.</p>
+<p><strong><code>compareAndSwap</code> on a missing key.</strong> <code>expected: null</code> means “only if there is no such key” — like <code>add</code>, but on failure you get the current value back.</p>
+<h5><a class="anchor" name="listing-keys" href="#listing-keys"><i class="anchor-icon"></i></a>Listing keys</h5>
+<p>Only <code>kv</code> can do this. Keys come in alphabetical order, optionally under a prefix:</p>
+<pre><code class="lang-js">let cursor = null;
+do {
+  const page = await kv.list({ prefix: &#39;state:&#39;, limit: 1000, cursor });   // → { keys, cursor }
+  for (const key of page.keys) { /* … */ }
+  cursor = page.cursor;                                                    // null on the last page
+} while (cursor !== null);
+
+const { entries } = await kv.entries({ prefix: &#39;order:open:&#39; });           // → [[key, value], …]</code></pre>
+<p><code>list</code> returns up to 1000 keys a page (100 by default), <code>entries</code> up to 100 keys with their values. A page of <code>entries</code> may be shorter than <code>limit</code>; the walk is over only when <code>cursor</code> is <code>null</code>.</p>
+<h5><a class="anchor" name="consistent-reads" href="#consistent-reads"><i class="anchor-icon"></i></a>Consistent reads</h5>
+<p>A <code>kv</code> read may be a moment behind a write that has just happened. <code>kv.get(key, { consistent: true })</code> always returns the latest value. These reads are rate‑limited, like listings, so use them only where it matters.</p>
+<h5><a class="anchor" name="errors" href="#errors"><i class="anchor-icon"></i></a>Errors</h5>
+<p>A miss is not an error: it is <code>null</code> or <code>false</code>. When a store refuses a call, it throws <code>CacheError</code> or <code>KvError</code> with a <code>type</code>:</p>
+<table class="table">
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LIMIT_EXCEEDED</code></td>
+<td>the value is over 64 KB, the key is over 128 characters, <code>ttl</code> is over 30 days, more than 100 keys in <code>getMany</code>, or the <code>kv</code> storage is full (<code>e.parameters.limit</code> says which)</td>
+</tr>
+<tr>
+<td><code>INVALID_REQUEST</code></td>
+<td>the key has characters outside the allowed set, or is empty</td>
+</tr>
+<tr>
+<td><code>NOT_A_NUMBER</code></td>
+<td><code>incr</code> / <code>decr</code> on a value that isn&#39;t a whole number</td>
+</tr>
+<tr>
+<td><code>RATE_LIMITED</code></td>
+<td>too many consistent reads or listings; <code>e.parameters.retry_after</code> is in seconds</td>
+</tr>
+<tr>
+<td><code>UNAVAILABLE</code></td>
+<td>the store couldn&#39;t be reached</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="lang-js">import { kv, KvError } from &#39;sdk&#39;;
+
+try {
+  await kv.set(`draft:${chatId}`, draft);
+} catch (e) {
+  if (e instanceof KvError &amp;&amp; e.type === &#39;LIMIT_EXCEEDED&#39;) { /* too big, or storage is full */ }
+  else throw e;
+}</code></pre>
+<p>When <code>kv</code> is full, <code>delete</code> and overwriting an existing key still work, so your code can always free space. A run can&#39;t pause to wait out <code>RATE_LIMITED</code>: let it fail and pick the work up in a later run.</p>
 <h4><a class="anchor" name="logging" href="#logging"><i class="anchor-icon"></i></a>Logging</h4>
 <p>The standard global <code>console</code> is available — nothing to import, it&#39;s just there as in any JavaScript. Its output is captured and shown by <code>npx tgcloud run</code>, which makes it your primary debugging tool during development.</p>
 <pre><code class="lang-js">console.log(&#39;processing&#39;, { chatId: id });   // log / debug — plain
@@ -846,7 +1161,7 @@ tgcloud init</code></pre>
 </tr>
 <tr>
 <td><a href="#add"><code>add</code></a></td>
-<td>Scaffold a new module (a handler, an endpoint or a lib module)</td>
+<td>Scaffold a new module (a handler, an endpoint, a task or a lib module)</td>
 </tr>
 <tr>
 <td><a href="#login"><code>login</code></a></td>
@@ -862,7 +1177,7 @@ tgcloud init</code></pre>
 </tr>
 <tr>
 <td><a href="#push"><code>push</code></a></td>
-<td>Deploy changed modules and the Mini App&#39;s build to the cloud</td>
+<td>Deploy changed modules, schedules and the Mini App&#39;s build to the cloud</td>
 </tr>
 <tr>
 <td><a href="#migrate"><code>migrate</code></a></td>
@@ -889,6 +1204,10 @@ tgcloud init</code></pre>
 <td>Inspect and re‑sync the platform‑managed webhook</td>
 </tr>
 <tr>
+<td><a href="#tasks"><code>tasks</code></a></td>
+<td>Show the task queue and the schedules</td>
+</tr>
+<tr>
 <td><a href="#completion"><code>completion</code></a></td>
 <td>Print a shell completion script (bash/zsh/fish)</td>
 </tr>
@@ -909,18 +1228,19 @@ tgcloud init</code></pre>
 <p>The CLI <strong>never prompts for a token mid‑command</strong>. Logging in is always the explicit <code>login</code> step. If a saved token becomes invalid, the CLI removes it and asks you to <code>login</code> again. </p>
 <h4><a class="anchor" name="init" href="#init"><i class="anchor-icon"></i></a><code>init</code></h4>
 <pre><code class="lang-bash">npx tgcloud init</code></pre>
-<p>Scaffolds a new project in the current directory: the <code>tgcloud/</code> folder with <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code> and a starter handler, plus <code>tgcloud.jsonc</code>, <code>AGENTS.md</code>, <code>docs/</code>, and the <code>.tgcloud/</code> state folder. Run it in the root of an existing front‑end project too — it adds the <code>tgcloud/</code> folder and the docs, and never overwrites your files. If it recognizes the front‑end, it also points <code>tgcloud.jsonc</code> at the build folder and adds a <code>deploy</code> script (build, then push) to your <code>package.json</code> — only if you don&#39;t have a <code>deploy</code> script already. See <a href="#mini-app-front-end">Mini App front‑end</a>.</p>
+<p>Scaffolds a new project in the current directory: the <code>tgcloud/</code> folder with <code>schema.js</code>, <code>lib/</code>, <code>handlers/</code> and a starter handler, and empty <code>endpoints/</code> and <code>tasks/</code>, plus <code>tgcloud.jsonc</code>, <code>AGENTS.md</code>, <code>docs/</code>, and the <code>.tgcloud/</code> state folder. Run it in the root of an existing front‑end project too — it adds the <code>tgcloud/</code> folder and the docs, and never overwrites your files. If it recognizes the front‑end, it also points <code>tgcloud.jsonc</code> at the build folder and adds a <code>deploy</code> script (build, then push) to your <code>package.json</code> — only if you don&#39;t have a <code>deploy</code> script already. See <a href="#mini-app-front-end">Mini App front‑end</a>.</p>
 <p><code>init</code> refuses to create a project <strong>inside another project</strong>. Re‑running it in a project&#39;s own root is fine and just adds anything missing. </p>
 <h4><a class="anchor" name="add" href="#add"><i class="anchor-icon"></i></a><code>add</code></h4>
 <pre><code class="lang-bash">npx tgcloud add &lt;target&gt;</code></pre>
-<p>Scaffolds a single new module, wired up and ready to edit — a handler, an endpoint or a <code>lib/</code> module.</p>
+<p>Scaffolds a single new module, wired up and ready to edit — a handler, an endpoint, a task or a <code>lib/</code> module.</p>
 <pre><code class="lang-bash">npx tgcloud add handlers/callback_query   # a new update handler
 npx tgcloud add endpoints/getProfile      # a new endpoint for the Mini App
+npx tgcloud add tasks/sendReminder        # a new background task
 npx tgcloud add lib/cart                  # a new shared module</code></pre>
 <blockquote>
 <p>Note that <code>add</code> never overwrites an existing file. </p>
 </blockquote>
-<p>The <code>&lt;target&gt;</code> is the module&#39;s path (a trailing <code>.js</code> is optional). For <code>handlers/</code>, the name must be a Telegram update type. The platform advertises the valid set, so an invalid name is rejected up front. <code>handlers/</code> and <code>endpoints/</code> are flat, while <code>lib/</code> may be nested (<code>lib/payments/stripe</code>).</p>
+<p>The <code>&lt;target&gt;</code> is the module&#39;s path (a trailing <code>.js</code> is optional). For <code>handlers/</code>, the name must be a Telegram update type. The platform advertises the valid set, so an invalid name is rejected up front. <code>handlers/</code>, <code>endpoints/</code> and <code>tasks/</code> are flat, while <code>lib/</code> may be nested (<code>lib/payments/stripe</code>).</p>
 <p>The module name is required. Giving <strong>just the directory</strong> is an error — but a helpful one: for <code>handlers/</code> it lists the update types you don&#39;t already have, so you can copy one.</p>
 <pre><code class="lang-bash">$ npx tgcloud add handlers
 Error: Specify a name, e.g. &quot;handlers/callback_query&quot;. Available handlers/ types: callback_query, inline_query, chat_member, …</code></pre>
@@ -938,9 +1258,11 @@ Error: Specify a name, e.g. &quot;handlers/callback_query&quot;. Available handl
 <pre><code class="lang-bash">npx tgcloud status</code></pre>
 <p>Shows, per file, what has changed between your working directory and the deployed copy: modified, new, deleted, unchanged. It works offline, comparing against the state of the cloud as of your last <code>push</code>, <code>pull</code> or <code>fetch</code>. It also warns about stray <code>.js</code> files inside <code>tgcloud/</code> that won&#39;t be deployed.</p>
 <p>For a project with a Mini App, <code>status</code> also shows what changed in its build folder since the last deploy.</p>
+<p>With a <code>&quot;schedules&quot;</code> block in <code>tgcloud.jsonc</code>, <code>status</code> also lists the <a href="#schedules">schedules</a> that changed since the last deploy. Without the block, it warns when the bot has deployed schedules that this project doesn&#39;t manage.</p>
+<p>When the bot has tasks waiting or running, or any schedules, <code>status</code> adds a <code>Tasks:</code> line with the queue counters — see <a href="#tasks"><code>tasks</code></a>.</p>
 <h4><a class="anchor" name="diff" href="#diff"><i class="anchor-icon"></i></a><code>diff</code></h4>
 <pre><code class="lang-bash">npx tgcloud diff</code></pre>
-<p>Like <code>status</code>, but shows the actual line‑by‑line differences for changed modules. Also offline.</p>
+<p>Like <code>status</code>, but shows the actual line‑by‑line differences for changed modules — and for the <code>&quot;schedules&quot;</code> block, compared with the deployed schedules. Also offline.</p>
 <h4><a class="anchor" name="push" href="#push"><i class="anchor-icon"></i></a><code>push</code></h4>
 <pre><code class="lang-bash">npx tgcloud push [files...]</code></pre>
 <p>Deploys your project to the cloud in one atomic batch.</p>
@@ -948,6 +1270,7 @@ Error: Specify a name, e.g. &quot;handlers/callback_query&quot;. Available handl
 <p>With <strong>file or directory arguments</strong> (<code>npx tgcloud push tgcloud/handlers/message.js</code>, <code>npx tgcloud push handlers/</code>), it deploys only the changes in those files. A targeted push never deletes other modules. A target may be spelled as the file path (<code>tgcloud/handlers/message.js</code>), the path inside <code>tgcloud/</code> (<code>handlers/message.js</code>) or the module name (<code>handlers/message</code>) — they all mean the same module.</p>
 <p>Its one option is <code>--force</code> — to skip the concurrency check and overwrite whatever is in the cloud. Only use it when you&#39;re sure (see <a href="#staying-in-sync">Staying in sync</a>). </p>
 <p>If <code>tgcloud.jsonc</code> names a static folder, a full <code>push</code> deploys it in the same batch — only the files that changed are uploaded — and prints the site&#39;s address. Build first, because <code>push</code> never runs your build (<code>npm run deploy</code> does both). <code>npx tgcloud push dist/</code> deploys the static files alone, and a push that names only modules leaves them untouched.</p>
+<p>If <code>tgcloud.jsonc</code> has a <code>&quot;schedules&quot;</code> block, a full <code>push</code> deploys the <a href="#schedules">schedules</a> in the same batch. A push that names files or folders never touches them.</p>
 <p>After a deploy, if <code>schema.js</code> changed and the database is out of sync, <code>push</code> prints a summary of the pending changes and suggests <code>npx tgcloud migrate</code>. It never applies them itself.</p>
 <h4><a class="anchor" name="migrate" href="#migrate"><i class="anchor-icon"></i></a><code>migrate</code></h4>
 <pre><code class="lang-bash">npx tgcloud migrate</code></pre>
@@ -966,14 +1289,15 @@ Error: Specify a name, e.g. &quot;handlers/callback_query&quot;. Available handl
 <p>Options: <code>--dry-run</code> (print everything, apply nothing), <code>--safe</code> (auto‑apply safe changes, skip warnings), <code>--yes</code> (auto‑apply safe changes and every warning, skip manual — use with care), <code>--local</code> (diff against your local <code>schema.js</code> instead of the deployed one). Without a flag, <code>migrate</code> requires a terminal and errors in a non‑interactive environment rather than guessing.</p>
 <h4><a class="anchor" name="run" href="#run"><i class="anchor-icon"></i></a><code>run</code></h4>
 <pre><code class="lang-bash">npx tgcloud run &lt;module&gt; [args] [--ctx &lt;json5&gt;]</code></pre>
-<p>Executes a handler or an endpoint on the platform <strong>without deploying</strong>, using your current local files. This is the fast inner loop for testing logic.</p>
+<p>Executes a handler, an endpoint or a task on the platform <strong>without deploying</strong>, using your current local files. This is the fast inner loop for testing logic.</p>
 <ul>
-<li><code>&lt;module&gt;</code> — a bare name (searched under <code>handlers/</code> and <code>endpoints/</code>) or a path like <code>handlers/message</code>. A bare name that exists in both directories must be spelled with its directory.</li>
-<li><code>[args]</code> — the payload passed to the handler, written in <a href="https://json5.org">JSON5</a> so you can skip quoting keys. It&#39;s the update‑type object your handler receives (e.g. a Message for <code>handlers/message</code>), or the <code>input</code> of an endpoint, and it must be an <strong>object</strong> — not an array or a bare string.</li>
-<li><code>--ctx &lt;json5&gt;</code> — the module&#39;s context object (its second argument), also JSON5. Use it to supply what your code reads off <code>ctx</code> — the raw update for a handler, <code>--ctx &#39;{ update: { update_id: 1 } }&#39;</code>, or the init data for an endpoint, <code>--ctx &#39;{ initData: { user: { id: 1 } } }&#39;</code>. <code>run</code> doesn&#39;t verify it, since you&#39;re testing your logic, not the platform&#39;s checks.</li>
+<li><code>&lt;module&gt;</code> — a bare name (searched under <code>handlers/</code>, <code>endpoints/</code> and <code>tasks/</code>) or a path like <code>handlers/message</code>. A bare name that exists in more than one of these directories must be spelled with its directory.</li>
+<li><code>[args]</code> — the payload passed to the handler, written in <a href="https://json5.org">JSON5</a> so you can skip quoting keys. It&#39;s the update‑type object your handler receives (e.g. a Message for <code>handlers/message</code>), or the <code>input</code> of an endpoint or a task, and it must be an <strong>object</strong> — not an array or a bare string.</li>
+<li><code>--ctx &lt;json5&gt;</code> — the module&#39;s context object (its second argument), also JSON5. Use it to supply what your code reads off <code>ctx</code> — the raw update for a handler, <code>--ctx &#39;{ update: { update_id: 1 } }&#39;</code>, or the init data for an endpoint, <code>--ctx &#39;{ initData: { user: { id: 1 } } }&#39;</code>, or <code>ctx.task</code> for a task, <code>--ctx &#39;{ task: { name: &quot;sendReminder&quot; } }&#39;</code>. <code>run</code> doesn&#39;t verify it, since you&#39;re testing your logic, not the platform&#39;s checks.</li>
 </ul>
 <pre><code class="lang-bash">npx tgcloud run handlers/message &#39;{ chat: { id: 1 }, text: &quot;hi&quot; }&#39;</code></pre>
 <p>The platform runs the module against the module space assembled from your <strong>local</strong> project (so locally‑changed <code>lib/</code> code is used too) and returns the return value, anything logged with <code>console.*</code>, and the elapsed time. Read big arguments from a file with <code>npx tgcloud run handlers/message &quot;$(cat message.json5)&quot;</code>.</p>
+<p>A task is run at once, without going through the queue. The code you run is real, though: it works with the real database and Bot API, and a <code>tasks.enqueue</code> it calls puts a real task into the queue.</p>
 <h4><a class="anchor" name="fetch" href="#fetch"><i class="anchor-icon"></i></a><code>fetch</code></h4>
 <pre><code class="lang-bash">npx tgcloud fetch</code></pre>
 <p>Checks what is currently deployed, without touching your working files. After it, <code>status</code> and <code>diff</code> compare against the latest cloud state. Useful to look at a conflict before deciding how to resolve it.</p>
@@ -981,6 +1305,7 @@ Error: Specify a name, e.g. &quot;handlers/callback_query&quot;. Available handl
 <pre><code class="lang-bash">npx tgcloud pull</code></pre>
 <p>Brings your local project in line with the cloud by updating your working files to the deployed state.</p>
 <p><code>pull</code> never writes your Mini App&#39;s build folder.</p>
+<p>If the deployed <a href="#schedules">schedules</a> differ from the <code>&quot;schedules&quot;</code> block of <code>tgcloud.jsonc</code>, <code>pull</code> shows the difference and asks before updating the block. It writes only that key, and the rest of the file, comments included, stays as it is.</p>
 <h4><a class="anchor" name="reset" href="#reset"><i class="anchor-icon"></i></a><code>reset</code></h4>
 <pre><code class="lang-bash">npx tgcloud reset</code></pre>
 <p>Discards your local changes and restores the modules from the last known cloud state. Use it to throw away an experiment. The Mini App&#39;s build folder is not touched.</p>
@@ -990,6 +1315,17 @@ npx tgcloud webhook sync [--drop-pending]</code></pre>
 <p>Telegram delivers updates to your bot through a webhook, which the platform manages for you — you never point it anywhere by hand. <code>npx tgcloud webhook</code> shows its current state: the URL, the <code>allowed_updates</code> list, how many updates are pending, the last delivery error (if any), and whether it is <strong>in sync</strong> with your deployed handlers.</p>
 <p>“In sync” means the webhook points at the platform and its <code>allowed_updates</code> match the handlers you&#39;ve deployed — so Telegram delivers exactly the update types you handle, and nothing else. Deploying a new handler (or removing one) can leave the webhook out of sync until it&#39;s refreshed; <code>npx tgcloud status</code> flags this too.</p>
 <p><code>npx tgcloud webhook sync</code> fixes it — it re‑points the webhook at the platform and rebuilds <code>allowed_updates</code> from your deployed handlers. Add <code>--drop-pending</code> to discard updates Telegram had already queued before the sync (otherwise they&#39;re delivered once the webhook is healthy again).</p>
+<h4><a class="anchor" name="tasks" href="#tasks"><i class="anchor-icon"></i></a><code>tasks</code></h4>
+<pre><code class="lang-bash">npx tgcloud tasks</code></pre>
+<p><code>npx tgcloud tasks</code> shows the state of the bot&#39;s <a href="#background-tasks">background tasks</a>: how many are waiting in the queue and how many are running right now, and every deployed <a href="#schedules">schedule</a> with its cron expression, its task and the time of its next run, in UTC.</p>
+<pre><code class="lang-bash">$ npx tgcloud tasks
+Queue
+  pending 12   running 2
+
+Schedules
+  cleanup          */15 * * * *   cleanup      next: 14:30 UTC
+  morning-digest   0 6 * * *      sendDigest   next: tomorrow 06:00 UTC</code></pre>
+<p>A schedule with <code>&quot;enabled&quot;: false</code> is shown as <code>disabled</code>, and one whose previous run hasn&#39;t finished is marked as still running. There is no list of individual tasks, and no way to cancel or re‑run one.</p>
 <h4><a class="anchor" name="completion" href="#completion"><i class="anchor-icon"></i></a><code>completion</code></h4>
 <blockquote>
 <p><strong>Note:</strong> tab‑completion works only when a bare <code>tgcloud</code> is on your <code>PATH</code> — so install it globally (<code>npm install -g @tgcloud/cli</code>) or otherwise put the binary on your <code>PATH</code>. It can&#39;t hook into <code>npx</code>.</p>
