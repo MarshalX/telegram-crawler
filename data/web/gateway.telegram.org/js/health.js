@@ -68,10 +68,21 @@ function fetchGraph(id, tokenData, retry) {
   });
 }
 
-function fyUsageLoadPartial() {
+function fyUsageLoadPartial(retry) {
   var wrap = document.getElementById('fy_usage_partial_wrap');
-  if (!wrap) {
+  if (wrap === null) {
     return;
+  }
+  retry = typeof retry === 'number' ? retry : 0;
+  var status = function (cls, text) {
+    wrap.innerHTML = '';
+    var el = document.createElement('div');
+    el.className = cls;
+    el.textContent = text;
+    wrap.appendChild(el);
+  };
+  if (retry === 0) {
+    status('text-muted', 'Loading feed usage...');
   }
   var basePath = window.basePath || '';
   fetch(basePath + '/for_you_usage', {
@@ -82,17 +93,28 @@ function fyUsageLoadPartial() {
     body: 'app=' + encodeURIComponent(wrap.getAttribute('data-app') || 0) +
       '&country=' + encodeURIComponent(wrap.getAttribute('data-country') || 0)
   }).then(function (response) {
+    if (response.ok === false) {
+      throw new Error('status ' + response.status);
+    }
     return response.json();
   }).then(function (data) {
-    if (!data || !data.html) {
+    if (data && data.html) {
+      wrap.innerHTML = data.html;
+      if (data.js) {
+        var script = document.createElement('script');
+        script.text = data.js;
+        document.body.appendChild(script);
+      }
       return;
     }
-    wrap.innerHTML = data.html;
-    if (data.js) {
-      var script = document.createElement('script');
-      script.text = data.js;
-      document.body.appendChild(script);
+    throw new Error('empty answer');
+  }).catch(function (e) {
+    if (retry >= 6) {
+      status('text-danger', 'Feed usage did not load (' + e.message + '). Reload the page to try again.');
+      return;
     }
+    status('text-muted', 'Feed usage did not load (' + e.message + '), retrying ' + (retry + 1) + ' of 6...');
+    setTimeout(function () { fyUsageLoadPartial(retry + 1); }, 10000);
   });
 }
 
