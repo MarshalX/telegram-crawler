@@ -70,10 +70,12 @@ Options not mentioned in this list may be safely ignored.
 |can_ignore_sensitive_content_restrictions|Boolean|No|If true, the option "ignore_sensitive_content_restrictions" can be changed|
 |can_preload_weather|Boolean|No|*Since TDLib 1.8.34*. If true, the current weather must be preloaded before adding the media area to the story. Otherwise, weather must be loaded only after the user has chosen weather media area.|
 |can_recognize_speech|Boolean|No|*Since TDLib 1.8.71*. If true, then the current user can recognize speech in audio files without the speech recognition trial|
+|can_send_on_chain_gift_purchase_offers|Boolean|No|*Since TDLib 1.8.72*. If true, then the current user can send on-chain offers to purchase upgraded gifts for TON Grams|
 |can_set_new_chat_privacy_settings|Boolean|No|*Since TDLib 1.8.28*. If true, then the current user can change privacy settings for new chats|
 |can_use_login_passkey|Boolean|No|*Since TDLib 1.8.59*. If true, then passkey can be used to log in and new passkeys can be added|
 |can_use_text_entities_in_story_caption|Boolean|No|*Since TDLib 1.8.24*. If true, then the current user can use text entities in story captions|
 |can_use_ton_wallet|Boolean|No|*Since TDLib 1.8.68*. If true, then the current user can use TON Wallet|
+|can_use_ton_wallet_staking|Boolean|No|*Since TDLib 1.8.72*. If true, then the current user can stake TON Grams from their TON wallet|
 |can_withdraw_chat_revenue|Boolean|No|*Since TDLib 1.8.28*. If true, then revenue from sponsored messages in chats can be withdrawn|
 |channel_bot_user_id|Integer|No|Identifier of the bot which is shown as the sender of messages sent on behalf of channels when viewed from an outdated client|
 |chat_available_reaction_count_max|Integer|No|*Since TDLib 1.8.24*. The maximum number of manually chosen reactions for a chat|
@@ -102,6 +104,7 @@ Options not mentioned in this list may be safely ignored.
 |gift_resale_gram_cent_count_max|Integer|No|*Since TDLib 1.8.65*. The maximum price in 1/100 of TON Gram for a gift that is available for resale|
 |gift_resale_gram_cent_count_min|Integer|No|*Since TDLib 1.8.65*. The minimum price in 1/100 of TON Gram for a gift that is available for resale|
 |gift_resale_gram_earnings_per_mille|Integer|No|*Since TDLib 1.8.65*. The amount of TON Grams received by the user for each 1000 Grams paid for gifts bought from them|
+|gift_resale_search_gift_count_max|Integer|No|*Since TDLib 1.8.72*. The maximum number of regular gifts that can be specified simultaneously in searchGiftsForResale|
 |gift_resale_star_count_max|Integer|No|*Since TDLib 1.8.49*. The maximum price in Telegram Stars for a gift that is available for resale|
 |gift_resale_star_count_min|Integer|No|*Since TDLib 1.8.49*. The minimum price in Telegram Stars for a gift that is available for resale|
 |gift_resale_star_earnings_per_mille|Integer|No|*Since TDLib 1.8.53*. The amount of Telegram Stars received by the user for each 1000 Telegram Stars paid for gifts bought from them|
@@ -117,6 +120,7 @@ Options not mentioned in this list may be safely ignored.
 |group_anonymous_bot_user_id|Integer|No|Identifier of the bot which is shown as the sender of anonymous messages in groups when viewed from an outdated client|
 |group_call_message_text_length_max|Integer|No|*Since TDLib 1.8.56*. The maximum length of a message text in a group call that isn't a live story|
 |group_call_participant_count_max|Integer|No|*Since TDLib 1.8.48*. The maximum number of participants in a group call that is not bound to a chat|
+|is_newsfeed_available|Boolean|No|*Since TDLib 1.8.72*. If true, then the newsfeed is available for the current user|
 |is_premium|Boolean|No|*Since TDLib 1.8.24*. If true, then the current user subscribed to Telegram Premium|
 |is_premium_available|Boolean|No|*Since TDLib 1.8.24*. If true, then the current user can subscribe to Telegram Premium. Otherwise, all premium-related features must be hidden|
 |login_passkey_count_max|Integer|No|*Since TDLib 1.8.59*. The maximum number of login passkeys that can be added|
@@ -127,6 +131,7 @@ Options not mentioned in this list may be safely ignored.
 |million_toncoin_to_usd_rate|Integer|No|*TDLib 1.8.52-1.8.64*. The number of US dollars that can be received by selling 1000000 TON Grams on a third-party exchange|
 |monthly_sent_story_count_max|Integer|No|*Since TDLib 1.8.24*. The maximum number of stories that can be posted per month by the current user|
 |my_id|Integer|No|Identifier of the current user|
+|need_premium_for_newsfeed|Boolean|No|*Since TDLib 1.8.72*. If true, then the newsfeed can be used only by Telegram Premium users|
 |notification_sound_count_max|Integer|No|*Since TDLib 1.8.24*. The maximum number of saved notification sounds|
 |notification_sound_duration_max|Integer|No|*Since TDLib 1.8.24*. The maximum duration of an audio that can be used as a notification sound|
 |notification_sound_size_max|Integer|No|*Since TDLib 1.8.24*. The maximum size of the audio file that can be used as a notification sound|
@@ -180,8 +185,6 @@ Options not mentioned in this list may be safely ignored.
 |story_viewers_expiration_delay|Integer|No|*Since TDLib 1.8.24*. The number of seconds after story expiration date for which story viewers still can be received|
 |subscription_star_count_max|Integer|No|*Since TDLib 1.8.35*. The maximum number of Telegram Stars that can be asked for monthly subscription to a chat|
 |suggested_language_pack_id|String|No|Identifier of the language pack, suggested for the user by the server|
-|suggested_post_gram_cent_count_max|Integer|No|*Since TDLib 1.8.65*. The maximum price of a suggested post in TON Gram cents|
-|suggested_post_gram_cent_count_min|Integer|No|*Since TDLib 1.8.65*. The minimum price of a suggested post in TON Gram cents|
 |suggested_post_gram_earnings_per_mille|Integer|No|*Since TDLib 1.8.65*. The amount of TON Grams received by a channel for each 1000 Grams paid for suggested post publication in the channel|
 |suggested_post_lifetime_min|Integer|No|*Since TDLib 1.8.52*. The minimum amount of time for which a suggested post must be published in a channel to receive payment for the post; in seconds|
 |suggested_post_send_delay_max|Integer|No|*Since TDLib 1.8.52*. The maximum delay for suggested post publish date; in seconds|

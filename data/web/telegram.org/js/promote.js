@@ -82,6 +82,20 @@ var Ads = {
     }
     return Aj.state.ownerCurrencyDecimals;
   },
+  isUserpicCostAllowed: function($form) {
+    var target_type = $form.field('target_type').value();
+    var placement = $form.field('placement').value();
+    return target_type != 'search' &&
+           !(target_type == 'users' && placement == 'news_feed');
+  },
+  viewsPerUserValue: function($form) {
+    var $fieldEl = $form.field('views_per_user');
+    return $fieldEl.data('value') || $fieldEl.value();
+  },
+  viewsPeriodValue: function($form) {
+    var $fieldEl = $form.field('views_period');
+    return $fieldEl.length ? ($fieldEl.data('value') || 'day') : '';
+  },
   wrapAmount: function(value, no_currency, field_format, decimals) {
     var base_decimals = Ads.ownerCurrencyDecimals();
     if (typeof decimals === 'undefined') {
@@ -294,6 +308,7 @@ var Ads = {
     var $form = $(form);
     $('.pr-form-control', $form).each(function(){ Ads.fieldInit(this); });
     $('.js-amount-input', $form).on('keyup change input', Ads.eUpdateAmountField);
+    $form.on('click.curPage', '.js-cpm-use-recommended', NewAd.eUseCpmRecommendation);
     $('input.checkbox,input.radio', $form).on('focus blur', Ads.eUpdateField);
     $('input[data-type="schedule"]', $form).initSchedule();
     $('input[type="date"]', $form).initDatePicker();
@@ -314,6 +329,7 @@ var Ads = {
     var $form = $(form);
     $('.pr-form-control', $form).each(function(){ Ads.fieldDestroy(this); });
     $('.js-amount-input', $form).off('keyup change input', Ads.eUpdateAmountField);
+    $form.off('click.curPage', '.js-cpm-use-recommended', NewAd.eUseCpmRecommendation);
     $('input.checkbox,input.radio', $form).off('focus blur', Ads.eUpdateField);
     $('input[data-type="schedule"]', $form).destroySchedule();
     $('input[type="date"]', $form).destroyDatePicker();
@@ -627,6 +643,7 @@ var NewAd = {
       NewAd.updateAdMedia(state.mediaField);
       NewAd.updateAdPreview(state.$form, state.previewData);
       NewAd.updateAdTargetOverview();
+      NewAd.cpmRecommendationCheck(state.$form);
       setTimeout(function() {
         state.titleField.focusAndSelect();
       }, 50);
@@ -829,7 +846,10 @@ var NewAd = {
     if (target_type == 'users' && !fv.politic) {
       $politicWrap.find('.checkbox').prop('checked', false);
     }
-    $('.js-preview', $form).toggleClass('picture', !!fv.picture && picture_checked).toggleClass('media', !!fv.media && media_on);
+    var userpic_required = !Ads.isUserpicCostAllowed($form);
+    $('.js-preview', $form)
+      .toggleClass('picture', userpic_required || !!fv.picture && picture_checked)
+      .toggleClass('media', !!fv.media && media_on);
   },
   onPictureChange: function() {
     var $form = $(this.form);
@@ -841,6 +861,7 @@ var NewAd = {
   onIntersectTopicsChange: function() {
     NewAd.updateAdTargetOverview();
     NewAd.saveDraftAuto(true);
+    NewAd.cpmRecommendationCheckDelayed(Aj.state.$form);
   },
   onExcludeChannelTopicChange: function() {
     if ($(this).prop('checked')) {
@@ -849,6 +870,7 @@ var NewAd = {
     }
     NewAd.updateAdTargetOverview();
     NewAd.saveDraftAuto(true);
+    NewAd.cpmRecommendationCheckDelayed(Aj.state.$form);
   },
   onOnlyChannelTopicChange: function() {
     if ($(this).prop('checked')) {
@@ -859,6 +881,7 @@ var NewAd = {
     }
     NewAd.updateAdTargetOverview();
     NewAd.saveDraftAuto(true);
+    NewAd.cpmRecommendationCheckDelayed(Aj.state.$form);
   },
   onActiveChange: function() {
     var $form = $(this.form);
@@ -945,8 +968,102 @@ var NewAd = {
     Ads.hideFieldError(devideField);
     NewAd.updateAdTargetOverview();
     NewAd.saveDraftAuto(true);
+    NewAd.cpmRecommendationCheckDelayed($form);
+  },
+  eUseCpmRecommendation: function(e) {
+    e.preventDefault();
+    var $form = $(this).parents('form');
+    var response = $form.data('cpmRecommendationResponse');
+    if (!response || !response.recommended) {
+      return false;
+    }
+    if ($form.data('cpmRecommendationResponseSignature') !== $form.data('cpmRecommendationSignature')) {
+      return false;
+    }
+    var $cpmField = $form.field('cpm');
+    $cpmField.value(Ads.wrapAmount(response.recommended, true, true)).trigger('change');
+    NewAd.saveDraftAuto(true);
+    return false;
+  },
+  updateCpmRecommendation: function($form, response) {
+    $form.data('cpmRecommendationResponse', response);
+    var $hint = $form.find('.js-cpm-recommendation');
+    if (!response || !response.low || !response.recommended || !response.high) {
+      $hint.empty().removeAttr('title');
+      return;
+    }
+    var range_text;
+    if (response.low === response.high) {
+      range_text = Ads.wrapAmount(response.recommended);
+    } else {
+      range_text = Ads.wrapAmount(response.low) + ' – ' + Ads.wrapAmount(response.high);
+    }
+    var html = l('WEB_AD_CPM_RECOMMENDED') + ': <strong>' + range_text + '</strong>' +
+      ' · <a href="#" class="js-cpm-use-recommended">' + l('WEB_AD_CPM_USE_RECOMMENDED') + '</a>';
+    $hint.attr('title', l('WEB_AD_CPM_BASED_ON_WINNING_BIDS', {window_days: response.window_days}));
+    $hint.html(html);
+  },
+  cpmRecommendationCheckDelayed: function($form) {
+    clearTimeout($form.data('cpmRecommendationTimer'));
+    $form.data('cpmRecommendationTimer', setTimeout(function() {
+      NewAd.cpmRecommendationCheck($form);
+    }, 0));
+  },
+  cpmRecommendationCheck: function($form) {
+    var target_type = $form.field('target_type').value();
+    if (Aj.state.cpmRecommendationEnabled === false) {
+      $form.data('cpmRecommendationSignature', false);
+      $form.data('cpmRecommendationResponseSignature', false);
+      NewAd.updateCpmRecommendation($form, false);
+      return;
+    }
+    var params = {
+      owner_id: Aj.state.ownerId,
+      target_type: target_type,
+      text: $form.field('text').value(),
+      media: $form.field('media').value()
+    };
+    if (Aj.state.adId) {
+      params.ad_id = Aj.state.adId;
+    }
+    if ($form.field('picture').prop('checked')) {
+      params.picture = 1;
+    }
+    if (target_type === 'users') {
+      params.placement = $form.field('placement').value();
+      params.device = $form.field('device').data('value');
+      var user_flags = ['intersect_topics', 'exclude_politic', 'only_politic', 'exclude_crypto', 'only_crypto'];
+      for (var i = 0; i < user_flags.length; i++) {
+        if ($form.field(user_flags[i]).prop('checked')) {
+          params[user_flags[i]] = 1;
+        }
+      }
+    }
+    var supported_fields = ['langs', 'topics', 'exclude_topics', 'channels', 'exclude_channels',
+      'countries', 'locations', 'user_langs', 'user_topics', 'exclude_user_topics',
+      'user_channels', 'exclude_user_channels', 'audiences', 'exclude_audiences',
+      'bots', 'search_queries', 'search_countries'];
+    if (Aj.state.selectList) {
+      for (var i = 0; i < Aj.state.selectList.length; i++) {
+        var selectData = Aj.state.selectList[i];
+        if (supported_fields.indexOf(selectData.field) === -1) {
+          continue;
+        }
+        var values = $form.field(selectData.field).data('value') || [];
+        params[selectData.field] = selectData.single_value || !Array.isArray(values) ? values : values.join(';');
+      }
+    }
+    var request_signature = JSON.stringify(params);
+    $form.data('cpmRecommendationSignature', request_signature);
+    Aj.apiRequest('getAdCpmRecommendation', params, function(result) {
+      if ($form.data('cpmRecommendationSignature') === request_signature) {
+        $form.data('cpmRecommendationResponseSignature', request_signature);
+        NewAd.updateCpmRecommendation($form, result);
+      }
+    });
   },
   adPostCheck: function($form, try_index) {
+    NewAd.cpmRecommendationCheck($form);
     var textField = $form.field('text');
     var promoteUrlField = $form.field('promote_url');
     var buttonField = $form.field('button');
@@ -984,7 +1101,8 @@ var NewAd = {
     if (Aj.state.adId) {
       params.ad_id = Aj.state.adId;
     }
-    if ($form.field('picture').prop('checked')) {
+    if (Ads.isUserpicCostAllowed($form) &&
+        $form.field('picture').prop('checked')) {
       params.picture = 1;
     }
     if (Aj.state.selectList) {
@@ -1342,6 +1460,7 @@ var NewAd = {
     }
     if (!Aj.state.adId) {
       NewAd.updateAdTargetOverview();
+      NewAd.cpmRecommendationCheckDelayed(Aj.state.$form);
     }
   },
   eDeselectAll: function(e) {
@@ -1833,8 +1952,8 @@ var NewAd = {
       $('.js-field-picture-label', $form).html(previewData.picture_label);
       $('.js-preview', $form).toggleClass('picture', !!previewData.picture).toggleClass('media', !!previewData.media_on);
       $('.js-picture-hint', $form).html(previewData.picture_hint);
-      $('.js-cpm-extra', $form).html(previewData.cpm_extra);
-      $('.js-cpm-extra-tooltip', $form).html(previewData.cpm_extra_tooltip);
+      $('.js-cpm-extra', $form).html(previewData.cpm_extra || '');
+      $('.js-cpm-extra-tooltip', $form).html(previewData.cpm_extra_tooltip || '');
       NewAd.updateAdPreviewText($form);
     }
     $('.js-preview', $form).each(function() {
@@ -2252,7 +2371,8 @@ var NewAd = {
       $form.field('media').value(),
       $form.field('ad_info').value(),
       $form.field('cpm').value(),
-      $form.field('views_per_user').value(),
+      Ads.viewsPerUserValue($form),
+      Ads.viewsPeriodValue($form),
       $form.field('budget').value(),
       $form.field('daily_budget').value(),
       $form.field('active').value(),
@@ -2328,7 +2448,8 @@ var NewAd = {
     var media       = $form.field('media').value();
     var ad_info     = $form.field('ad_info').value();
     var cpm         = Ads.amountFieldValue($form, 'cpm');
-    var views_per_user = $form.field('views_per_user').value();
+    var views_per_user = Ads.viewsPerUserValue($form);
+    var views_period = Ads.viewsPeriodValue($form);
     var budget      = Ads.amountFieldValue($form, 'budget');
     var daily_budget = Ads.amountFieldValue($form, 'daily_budget');
     var active      = $form.field('active').value();
@@ -2374,6 +2495,7 @@ var NewAd = {
       ad_info: ad_info,
       cpm: cpm,
       views_per_user: views_per_user,
+      views_period: views_period,
       budget: budget,
       daily_budget: daily_budget,
       active: active,
@@ -2381,7 +2503,8 @@ var NewAd = {
       placement: placement,
       device: device
     };
-    if ($form.field('picture').prop('checked')) {
+    if (Ads.isUserpicCostAllowed($form) &&
+        $form.field('picture').prop('checked')) {
       params.picture = 1;
     }
     if (Aj.state.selectList) {
@@ -2464,7 +2587,8 @@ var NewAd = {
     var media       = $form.field('media').value();
     var ad_info     = $form.field('ad_info').value();
     var cpm         = Ads.amountFieldValue($form, 'cpm');
-    var views_per_user = $form.field('views_per_user').value();
+    var views_per_user = Ads.viewsPerUserValue($form);
+    var views_period = Ads.viewsPeriodValue($form);
     var budget      = Ads.amountFieldValue($form, 'budget');
     var daily_budget = Ads.amountFieldValue($form, 'daily_budget');
     var active      = $form.field('active').value();
@@ -2494,6 +2618,7 @@ var NewAd = {
       ad_info: ad_info,
       cpm: cpm,
       views_per_user: views_per_user,
+      views_period: views_period,
       budget: budget,
       daily_budget: daily_budget,
       active: active,
@@ -2501,7 +2626,8 @@ var NewAd = {
       placement: placement,
       device: device
     };
-    if ($form.field('picture').prop('checked')) {
+    if (Ads.isUserpicCostAllowed($form) &&
+        $form.field('picture').prop('checked')) {
       params.picture = 1;
     }
     if (Aj.state.selectList) {
@@ -3226,6 +3352,7 @@ var Account = {
     } catch (e) {
       return;
     }
+    if (payment.frame && payment.frame.attr('src') === url) return;
     Account.fiatCloseFrame();
     payment.frameOrigin = parsed.origin;
     payment.frame = $('<iframe class="js-fiat-hosted-frame"></iframe>').attr({
@@ -4136,6 +4263,7 @@ var EditAd = {
       state.useScheduleCheckbox.fieldEl().on('change.curPage', NewAd.onUseScheduleChange);
       NewAd.updateAdMedia(state.mediaField);
       NewAd.updateAdPreview(state.$form, state.previewData);
+      NewAd.cpmRecommendationCheck(state.$form);
       Aj.onLoad(function(state) {
         state.initFormData = EditAd.getFormData(state.$form);
         state.initPreviewFormData = NewAd.getPreviewFormData();
@@ -4188,7 +4316,8 @@ var EditAd = {
       $form.field('schedule').value(),
       $form.field('schedule_tz_custom').value(),
       $form.field('schedule_tz').value(),
-      $form.field('views_per_user').value()
+      Ads.viewsPerUserValue($form),
+      Ads.viewsPeriodValue($form)
     ];
     if ($form.field('picture').prop('checked')) {
       values.push('picture');
@@ -4697,7 +4826,8 @@ var EditAd = {
     var schedule    = $form.field('schedule').value();
     var schedule_tz_custom = $form.field('schedule_tz_custom').value();
     var schedule_tz = $form.field('schedule_tz').value();
-    var views_per_user = $form.field('views_per_user').value();
+    var views_per_user = Ads.viewsPerUserValue($form);
+    var views_period = Ads.viewsPeriodValue($form);
 
     if (!title.length) {
       $form.field('title').focus();
@@ -4729,9 +4859,11 @@ var EditAd = {
       cpm: cpm,
       daily_budget: daily_budget,
       active: active,
-      views_per_user: views_per_user
+      views_per_user: views_per_user,
+      views_period: views_period
     };
-    if ($form.field('picture').prop('checked')) {
+    if (Ads.isUserpicCostAllowed($form) &&
+        $form.field('picture').prop('checked')) {
       params.picture = 1;
     }
     if (Aj.state.selectList) {

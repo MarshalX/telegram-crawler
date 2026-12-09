@@ -118,7 +118,7 @@ function ajInit(options) {
         withCredentials: true
       },
       success: function(result) {
-        if (result._dlog) {
+        if (result && result._dlog) {
           $('#dlog').append(result._dlog);
         }
         onSuccess && onSuccess(result);
@@ -165,7 +165,7 @@ function ajInit(options) {
         onProgress && onProgress(0, 1);
       },
       success: function(result) {
-        if (result._dlog) {
+        if (result && result._dlog) {
           $('#dlog').append(result._dlog);
         }
         onSuccess && onSuccess(result);
@@ -425,7 +425,7 @@ function ajInit(options) {
           }
         }
       }
-      if (result._dlog) {
+      if (result && result._dlog) {
         $('#dlog').html(result._dlog);
       }
       if (push_state || !Aj._useScrollHack) {
@@ -461,7 +461,7 @@ function ajInit(options) {
       if (result.s) {
         $.extend(Aj.state, result.s);
       }
-      if (result._dlog) {
+      if (result && result._dlog) {
         $('#dlog').html(result._dlog);
       }
       Aj.layer = $('<div class="popup-container hide" id="layer-popup-container"></div>');
