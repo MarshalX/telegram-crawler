@@ -3303,7 +3303,7 @@ var Account = {
       payment.busy = false;
       if (payment.stopped) return;
       if (result.error && !result.ok) {
-        Account.fiatText(result.error);
+        Account.fiatText('Something went wrong. Please try again.');
         Account.fiatFlushHostedCredentials();
         return;
       }
@@ -3356,6 +3356,10 @@ var Account = {
     } else if (result.status === 'credited') {
       Account.fiatText('Payment completed. Gram has been credited to your balance.');
       Account.fiatCloseFrame();
+      $('.js-header_owner_budget').html(result.header_owner_budget);
+      $('.js-owner_budget').html(result.owner_budget);
+      $('.js-owner-budget-history').html(result.budget_history);
+      $('.js-owner-budget-pagination').html(result.budget_pagination);
       $('<div class="popup-button submit-form-btn js-fiat-payment-method"></div>')
         .attr('data-method', 'new_order')
         .text('Make another top-up')
@@ -3365,7 +3369,7 @@ var Account = {
       Account.fiatPoll();
     }
     if (result.error) {
-      Account.fiatText(result.error);
+      Account.fiatText('Something went wrong. Please try again.');
     }
   },
   fiatMethods: function(methods) {
