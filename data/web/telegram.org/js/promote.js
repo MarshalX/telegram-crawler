@@ -3420,18 +3420,21 @@ var Account = {
     payment.methods.forEach(function(candidate) {
       if (candidate.key === key) method = candidate;
     });
-    if (method) Account.fiatOpenFrame(method.checkout_url);
+    if (method && Account.fiatOpenFrame(method.checkout_url)) {
+      $('.js-fiat-payment-methods', Aj.layer).empty();
+      Account.fiatText('Complete the secure checkout.');
+    }
   },
   fiatOpenFrame: function(url) {
     var payment = Aj.layerState.fiatPayment;
     var parsed;
     try {
       parsed = new URL(url);
-      if (parsed.protocol !== 'https:') return;
+      if (parsed.protocol !== 'https:') return false;
     } catch (e) {
-      return;
+      return false;
     }
-    if (payment.frame && payment.frame.attr('src') === url) return;
+    if (payment.frame && payment.frame.attr('src') === url) return true;
     Account.fiatCloseFrame();
     payment.frameOrigin = parsed.origin;
     payment.frame = $('<iframe class="js-fiat-hosted-frame"></iframe>').attr({
@@ -3441,6 +3444,7 @@ var Account = {
       sandbox: 'allow-forms allow-scripts allow-modals allow-same-origin'
     });
     $('.js-fiat-payment-frame', Aj.layer).empty().append(payment.frame);
+    return true;
   },
   fiatCloseFrame: function() {
     var payment = Aj.layerState.fiatPayment;
