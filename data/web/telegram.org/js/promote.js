@@ -1236,6 +1236,7 @@ var NewAd = {
     }, function(result) {
       $formGroup.removeClass('field-loading');
       if (result.error) {
+        $fieldEl.data('prevval', '');
         Ads.showFieldError($fieldEl, result.error);
         return false;
       }
