@@ -3272,6 +3272,7 @@ var Account = {
       var payment = layerState.fiatPayment = {
         busy: false,
         stopped: false,
+        requestGeneration: 0,
         timer: false,
         methods: [],
         frame: false,
@@ -3279,6 +3280,7 @@ var Account = {
         messageListener: false,
         orderId: '',
         attemptId: '',
+        restoredAttemptId: '',
         verificationFinished: false,
         status: '',
         ownerId: $('.js-fiat-payment-form', cont).field('owner_id').value(),
@@ -3290,6 +3292,8 @@ var Account = {
         Account.fiatOpenMethod($(this).attr('data-method'));
         return false;
       });
+      $('<div class="js-fiat-payment-recovery" hidden>Having trouble with this payment? <a href="#" class="js-fiat-payment-method" data-method="new_payment">Start a new payment</a></div>')
+        .insertBefore($('.js-fiat-payment-frame', cont));
       payment.messageListener = function(event) {
         Account.fiatHostedMessage(event);
       };
@@ -3299,6 +3303,7 @@ var Account = {
         if (saved && saved.orderId && saved.attemptId) {
           payment.orderId = saved.orderId;
           payment.attemptId = saved.attemptId;
+          payment.restoredAttemptId = saved.attemptId;
           payment.verificationFinished = !!saved.verificationFinished;
           $('.js-fiat-payment-form', cont).hide();
           $('.js-fiat-payment-flow', cont).prop('hidden', false);
@@ -3334,10 +3339,11 @@ var Account = {
   fiatApi: function(method, params, onSuccess) {
     var payment = Aj.layerState.fiatPayment;
     if (!payment || payment.stopped || payment.busy) return;
+    var requestGeneration = payment.requestGeneration;
     payment.busy = true;
     Aj.apiRequest(method, params, function(result) {
+      if (payment.stopped || payment.requestGeneration !== requestGeneration) return;
       payment.busy = false;
-      if (payment.stopped) return;
       if (result.error && !result.ok) {
         Account.fiatText('Something went wrong. Please try again.');
         Account.fiatFlushHostedCredentials();
@@ -3407,6 +3413,11 @@ var Account = {
       Account.fiatText('Payment is being confirmed. You can close this window and return later.', true);
       Account.fiatPoll();
     }
+    var showRecovery = payment.restoredAttemptId &&
+      payment.restoredAttemptId === payment.attemptId &&
+      result.status === 'verification_required' &&
+      !payment.verificationFinished;
+    $('.js-fiat-payment-recovery', Aj.layer).prop('hidden', !showRecovery);
     if (result.error) {
       Account.fiatText('Something went wrong. Please try again.');
     }
@@ -3432,11 +3443,25 @@ var Account = {
   },
   fiatOpenMethod: function(key) {
     var payment = Aj.layerState.fiatPayment;
-    if (payment.busy) return;
+    if (key === 'new_payment') {
+      showConfirm('Starting a new payment does not cancel the current one. If the current payment completes later, its amount will also be credited.', function() {
+        Account.fiatOpenMethod('new_order');
+      }, 'Start new payment', false, 'Keep current payment');
+      return;
+    }
     if (key === 'new_order') {
+      payment.requestGeneration++;
+      payment.busy = false;
+      clearTimeout(payment.timer);
+      payment.timer = false;
       payment.orderId = '';
       payment.attemptId = '';
+      payment.restoredAttemptId = '';
+      payment.verificationFinished = false;
+      payment.status = '';
+      payment.methods = [];
       Account.fiatCloseFrame();
+      Account.fiatText('');
       $('.js-fiat-payment-methods', Aj.layer).empty();
       $('.js-fiat-payment-flow', Aj.layer).prop('hidden', true);
       $('.js-fiat-payment-form', Aj.layer).show();
@@ -3445,6 +3470,7 @@ var Account = {
       } catch (e) {}
       return;
     }
+    if (payment.busy) return;
     if (key === 'retry') {
       Account.fiatApi('createPaymentAttempt', {
         order_id: payment.orderId,
@@ -3515,6 +3541,7 @@ var Account = {
       if (payment.status !== 'verification_required' || typeof raw.eventData.path_full !== 'string' || raw.eventData.path_full.charAt(0) !== '/') return;
       payment.verificationFinished = true;
       Account.fiatSave();
+      $('.js-fiat-payment-recovery', Aj.layer).prop('hidden', true);
       Account.fiatCloseFrame();
       Account.fiatText('Payment is being confirmed. You can close this window and return later.', true);
       Account.fiatStatus();
