@@ -626,7 +626,7 @@ Story content types accepted by [post story deep links &raquo;](/api/links.md#po
 * Added [messages.emojiGameUnavailable](/constructor/messages.emojiGameUnavailable.md) - Dice game information.
 * Added [messages.emojiGameDiceInfo](/constructor/messages.emojiGameDiceInfo.md) - Dice game information.
 * Added [updateEmojiGameInfo](/constructor/updateEmojiGameInfo.md) - Dice game update.
-* Added [inputPasskeyCredentialFirebasePNV](/constructor/inputPasskeyCredentialFirebasePNV.md) - Alternative [passkey](/api/passkeys.md) credential that proves ownership of the account's phone number through a Firebase Phone Number Verification (PNV) token, used on official apps where a full WebAuthn [public-key passkey](/constructor/inputPasskeyCredentialPublicKey.md) cannot be created, in a way similar to [Firebase SMS authentication »](/api/auth.md).
+* Added [inputPasskeyCredentialFirebasePNV](/constructor/inputPasskeyCredentialFirebasePNV) - Alternative [passkey](/api/passkeys.md) credential that proves ownership of the account's phone number through a Firebase Phone Number Verification (PNV) token, used on official apps where a full WebAuthn [public-key passkey](/constructor/inputPasskeyCredentialPublicKey.md) cannot be created, in a way similar to [Firebase SMS authentication »](/api/auth.md).
 * Added [starGiftAttributeRarity](/constructor/starGiftAttributeRarity.md) - Exact rarity value for a collectible gift attribute.
 * Added [starGiftAttributeRarityUncommon](/constructor/starGiftAttributeRarityUncommon.md) - Represents uncommon collectible gift attribute rarity.
 * Added [starGiftAttributeRarityRare](/constructor/starGiftAttributeRarityRare.md) - Represents rare collectible gift attribute rarity.

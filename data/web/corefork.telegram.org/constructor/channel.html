@@ -47,40 +47,8 @@
   <h1 id="dev_page_title">channel</h1>
   
   <div id="dev_page_content"><p>Channel/supergroup info</p>
-<p>When updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).</p>
-<p>The only exception to the above rule is when the <code>min</code> flag is set, in which case <strong>only</strong> the following fields must be applied over any locally stored version:</p>
-<ul>
-<li><code>title</code></li>
-<li><code>megagroup</code></li>
-<li><code>color</code></li>
-<li><code>photo</code></li>
-<li><code>username</code></li>
-<li><code>usernames</code></li>
-<li><code>has_geo</code></li>
-<li><code>noforwards</code></li>
-<li><code>emoji_status</code></li>
-<li><code>has_link</code></li>
-<li><code>slow_mode_enabled</code></li>
-<li><code>scam</code></li>
-<li><code>fake</code></li>
-<li><code>gigagroup</code></li>
-<li><code>forum</code></li>
-<li><code>level</code></li>
-<li><code>restricted</code></li>
-<li><code>restriction_reason</code></li>
-<li><code>join_to_send</code></li>
-<li><code>join_request</code></li>
-<li><code>is_verified</code></li>
-<li><code>default_banned_rights</code></li>
-<li><code>signature_profiles</code></li>
-<li><code>autotranslation</code></li>
-<li><code>broadcast_messages_allowed</code></li>
-<li><code>monoforum</code></li>
-<li><code>forum_tabs</code></li>
-<li><code>linked_monoforum_id</code></li>
-<li><code>send_paid_messages_stars</code></li>
-<li><code>bot_verification_icon</code></li>
-</ul>
+<p>When updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
+<p>The only exception to the above rule is when the <code>min</code> flag is set, in which case only some fields must be applied, see <a href="/constructor/channel#merging-min-constructors">here »</a> for the full list.</p>
 <p>See <a href="https://github.com/tdlib/td/blob/077f71addad9db5d1a5692cc1255438793e75636/td/telegram/ChatManager.cpp#L9176">here »</a> for an implementation of the logic to use when updating the <a href="/api/peers">local channel peer database</a>.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
@@ -95,317 +63,388 @@
   </ul>
 </div>
 <pre class="page_scheme"><code><a  href="/constructor/channel"  class="current_page_link" >channel</a>#7ad15240 flags:<a  href="/type/%23" >#</a> creator:flags.0?true left:flags.2?true broadcast:flags.5?true verified:flags.7?true megagroup:flags.8?true restricted:flags.9?true signatures:flags.11?true min:flags.12?true scam:flags.19?true has_link:flags.20?true has_geo:flags.21?true slowmode_enabled:flags.22?true call_active:flags.23?true call_not_empty:flags.24?true fake:flags.25?true gigagroup:flags.26?true noforwards:flags.27?true join_to_send:flags.28?true join_request:flags.29?true forum:flags.30?true flags2:<a  href="/type/%23" >#</a> stories_hidden:flags2.1?true stories_hidden_min:flags2.2?true stories_unavailable:flags2.3?true signature_profiles:flags2.12?true autotranslation:flags2.15?true broadcast_messages_allowed:flags2.16?true monoforum:flags2.17?true forum_tabs:flags2.19?true in_news:flags2.21?true forum_sidebar:flags2.23?true id:<a  href="/type/long" >long</a> access_hash:flags.13?<a  href="/type/long" >long</a> title:<a  href="/type/string" >string</a> username:flags.6?<a  href="/type/string" >string</a> photo:<a  href="/type/ChatPhoto" >ChatPhoto</a> date:<a  href="/type/int" >int</a> restriction_reason:flags.9?<a  href="/type/Vector%20t" >Vector</a>&lt;<a  href="/type/RestrictionReason" >RestrictionReason</a>&gt; admin_rights:flags.14?<a  href="/type/ChatAdminRights" >ChatAdminRights</a> banned_rights:flags.15?<a  href="/type/ChatBannedRights" >ChatBannedRights</a> default_banned_rights:flags.18?<a  href="/type/ChatBannedRights" >ChatBannedRights</a> participants_count:flags.17?<a  href="/type/int" >int</a> usernames:flags2.0?<a  href="/type/Vector%20t" >Vector</a>&lt;<a  href="/type/Username" >Username</a>&gt; stories_max_id:flags2.4?<a  href="/type/RecentStory" >RecentStory</a> color:flags2.7?<a  href="/type/PeerColor" >PeerColor</a> profile_color:flags2.8?<a  href="/type/PeerColor" >PeerColor</a> emoji_status:flags2.9?<a  href="/type/EmojiStatus" >EmojiStatus</a> level:flags2.10?<a  href="/type/int" >int</a> subscription_until_date:flags2.11?<a  href="/type/int" >int</a> bot_verification_icon:flags2.13?<a  href="/type/long" >long</a> send_paid_messages_stars:flags2.14?<a  href="/type/long" >long</a> linked_monoforum_id:flags2.18?<a  href="/type/long" >long</a> linked_community_id:flags2.20?<a  href="/type/long" >long</a> pinned_msg_id:flags2.22?<a  href="/type/int" >int</a> = <a  href="/type/Chat" >Chat</a>;</code></pre></p>
-<h3><a class="anchor" href="#parameters" id="parameters" name="parameters"><i class="anchor-icon"></i></a>Parameters</h3>
+<h3><a class="anchor" name="parameters" href="#parameters"><i class="anchor-icon"></i></a>Parameters</h3>
 <table class="table">
 <thead>
 <tr>
 <th>Name</th>
-<th style="text-align: center;">Type</th>
+<th align="center">Type</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>flags</strong></td>
-<td style="text-align: center;"><a href="/type/%23">#</a></td>
+<td align="center"><a href="/type/%23">#</a></td>
 <td>Flags, see <a href="/mtproto/TL-combinators#conditional-fields">TL conditional fields</a></td>
 </tr>
 <tr>
 <td><strong>creator</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
 <td>Whether the current user is the creator of this channel</td>
 </tr>
 <tr>
 <td><strong>left</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/constructor/true">true</a></td>
 <td>Whether the current user has left or is not a member of this channel</td>
 </tr>
 <tr>
 <td><strong>broadcast</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/constructor/true">true</a></td>
 <td>Is this a channel?</td>
 </tr>
 <tr>
 <td><strong>verified</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/constructor/true">true</a></td>
 <td>Is this channel verified by telegram?</td>
 </tr>
 <tr>
 <td><strong>megagroup</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/constructor/true">true</a></td>
-<td>Is this a supergroup? <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/constructor/true">true</a></td>
+<td>Is this a supergroup?<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>restricted</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
 <td>Whether viewing/writing in this channel for a reason (see <code>restriction_reason</code>)</td>
 </tr>
 <tr>
 <td><strong>signatures</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/constructor/true">true</a></td>
 <td>Whether signatures are enabled (channels)</td>
 </tr>
 <tr>
 <td><strong>min</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
 <td>See <a href="/api/min">min</a></td>
 </tr>
 <tr>
 <td><strong>scam</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.19?<a href="/constructor/true">true</a></td>
-<td>This channel/supergroup is probably a scam <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.19?<a href="/constructor/true">true</a></td>
+<td>This channel/supergroup is probably a scam<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>has_link</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.20?<a href="/constructor/true">true</a></td>
-<td>Whether this channel has a linked <a href="/api/discussion">discussion group »</a> (or this supergroup is a channel's discussion group). The actual ID of the linked channel/supergroup is contained in <a href="/constructor/channelFull">channelFull</a>.<code>linked_chat_id</code>. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.20?<a href="/constructor/true">true</a></td>
+<td>Whether this channel has a linked <a href="/api/discussion">discussion group »</a> (or this supergroup is a channel&#39;s discussion group). The actual ID of the linked channel/supergroup is contained in <a href="/constructor/channelFull">channelFull</a>.<code>linked_chat_id</code>.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>has_geo</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.21?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.21?<a href="/constructor/true">true</a></td>
 <td>Whether this chanel has a geoposition</td>
 </tr>
 <tr>
 <td><strong>slowmode_enabled</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.22?<a href="/constructor/true">true</a></td>
-<td>Whether slow mode is enabled for groups to prevent flood in chat. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.22?<a href="/constructor/true">true</a></td>
+<td>Whether slow mode is enabled for groups to prevent flood in chat.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>call_active</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.23?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.23?<a href="/constructor/true">true</a></td>
 <td>Whether a group call or livestream is currently active</td>
 </tr>
 <tr>
 <td><strong>call_not_empty</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.24?<a href="/constructor/true">true</a></td>
-<td>Whether there's anyone in the group call or livestream</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.24?<a href="/constructor/true">true</a></td>
+<td>Whether there&#39;s anyone in the group call or livestream</td>
 </tr>
 <tr>
 <td><strong>fake</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.25?<a href="/constructor/true">true</a></td>
-<td>If set, this <a href="/api/channel">supergroup/channel</a> was reported by many users as a fake or scam: be careful when interacting with it. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.25?<a href="/constructor/true">true</a></td>
+<td>If set, this <a href="/api/channel">supergroup/channel</a> was reported by many users as a fake or scam: be careful when interacting with it.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>gigagroup</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.26?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.26?<a href="/constructor/true">true</a></td>
 <td>Whether this <a href="/api/channel">supergroup</a> is a gigagroup<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>noforwards</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.27?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.27?<a href="/constructor/true">true</a></td>
 <td>Whether this channel or group is <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">protected</a>, thus does not allow forwarding messages from it</td>
 </tr>
 <tr>
 <td><strong>join_to_send</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.28?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.28?<a href="/constructor/true">true</a></td>
 <td>Whether a user needs to join the supergroup before they can send messages: can be false only for <a href="/api/discussion">discussion groups »</a>, toggle using <a href="/method/channels.toggleJoinToSend">channels.toggleJoinToSend</a><br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>join_request</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.29?<a href="/constructor/true">true</a></td>
-<td>Whether a user's join request will have to be <a href="/api/invites#join-requests">approved by administrators</a>, toggle using <a href="/method/channels.toggleJoinRequest">channels.toggleJoinToSend</a><br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.29?<a href="/constructor/true">true</a></td>
+<td>Whether a user&#39;s join request will have to be <a href="/api/invites#join-requests">approved by administrators</a>, toggle using <a href="/method/channels.toggleJoinRequest">channels.toggleJoinToSend</a><br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>forum</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.30?<a href="/constructor/true">true</a></td>
-<td>Whether this supergroup is a <a href="/api/forum">forum</a>. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.30?<a href="/constructor/true">true</a></td>
+<td>Whether this supergroup is a <a href="/api/forum">forum</a>.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>flags2</strong></td>
-<td style="text-align: center;"><a href="/type/%23">#</a></td>
+<td align="center"><a href="/type/%23">#</a></td>
 <td>Flags, see <a href="/mtproto/TL-combinators#conditional-fields">TL conditional fields</a></td>
 </tr>
 <tr>
 <td><strong>stories_hidden</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.1?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.1?<a href="/constructor/true">true</a></td>
 <td>Whether we have <a href="/api/stories#hiding-stories-of-other-users">hidden all stories posted by this channel »</a>.</td>
 </tr>
 <tr>
 <td><strong>stories_hidden_min</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.2?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.2?<a href="/constructor/true">true</a></td>
 <td>If set, indicates that the <code>stories_hidden</code> flag was not populated, and its value must cannot be relied on; use the previously cached value, or re-fetch the constructor using <a href="/method/channels.getChannels">channels.getChannels</a> to obtain the latest value of the <code>stories_hidden</code> flag.</td>
 </tr>
 <tr>
 <td><strong>stories_unavailable</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.3?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.3?<a href="/constructor/true">true</a></td>
 <td>No stories from the channel are visible.</td>
 </tr>
 <tr>
 <td><strong>signature_profiles</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.12?<a href="/constructor/true">true</a></td>
-<td>If set, messages sent by admins to this channel will link to the admin's profile (just like with groups).</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.12?<a href="/constructor/true">true</a></td>
+<td>If set, messages sent by admins to this channel will link to the admin&#39;s profile (just like with groups).</td>
 </tr>
 <tr>
 <td><strong>autotranslation</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.15?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.15?<a href="/constructor/true">true</a></td>
 <td>If set, <a href="/api/translation#autotranslation-for-channels">autotranslation</a> was enabled for all users by the admin of the channel, as specified <a href="/api/translation#autotranslation-for-channels">here »</a>.</td>
 </tr>
 <tr>
 <td><strong>broadcast_messages_allowed</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.16?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.16?<a href="/constructor/true">true</a></td>
 <td>If set, this channel has an associated <a href="/api/monoforum">monoforum »</a>, and its ID is specified in the <code>linked_monoforum_id</code> flag.</td>
 </tr>
 <tr>
 <td><strong>monoforum</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.17?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.17?<a href="/constructor/true">true</a></td>
 <td>If set, this is a <a href="/api/monoforum">monoforum »</a>, and the ID of the associated channel is specified in the <code>linked_monoforum_id</code>.</td>
 </tr>
 <tr>
 <td><strong>forum_tabs</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.19?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.19?<a href="/constructor/true">true</a></td>
 <td><a href="/api/forum#tabbed-or-list-based-forum-ui">If set, enables the tabbed forum UI »</a>.</td>
 </tr>
 <tr>
+<td><strong>in_news</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.21?<a href="/constructor/true">true</a></td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<td><strong>forum_sidebar</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.23?<a href="/constructor/true">true</a></td>
+<td>&nbsp;</td>
+</tr>
+<tr>
 <td><strong>id</strong></td>
-<td style="text-align: center;"><a href="/type/long">long</a></td>
+<td align="center"><a href="/type/long">long</a></td>
 <td>ID of the channel, see <a href="/api/peers#peer-id">here »</a> for more info and the available ID range.</td>
 </tr>
 <tr>
 <td><strong>access_hash</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/long">long</a></td>
 <td>Access hash, see <a href="/api/peers#access-hash">here »</a> for more info</td>
 </tr>
 <tr>
 <td><strong>title</strong></td>
-<td style="text-align: center;"><a href="/type/string">string</a></td>
+<td align="center"><a href="/type/string">string</a></td>
 <td>Title</td>
 </tr>
 <tr>
 <td><strong>username</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/string">string</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/string">string</a></td>
 <td>Main active username.</td>
 </tr>
 <tr>
 <td><strong>photo</strong></td>
-<td style="text-align: center;"><a href="/type/ChatPhoto">ChatPhoto</a></td>
+<td align="center"><a href="/type/ChatPhoto">ChatPhoto</a></td>
 <td>Profile photo</td>
 </tr>
 <tr>
 <td><strong>date</strong></td>
-<td style="text-align: center;"><a href="/type/int">int</a></td>
-<td>Date when the user joined the supergroup/channel, or if the user isn't a member, its creation date</td>
+<td align="center"><a href="/type/int">int</a></td>
+<td>Date when the user joined the supergroup/channel, or if the user isn&#39;t a member, its creation date</td>
 </tr>
 <tr>
 <td><strong>restriction_reason</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/RestrictionReason">RestrictionReason</a>&gt;</td>
-<td>Contains the reason why access to this channel must be restricted. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/RestrictionReason">RestrictionReason</a>&gt;</td>
+<td>Contains the reason why access to this channel must be restricted.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>admin_rights</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/ChatAdminRights">ChatAdminRights</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/ChatAdminRights">ChatAdminRights</a></td>
 <td>Admin rights of the user in this channel (see <a href="/api/rights">rights</a>)</td>
 </tr>
 <tr>
 <td><strong>banned_rights</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/type/ChatBannedRights">ChatBannedRights</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/type/ChatBannedRights">ChatBannedRights</a></td>
 <td>Banned rights of the user in this channel (see <a href="/api/rights">rights</a>)</td>
 </tr>
 <tr>
 <td><strong>default_banned_rights</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/type/ChatBannedRights">ChatBannedRights</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/type/ChatBannedRights">ChatBannedRights</a></td>
 <td>Default chat rights (see <a href="/api/rights">rights</a>)</td>
 </tr>
 <tr>
 <td><strong>participants_count</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.17?<a href="/type/int">int</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.17?<a href="/type/int">int</a></td>
 <td>Participant count</td>
 </tr>
 <tr>
 <td><strong>usernames</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.0?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/Username">Username</a>&gt;</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.0?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/Username">Username</a>&gt;</td>
 <td>Additional usernames</td>
 </tr>
 <tr>
 <td><strong>stories_max_id</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.4?<a href="/type/RecentStory">RecentStory</a></td>
-<td>Summary of the channel or supergroup's <a href="/api/stories#recent-story-summaries">active stories »</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.4?<a href="/type/RecentStory">RecentStory</a></td>
+<td>Summary of the channel or supergroup&#39;s <a href="/api/stories#recent-story-summaries">active stories »</a>.</td>
 </tr>
 <tr>
 <td><strong>color</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.7?<a href="/type/PeerColor">PeerColor</a></td>
-<td>The channel's <a href="/api/colors">accent color</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.7?<a href="/type/PeerColor">PeerColor</a></td>
+<td>The channel&#39;s <a href="/api/colors">accent color</a>.</td>
 </tr>
 <tr>
 <td><strong>profile_color</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.8?<a href="/type/PeerColor">PeerColor</a></td>
-<td>The channel's <a href="/api/colors">profile color</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.8?<a href="/type/PeerColor">PeerColor</a></td>
+<td>The channel&#39;s <a href="/api/colors">profile color</a>.</td>
 </tr>
 <tr>
 <td><strong>emoji_status</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.9?<a href="/type/EmojiStatus">EmojiStatus</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.9?<a href="/type/EmojiStatus">EmojiStatus</a></td>
 <td><a href="/api/emoji-status">Emoji status</a></td>
 </tr>
 <tr>
 <td><strong>level</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.10?<a href="/type/int">int</a></td>
-<td><a href="/api/boost">Boost level</a>. <br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.10?<a href="/type/int">int</a></td>
+<td><a href="/api/boost">Boost level</a>.<br>Changes to this flag should invalidate the local <a href="/constructor/channelFull">channelFull</a> cache for this channel/supergroup ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>subscription_until_date</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.11?<a href="/type/int">int</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.11?<a href="/type/int">int</a></td>
 <td>Expiration date of the <a href="/api/stars#star-subscriptions">Telegram Star subscription »</a> the current user has bought to gain access to this channel.</td>
 </tr>
 <tr>
 <td><strong>bot_verification_icon</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.13?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.13?<a href="/type/long">long</a></td>
 <td>Describes a <a href="/api/bots/verification">bot verification icon »</a>.</td>
 </tr>
 <tr>
 <td><strong>send_paid_messages_stars</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.14?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.14?<a href="/type/long">long</a></td>
 <td>If set, this supergroup or <a href="/api/monoforum">monoforum</a> has enabled <a href="/api/paid-messages">paid messages »</a>, we <em>might</em> need to pay the specified amount of <a href="/api/stars">Stars</a> to send messages to it, depending on the configured exceptions: check <a href="/constructor/channelFull">channelFull</a>.<code>send_paid_messages_stars</code> to see if the currently logged in user actually has to pay or not, see <a href="/api/paid-messages">here »</a> for the full flow (only set for the monoforum, not the associated channel).</td>
 </tr>
 <tr>
 <td><strong>linked_monoforum_id</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.18?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.18?<a href="/type/long">long</a></td>
 <td>For channels with associated <a href="/api/monoforum">monoforums</a>, the <a href="/api/monoforum">monoforum</a> ID. For <a href="/api/monoforum">Monoforums</a>, the ID of the associated channel.</td>
+</tr>
+<tr>
+<td><strong>linked_community_id</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.20?<a href="/type/long">long</a></td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<td><strong>pinned_msg_id</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.22?<a href="/type/int">int</a></td>
+<td>&nbsp;</td>
 </tr>
 </tbody>
 </table>
-<h3><a class="anchor" href="#type" id="type" name="type"><i class="anchor-icon"></i></a>Type</h3>
+<h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/Chat">Chat</a></p>
-<h3><a class="anchor" href="#related-pages" id="related-pages" name="related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
-<h4><a class="anchor" href="#channelfull" id="channelfull" name="channelfull"><i class="anchor-icon"></i></a><a href="/constructor/channelFull">channelFull</a></h4>
+<h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
+<p>The following conditions must be checked first:</p>
+<!-- start channel min conditions -->
+
+<ul>
+<li>If no non-<code>min</code> constructor is cached, all fields must be applied.</li>
+</ul>
+<!-- end channel min conditions -->
+
+<p>Otherwise, <strong>only</strong> the following fields of the received constructor must be applied:</p>
+<!-- start channel applied min fields -->
+
+<ul>
+<li><code>verified</code></li>
+<li><code>megagroup</code></li>
+<li><code>restricted</code></li>
+<li><code>scam</code></li>
+<li><code>has_link</code></li>
+<li><code>has_geo</code></li>
+<li><code>slowmode_enabled</code></li>
+<li><code>fake</code></li>
+<li><code>gigagroup</code></li>
+<li><code>noforwards</code></li>
+<li><code>join_to_send</code></li>
+<li><code>join_request</code></li>
+<li><code>forum</code></li>
+<li><code>autotranslation</code></li>
+<li><code>broadcast_messages_allowed</code></li>
+<li><code>monoforum</code></li>
+<li><code>forum_tabs</code></li>
+<li><code>forum_sidebar</code></li>
+<li><code>title</code></li>
+<li><code>username</code></li>
+<li><code>photo</code> - Unless <code>banned_rights.view_messages</code> of the cached constructor is set.</li>
+<li><code>restriction_reason</code></li>
+<li><code>default_banned_rights</code></li>
+<li><code>usernames</code></li>
+<li><code>emoji_status</code></li>
+<li><code>level</code></li>
+<li><code>bot_verification_icon</code></li>
+<li><code>send_paid_messages_stars</code></li>
+<li><code>linked_monoforum_id</code></li>
+<li><code>linked_community_id</code></li>
+</ul>
+<!-- end channel applied min fields -->
+
+<h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
+<h4><a class="anchor" name="channelfull" href="#channelfull"><i class="anchor-icon"></i></a><a href="/constructor/channelFull">channelFull</a></h4>
 <p>Full info about a <a href="/api/channel#channels">channel</a>, <a href="/api/channel#supergroups">supergroup</a> or <a href="/api/channel#gigagroups">gigagroup</a>.</p>
-<p>When updating the <a href="/api/peers">local peer database »</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).</p>
-<h4><a class="anchor" href="#peer-database" id="peer-database" name="peer-database"><i class="anchor-icon"></i></a><a href="/api/peers">Peer database</a></h4>
+<p>When updating the <a href="/api/peers">local peer database »</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
+<h4><a class="anchor" name="peer-database" href="#peer-database"><i class="anchor-icon"></i></a><a href="/api/peers">Peer database</a></h4>
 <p>Many constructors in the API need to be stored in a local database upon reception and should only ever be updated reactively (passively) when received via updates or by other means (as specified in the documentation), to avoid overloading the server by continuously requesting changes for the same unchanged information.</p>
-<h4><a class="anchor" href="#min-constructors" id="min-constructors" name="min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
+<h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
 <p>In some situations user and channel constructors have reduced set of fields present (although id is always there) and min flag set.</p>
-<h4><a class="anchor" href="#discussion-groups" id="discussion-groups" name="discussion-groups"><i class="anchor-icon"></i></a><a href="/api/discussion">Discussion groups</a></h4>
+<h4><a class="anchor" name="discussion-groups" href="#discussion-groups"><i class="anchor-icon"></i></a><a href="/api/discussion">Discussion groups</a></h4>
 <p>Groups can be associated to a channel as a discussion group, to allow users to discuss about posts.</p>
-<h4><a class="anchor" href="#channels-supergroups-gigagroups-and-basic-groups" id="channels-supergroups-gigagroups-and-basic-groups" name="channels-supergroups-gigagroups-and-basic-groups"><i class="anchor-icon"></i></a><a href="/api/channel">Channels, supergroups, gigagroups and basic groups</a></h4>
-<p>How to handle channels, supergroups, gigagroups, basic groups, and what's the difference between them.</p>
-<h4><a class="anchor" href="#channelstogglejointosend" id="channelstogglejointosend" name="channelstogglejointosend"><i class="anchor-icon"></i></a><a href="/method/channels.toggleJoinToSend">channels.toggleJoinToSend</a></h4>
+<h4><a class="anchor" name="channels-supergroups-gigagroups-and-basic-groups" href="#channels-supergroups-gigagroups-and-basic-groups"><i class="anchor-icon"></i></a><a href="/api/channel">Channels, supergroups, gigagroups and basic groups</a></h4>
+<p>How to handle channels, supergroups, gigagroups, basic groups, and what&#39;s the difference between them.</p>
+<h4><a class="anchor" name="channels-togglejointosend" href="#channels-togglejointosend"><i class="anchor-icon"></i></a><a href="/method/channels.toggleJoinToSend">channels.toggleJoinToSend</a></h4>
 <p>Set whether all users <a href="/api/discussion#requiring-users-to-join-the-group">should join a discussion group in order to comment on a post »</a></p>
-<h4><a class="anchor" href="#invite-links" id="invite-links" name="invite-links"><i class="anchor-icon"></i></a><a href="/api/invites">Invite links</a></h4>
+<h4><a class="anchor" name="invite-links" href="#invite-links"><i class="anchor-icon"></i></a><a href="/api/invites">Invite links</a></h4>
 <p>Chats and channels may have a public username or a private invite link: private invite links may be further enhanced with per-user join requests.</p>
-<h4><a class="anchor" href="#channelstogglejoinrequest" id="channelstogglejoinrequest" name="channelstogglejoinrequest"><i class="anchor-icon"></i></a><a href="/method/channels.toggleJoinRequest">channels.toggleJoinRequest</a></h4>
+<h4><a class="anchor" name="channels-togglejoinrequest" href="#channels-togglejoinrequest"><i class="anchor-icon"></i></a><a href="/method/channels.toggleJoinRequest">channels.toggleJoinRequest</a></h4>
 <p>Set whether all users should <a href="/api/invites#join-requests">request admin approval to join the group »</a>.</p>
-<h4><a class="anchor" href="#forum-topics" id="forum-topics" name="forum-topics"><i class="anchor-icon"></i></a><a href="/api/forum">Forum topics</a></h4>
+<h4><a class="anchor" name="forum-topics" href="#forum-topics"><i class="anchor-icon"></i></a><a href="/api/forum">Forum topics</a></h4>
 <p>Telegram allows creating forums with multiple distinct topics.</p>
-<h4><a class="anchor" href="#telegram-stories" id="telegram-stories" name="telegram-stories"><i class="anchor-icon"></i></a><a href="/api/stories">Telegram Stories</a></h4>
+<h4><a class="anchor" name="telegram-stories" href="#telegram-stories"><i class="anchor-icon"></i></a><a href="/api/stories">Telegram Stories</a></h4>
 <p>Telegram users and channels can easily post and view stories through the API.</p>
-<h4><a class="anchor" href="#channelsgetchannels" id="channelsgetchannels" name="channelsgetchannels"><i class="anchor-icon"></i></a><a href="/method/channels.getChannels">channels.getChannels</a></h4>
+<h4><a class="anchor" name="channels-getchannels" href="#channels-getchannels"><i class="anchor-icon"></i></a><a href="/method/channels.getChannels">channels.getChannels</a></h4>
 <p>Get info about <a href="/api/channel">channels/supergroups</a></p>
-<h4><a class="anchor" href="#message-translation" id="message-translation" name="message-translation"><i class="anchor-icon"></i></a><a href="/api/translation">Message translation</a></h4>
+<h4><a class="anchor" name="message-translation" href="#message-translation"><i class="anchor-icon"></i></a><a href="/api/translation">Message translation</a></h4>
 <p>Telegram allows translating chat messages: Telegram Premium users may even enable real-time chat translation.</p>
-<h4><a class="anchor" href="#direct-messages-to-channels" id="direct-messages-to-channels" name="direct-messages-to-channels"><i class="anchor-icon"></i></a><a href="/api/monoforum">Direct messages to channels</a></h4>
+<h4><a class="anchor" name="direct-messages-to-channels" href="#direct-messages-to-channels"><i class="anchor-icon"></i></a><a href="/api/monoforum">Direct messages to channels</a></h4>
 <p>Telegram supports direct messages to channels, which can also be used to suggest (even paid) channel posts.</p>
-<h4><a class="anchor" href="#admin-banned-default-rights" id="admin-banned-default-rights" name="admin-banned-default-rights"><i class="anchor-icon"></i></a><a href="/api/rights">Admin, banned, default rights</a></h4>
+<h4><a class="anchor" name="admin-banned-default-rights" href="#admin-banned-default-rights"><i class="anchor-icon"></i></a><a href="/api/rights">Admin, banned, default rights</a></h4>
 <p>How to handle admin permissions, granular bans and global permissions in channels, groups and supergroups.</p>
-<h4><a class="anchor" href="#accent-colors" id="accent-colors" name="accent-colors"><i class="anchor-icon"></i></a><a href="/api/colors">Accent colors</a></h4>
+<h4><a class="anchor" name="accent-colors" href="#accent-colors"><i class="anchor-icon"></i></a><a href="/api/colors">Accent colors</a></h4>
 <p>Telegram users and channels can change the accent color and background pattern of their profile page and their messages!</p>
-<h4><a class="anchor" href="#emoji-status" id="emoji-status" name="emoji-status"><i class="anchor-icon"></i></a><a href="/api/emoji-status">Emoji status</a></h4>
+<h4><a class="anchor" name="emoji-status" href="#emoji-status"><i class="anchor-icon"></i></a><a href="/api/emoji-status">Emoji status</a></h4>
 <p>Telegram allows users to set an emoticon or a custom emoji as status, to show next to their name in chats and profiles.</p>
-<h4><a class="anchor" href="#channel-and-supergroup-boosts" id="channel-and-supergroup-boosts" name="channel-and-supergroup-boosts"><i class="anchor-icon"></i></a><a href="/api/boost">Channel and supergroup boosts</a></h4>
+<h4><a class="anchor" name="channel-and-supergroup-boosts" href="#channel-and-supergroup-boosts"><i class="anchor-icon"></i></a><a href="/api/boost">Channel and supergroup boosts</a></h4>
 <p>Telegram Premium users can grant their favorite channels and supergroups additional features like the ability to post stories by giving them boosts.</p>
-<h4><a class="anchor" href="#telegram-stars" id="telegram-stars" name="telegram-stars"><i class="anchor-icon"></i></a><a href="/api/stars">Telegram Stars</a></h4>
+<h4><a class="anchor" name="telegram-stars" href="#telegram-stars"><i class="anchor-icon"></i></a><a href="/api/stars">Telegram Stars</a></h4>
 <p>Telegram Stars are virtual items that allow users to purchase digital goods and services from bots and mini apps inside the Telegram ecosystem, send gifts to content creators on the Telegram platform, and more.</p>
-<h4><a class="anchor" href="#third-party-verification" id="third-party-verification" name="third-party-verification"><i class="anchor-icon"></i></a><a href="/api/bots/verification">Third-party verification</a></h4>
+<h4><a class="anchor" name="third-party-verification" href="#third-party-verification"><i class="anchor-icon"></i></a><a href="/api/bots/verification">Third-party verification</a></h4>
 <p>To further improve transparency on Telegram, official third-party services are able to assign extra verification icons to user accounts and chats — in order to prevent scams and reduce misinformation.</p>
-<h4><a class="anchor" href="#paid-messages" id="paid-messages" name="paid-messages"><i class="anchor-icon"></i></a><a href="/api/paid-messages">Paid messages</a></h4>
+<h4><a class="anchor" name="paid-messages" href="#paid-messages"><i class="anchor-icon"></i></a><a href="/api/paid-messages">Paid messages</a></h4>
 <p>Telegram Stars can be used to pay for sending messages to users, supergroups and channels that have configured paid messages, requiring a payment for every message sent to them.</p>
+<h4><a class="anchor" name="channel" href="#channel"><i class="anchor-icon"></i></a><a href="/constructor/channel">channel</a></h4>
+<p>Channel/supergroup info</p>
+<p>When updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
+<p>The only exception to the above rule is when the <code>min</code> flag is set, in which case only some fields must be applied, see <a href="/constructor/channel#merging-min-constructors">here »</a> for the full list.</p>
+<p>See <a href="https://github.com/tdlib/td/blob/077f71addad9db5d1a5692cc1255438793e75636/td/telegram/ChatManager.cpp#L9176">here »</a> for an implementation of the logic to use when updating the <a href="/api/peers">local channel peer database</a>.</p>
 </div>
   
 </div>

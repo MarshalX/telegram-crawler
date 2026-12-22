@@ -47,6 +47,7 @@
   <h1 id="dev_page_title">groupCallParticipant</h1>
   
   <div id="dev_page_content"><p>Describes a group call participant and their current state, see <a href="/api/group-calls#applying-group-call-updates">applying group call updates »</a>.</p>
+<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here »</a> for more info.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -60,128 +61,143 @@
   </ul>
 </div>
 <pre class="page_scheme"><code><a  href="/constructor/groupCallParticipant"  class="current_page_link" >groupCallParticipant</a>#2a3dc7ac flags:<a  href="/type/%23" >#</a> muted:flags.0?true left:flags.1?true can_self_unmute:flags.2?true just_joined:flags.4?true versioned:flags.5?true min:flags.8?true muted_by_you:flags.9?true volume_by_admin:flags.10?true self:flags.12?true video_joined:flags.15?true peer:<a  href="/type/Peer" >Peer</a> date:<a  href="/type/int" >int</a> active_date:flags.3?<a  href="/type/int" >int</a> source:<a  href="/type/int" >int</a> volume:flags.7?<a  href="/type/int" >int</a> about:flags.11?<a  href="/type/string" >string</a> raise_hand_rating:flags.13?<a  href="/type/long" >long</a> video:flags.6?<a  href="/type/GroupCallParticipantVideo" >GroupCallParticipantVideo</a> presentation:flags.14?<a  href="/type/GroupCallParticipantVideo" >GroupCallParticipantVideo</a> paid_stars_total:flags.16?<a  href="/type/long" >long</a> = <a  href="/type/GroupCallParticipant" >GroupCallParticipant</a>;</code></pre></p>
-<h3><a class="anchor" href="#parameters" id="parameters" name="parameters"><i class="anchor-icon"></i></a>Parameters</h3>
+<h3><a class="anchor" name="parameters" href="#parameters"><i class="anchor-icon"></i></a>Parameters</h3>
 <table class="table">
 <thead>
 <tr>
 <th>Name</th>
-<th style="text-align: center;">Type</th>
+<th align="center">Type</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>flags</strong></td>
-<td style="text-align: center;"><a href="/type/%23">#</a></td>
+<td align="center"><a href="/type/%23">#</a></td>
 <td>Flags, see <a href="/mtproto/TL-combinators#conditional-fields">TL conditional fields</a></td>
 </tr>
 <tr>
 <td><strong>muted</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
 <td>Whether the participant is muted</td>
 </tr>
 <tr>
 <td><strong>left</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/constructor/true">true</a></td>
 <td>Whether the participant left the media layer; in conferences, another participant must then prune them from the E2E blockchain</td>
 </tr>
 <tr>
 <td><strong>can_self_unmute</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/constructor/true">true</a></td>
 <td>Whether the participant can unmute themselves</td>
 </tr>
 <tr>
 <td><strong>just_joined</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/constructor/true">true</a></td>
 <td>Whether the participant has just joined</td>
 </tr>
 <tr>
 <td><strong>versioned</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/constructor/true">true</a></td>
 <td>If set, the application logic for this update is slightly different, see <a href="/api/group-calls#applying-group-call-updates">here »</a> for more info on the full flow.</td>
 </tr>
 <tr>
 <td><strong>min</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/constructor/true">true</a></td>
 <td>If not set, the <code>volume</code> and <code>muted_by_you</code> fields can be safely used to overwrite locally cached information; otherwise, <code>volume</code> will contain valid information only if <code>volume_by_admin</code> is set both in the cache and in the received constructor.</td>
 </tr>
 <tr>
 <td><strong>muted_by_you</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
 <td>Whether this participant was muted by the current user</td>
 </tr>
 <tr>
 <td><strong>volume_by_admin</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/constructor/true">true</a></td>
 <td>Whether our volume can only changed by an admin</td>
 </tr>
 <tr>
 <td><strong>self</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
 <td>Whether this participant is the current user</td>
 </tr>
 <tr>
 <td><strong>video_joined</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/constructor/true">true</a></td>
 <td>Whether this participant is currently broadcasting video</td>
 </tr>
 <tr>
 <td><strong>peer</strong></td>
-<td style="text-align: center;"><a href="/type/Peer">Peer</a></td>
+<td align="center"><a href="/type/Peer">Peer</a></td>
 <td>Peer represented by this participant</td>
 </tr>
 <tr>
 <td><strong>date</strong></td>
-<td style="text-align: center;"><a href="/type/int">int</a></td>
+<td align="center"><a href="/type/int">int</a></td>
 <td>When did this participant join the group call</td>
 </tr>
 <tr>
 <td><strong>active_date</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/int">int</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/int">int</a></td>
 <td>When was this participant last active in the group call</td>
 </tr>
 <tr>
 <td><strong>source</strong></td>
-<td style="text-align: center;"><a href="/type/int">int</a></td>
-<td>Source ID of the participant's main audio stream</td>
+<td align="center"><a href="/type/int">int</a></td>
+<td>Source ID of the participant&#39;s main audio stream</td>
 </tr>
 <tr>
 <td><strong>volume</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/type/int">int</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/type/int">int</a></td>
 <td>Volume, between <code>1</code> and <code>20000</code>; <code>10000</code> represents 100% volume. If not set, the volume is set to 100%.</td>
 </tr>
 <tr>
 <td><strong>about</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/type/string">string</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/type/string">string</a></td>
 <td>Info about this participant</td>
 </tr>
 <tr>
 <td><strong>raise_hand_rating</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/long">long</a></td>
 <td>Specifies the UI visualization order of peers with raised hands: peers with a higher rating should be showed first in the list.</td>
 </tr>
 <tr>
 <td><strong>video</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/GroupCallParticipantVideo">GroupCallParticipantVideo</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/GroupCallParticipantVideo">GroupCallParticipantVideo</a></td>
 <td>Info about the video stream the participant is currently broadcasting</td>
 </tr>
 <tr>
 <td><strong>presentation</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/GroupCallParticipantVideo">GroupCallParticipantVideo</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/GroupCallParticipantVideo">GroupCallParticipantVideo</a></td>
 <td>Info about the screen sharing stream the participant is currently broadcasting</td>
 </tr>
 <tr>
 <td><strong>paid_stars_total</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.16?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.16?<a href="/type/long">long</a></td>
 <td>Total Stars donated by this participant in a live story</td>
 </tr>
 </tbody>
 </table>
-<h3><a class="anchor" href="#type" id="type" name="type"><i class="anchor-icon"></i></a>Type</h3>
+<h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/GroupCallParticipant">GroupCallParticipant</a></p>
-<h3><a class="anchor" href="#related-pages" id="related-pages" name="related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
-<h4><a class="anchor" href="#group-calls" id="group-calls" name="group-calls"><i class="anchor-icon"></i></a><a href="/api/group-calls">Group calls</a></h4>
+<h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
+<p>The following fields of the received constructor must be ignored, keeping the values of the cached non-<code>min</code> constructor:</p>
+<!-- start groupCallParticipant ignored min fields -->
+
+<ul>
+<li><code>muted_by_you</code></li>
+<li><code>volume_by_admin</code> - Unless <code>volume_by_admin</code> of the cached constructor is set and <code>volume_by_admin</code> of the received constructor is set.</li>
+<li><code>self</code> - Unless <code>source</code> of the received constructor is not equal to <code>source</code> of the cached constructor.</li>
+<li><code>volume</code> - Unless <code>volume_by_admin</code> of the cached constructor is set and <code>volume_by_admin</code> of the received constructor is set.</li>
+</ul>
+<!-- end groupCallParticipant ignored min fields -->
+
+<h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
+<h4><a class="anchor" name="group-calls" href="#group-calls"><i class="anchor-icon"></i></a><a href="/api/group-calls">Group calls</a></h4>
 <p>How to start, join and manage group calls and video chats.</p>
+<h4><a class="anchor" name="groupcallparticipant" href="#groupcallparticipant"><i class="anchor-icon"></i></a><a href="/constructor/groupCallParticipant">groupCallParticipant</a></h4>
+<p>Describes a group call participant and their current state, see <a href="/api/group-calls#applying-group-call-updates">applying group call updates »</a>.</p>
+<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here »</a> for more info.</p>
 </div>
   
 </div>

@@ -49,18 +49,16 @@
   
   <div id="dev_page_content"><!-- scroll_nav -->
 
-<h3><a class="anchor" href="#configuring-the-application" id="configuring-the-application" name="configuring-the-application"><i class="anchor-icon"></i></a>Configuring the application</h3>
+<h3><a class="anchor" name="configuring-the-application" href="#configuring-the-application"><i class="anchor-icon"></i></a>Configuring the application</h3>
 <p>To be able to send APNS notifications to Apple servers or GCM notifications to Google servers, application certificates (APNS) or an application key (GCM) must be specified in the <a href="/myapp">application settings</a>.</p>
-<h3><a class="anchor" href="#subscribing-to-notifications" id="subscribing-to-notifications" name="subscribing-to-notifications"><i class="anchor-icon"></i></a>Subscribing to notifications</h3>
+<h3><a class="anchor" name="subscribing-to-notifications" href="#subscribing-to-notifications"><i class="anchor-icon"></i></a>Subscribing to notifications</h3>
 <p>To subscribe to notifications, the client must invoke the <a href="/method/account.registerDevice">account.registerDevice</a> query, passing in <strong>token_type</strong> and <strong>token</strong> as parameters that identify the current device. It is useful to repeat this query at least once every 24 hours or when restarting the application. Use <a href="/method/account.unregisterDevice">account.unregisterDevice</a> to unsubscribe.</p>
 <p>The following <strong>token_type</strong>s are supported:</p>
 <ul>
 <li><code>1</code> - APNS (device token for apple push)</li>
 <li><code>2</code> - FCM (firebase token for google firebase)</li>
 <li><code>3</code> - MPNS (channel URI for microsoft push)</li>
-<li><code>4</code> - Simple push (endpoint for firefox's deprecated simple push API): note that this push type can also be used by an open source push notification spec like <a href="https://unifiedpush.org/">UnifiedPush »</a>.<br>
-Simple push works by sending a simple PUT request with a <code>version=number</code> payload to the specified HTTPS endpoint every time a relevant message is received: upon receiving such a notification, clients should connect to the MTProto API and fetch <a href="/api/updates">updates</a>.<br>
-(Note that the <code>number</code> won't necessarily be incremental in Telegram's implementation, just treat each distinct request as a signal that a new message is waiting to be fetched via MTProto).</li>
+<li><code>4</code> - Simple push (endpoint for firefox&#39;s deprecated simple push API): note that this push type can also be used by an open source push notification spec like <a href="https://unifiedpush.org/">UnifiedPush »</a>.<br>  Simple push works by sending a simple PUT request with a <code>version=number</code> payload to the specified HTTPS endpoint every time a relevant message is received: upon receiving such a notification, clients should connect to the MTProto API and fetch <a href="/api/updates">updates</a>.<br>  (Note that the <code>number</code> won&#39;t necessarily be incremental in Telegram&#39;s implementation, just treat each distinct request as a signal that a new message is waiting to be fetched via MTProto).</li>
 <li><code>5</code> - Ubuntu phone (token for ubuntu push)</li>
 <li><code>6</code> - Blackberry (token for blackberry push)</li>
 <li><code>7</code> - MTProto separate session</li>
@@ -74,39 +72,36 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <p>For <code>10</code> web push, the token must be a JSON-encoded object with the following keys:</p>
 <ul>
 <li><code>endpoint</code>: Absolute URL exposed by the push service where the application server can send push messages</li>
-<li><code>keys</code>: P-256 elliptic curve Diffie-Hellman parameters in the following object
-<ul>
+<li><code>keys</code>: P-256 elliptic curve Diffie-Hellman parameters in the following object <ul>
 <li><code>p256dh</code>: Base64url-encoded P-256 elliptic curve Diffie-Hellman public key</li>
 <li><code>auth</code>: Base64url-encoded authentication secret</li>
 </ul>
 </li>
 </ul>
-<h3><a class="anchor" href="#notification-encryption" id="notification-encryption" name="notification-encryption"><i class="anchor-icon"></i></a>Notification encryption</h3>
+<h3><a class="anchor" name="notification-encryption" href="#notification-encryption"><i class="anchor-icon"></i></a>Notification encryption</h3>
 <p>For FCM and APNS VoIP, an optional encryption key used to encrypt push notifications can be passed to <a href="/method/account.registerDevice">account.registerDevice</a> (<code>secret</code>). This key (<code>auth_key</code>) is used to encrypt the payloads using <a href="/mtproto/description">MTProto v2</a>.</p>
 <p>The FCM payload will be a JSON payload, containing a <code>p</code> field with the base64url-encoded encrypted <a href="/mtproto/description">MTProto payload</a>. After decryption, the result will be a JSON object, prefixed by a 32-bit little-endian integer with the length of the JSON payload. As usual, make sure to follow all security checks as described in the <a href="/mtproto/description#important-checks">MTProto docs</a>.</p>
 <p><a href="https://github.com/DrKLO/Telegram/blob/b1aa2020e5533ea18dc77aab6c6b8236e5dc2b6c/TMessagesProj/src/main/java/org/telegram/messenger/GcmPushListenerService.java#L30">Example implementation</a>.</p>
 <p>As mentioned <a href="#subscribing-to-notifications">above</a>, payloads can also be encrypted using <a href="https://tools.ietf.org/html/rfc8291">P-256 Elliptic Curve Diffie-Hellman when using web push</a>.</p>
-<h3><a class="anchor" href="#notification-structure" id="notification-structure" name="notification-structure"><i class="anchor-icon"></i></a>Notification structure</h3>
+<h3><a class="anchor" name="notification-structure" href="#notification-structure"><i class="anchor-icon"></i></a>Notification structure</h3>
 <p>An (<a href="#notification-encryption">optionally encrypted</a>) notification is provided as a JSON object in the following format:</p>
-<pre><code class="language-json">{
-  "data": {
-    "loc_key": "CHAT_MESSAGE_CONTACT",
-    "loc_args": ["John Doe", "My magical group", "Contact Exchange"],
-    "user_id": 14124122,
-    "custom": {
-      "chat_id": 241233,
-      "msg_id": 123
+<pre><code class="lang-json">{
+  &quot;data&quot;: {
+    &quot;loc_key&quot;: &quot;CHAT_MESSAGE_CONTACT&quot;,
+    &quot;loc_args&quot;: [&quot;John Doe&quot;, &quot;My magical group&quot;, &quot;Contact Exchange&quot;],
+    &quot;user_id&quot;: 14124122,
+    &quot;custom&quot;: {
+      &quot;chat_id&quot;: 241233,
+      &quot;msg_id&quot;: 123
     },
-    "sound": "sound1.mp3",
+    &quot;sound&quot;: &quot;sound1.mp3&quot;,
   }
-}
-</code></pre>
+}</code></pre>
 <p>Each notification has several parameters that describe it.</p>
 <ul>
 <li>loc_key - Notification type: a string literal in the form <code>/[A-Z_0-9]+/</code>, which summarizes the notification. For example, <code>CHAT_MESSAGE_TEXT</code>.</li>
 <li>loc_args - Notification placeholder arguments: a list or arguments which, when inserted into a template, produce a readable notification.</li>
-<li>custom - Custom parameters to be passed into the application when a notification is opened. Possible fields:
-<ul>
+<li>custom - Custom parameters to be passed into the application when a notification is opened. Possible fields: <ul>
 <li>attachb64 - For notifications about media, base64url-encoded TL-serialization of the corresponding <a href="/type/Photo">Photo</a> / <a href="/type/Document">Document</a> object</li>
 <li>updates - base64url-encoded TL-serialization of the <a href="/type/Updates">Updates</a> object, currently sent only for PHONE_CALL_REQUEST (with <a href="/constructor/updatePhoneCall">updatePhoneCall</a> inside)</li>
 <li>call_id - Call ID, used in PHONE_CALL_REQUEST</li>
@@ -136,14 +131,13 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>message - Optional notification text, currently used by MESSAGE_ANNOUNCEMENT</li>
 </ul>
 <p>A machine-readable list of all notification types, along with their templates and placeholder arguments, is also embedded in the <a href="/api/config.json">/api/config.json</a> index, under the <code>push</code> (per-type notification templates) and <code>push_arguments</code> (per-type placeholder argument lists) keys.</p>
-<h3><a class="anchor" href="#processing-notifications" id="processing-notifications" name="processing-notifications"><i class="anchor-icon"></i></a>Processing notifications</h3>
+<h3><a class="anchor" name="processing-notifications" href="#processing-notifications"><i class="anchor-icon"></i></a>Processing notifications</h3>
 <p>In principle, <strong>data.loc_key</strong>, <strong>data.custom</strong>, and an Internet connection are sufficient to generate a notification. Obviously, if possible, when generating a visual notification you need not use all of the transmitted data and may rely on the information already stored on the client. But if a user or a chat is not cached locally, the values passed in loc_args may also be used. <strong>data.user_id</strong> is the ID of the account to which the PUSH notification should be delivered, in case of clients with multiple accounts active and running.</p>
-<h3><a class="anchor" href="#service-notifications" id="service-notifications" name="service-notifications"><i class="anchor-icon"></i></a>Service notifications</h3>
+<h3><a class="anchor" name="service-notifications" href="#service-notifications"><i class="anchor-icon"></i></a>Service notifications</h3>
 <p>The following notifications are handled specially by clients to update local app state or synthesize lightweight local events, instead of displaying an ordinary message notification.</p>
-<h4><a class="anchor" href="#dc-update" id="dc-update" name="dc-update"><i class="anchor-icon"></i></a>DC_UPDATE</h4>
+<h4><a class="anchor" name="dc-update" href="#dc-update"><i class="anchor-icon"></i></a>DC_UPDATE</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.dc</strong> - number of the data-center<br>
-<strong>data.custom.addr</strong> - server address with port number in the format <code>111.112.113.114:443</code></p>
+<p><strong>data.custom.dc</strong> - number of the data-center<br><strong>data.custom.addr</strong> - server address with port number in the format <code>111.112.113.114:443</code></p>
 <p><strong>Description</strong></p>
 <p>Add the received server address to the list of possible addresses for the specified DC.</p>
 <p>If the address of the first DC was passed (<code>dc=1</code>), it is recommended to call <a href="/method/help.getConfig">help.getConfig</a> immediately to refresh the DC configuration.</p>
@@ -151,101 +145,81 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <p><code>Open this notification to update app settings</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#message-deleted" id="message-deleted" name="message-deleted"><i class="anchor-icon"></i></a>MESSAGE_DELETED</h4>
+<h4><a class="anchor" name="message-deleted" href="#message-deleted"><i class="anchor-icon"></i></a>MESSAGE_DELETED</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br>
-<strong>data.custom.from_id</strong>: For PMs, Author identifier<br>
-<strong>data.custom.messages</strong>: Comma-separated IDs of messages that were deleted</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br><strong>data.custom.from_id</strong>: For PMs, Author identifier<br><strong>data.custom.messages</strong>: Comma-separated IDs of messages that were deleted</p>
 <p><strong>Description</strong></p>
 <p>Messages were deleted in the specified dialog: remove local notifications for the listed messages.</p>
 <p><strong>data.custom.messages</strong> contains a comma-separated list of server-side message IDs.</p>
-<h4><a class="anchor" href="#read-reaction" id="read-reaction" name="read-reaction"><i class="anchor-icon"></i></a>READ_REACTION</h4>
+<h4><a class="anchor" name="read-reaction" href="#read-reaction"><i class="anchor-icon"></i></a>READ_REACTION</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br>
-<strong>data.custom.from_id</strong>: For PMs, Author identifier<br>
-<strong>data.custom.topic_id</strong>: Optional forum topic identifier<br>
-<strong>data.custom.messages</strong>: Comma-separated IDs of messages whose reactions were read</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br><strong>data.custom.from_id</strong>: For PMs, Author identifier<br><strong>data.custom.topic_id</strong>: Optional forum topic identifier<br><strong>data.custom.messages</strong>: Comma-separated IDs of messages whose reactions were read</p>
 <p><strong>Description</strong></p>
 <p>Reactions were read on the specified messages: remove local reaction-related notifications for those messages.</p>
-<h4><a class="anchor" href="#read-history" id="read-history" name="read-history"><i class="anchor-icon"></i></a>READ_HISTORY</h4>
+<h4><a class="anchor" name="read-history" href="#read-history"><i class="anchor-icon"></i></a>READ_HISTORY</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br>
-<strong>data.custom.from_id</strong>: For PMs, Author identifier<br>
-<strong>data.custom.max_id</strong>: Maximum ID of read messages</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.chat_id</strong>: For <a href="/api/channel">chats</a>, <a href="/api/channel">Chat</a> identifier<br><strong>data.custom.from_id</strong>: For PMs, Author identifier<br><strong>data.custom.max_id</strong>: Maximum ID of read messages</p>
 <p><strong>Description</strong></p>
 <p>Message history was read in the specified non-secret dialog: mark incoming history up to <strong>data.custom.max_id</strong> as read and remove the corresponding notifications.</p>
-<h4><a class="anchor" href="#read-stories" id="read-stories" name="read-stories"><i class="anchor-icon"></i></a>READ_STORIES</h4>
+<h4><a class="anchor" name="read-stories" href="#read-stories"><i class="anchor-icon"></i></a>READ_STORIES</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br>
-<strong>data.custom.max_id</strong>: Maximum ID of read story</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br><strong>data.custom.max_id</strong>: Maximum ID of read story</p>
 <p><strong>Description</strong></p>
 <p>Story notifications were read for the specified user or channel: mark stories up to <strong>data.custom.max_id</strong> as read and remove the corresponding story-related notifications.</p>
-<h4><a class="anchor" href="#story-deleted" id="story-deleted" name="story-deleted"><i class="anchor-icon"></i></a>STORY_DELETED</h4>
+<h4><a class="anchor" name="story-deleted" href="#story-deleted"><i class="anchor-icon"></i></a>STORY_DELETED</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br>
-<strong>data.custom.story_id</strong>: Comma-separated list of IDs of deleted stories</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br><strong>data.custom.story_id</strong>: Comma-separated list of IDs of deleted stories</p>
 <p><strong>Description</strong></p>
 <p>A story was deleted: remove local notifications for that story.</p>
-<h4><a class="anchor" href="#story-notext" id="story-notext" name="story-notext"><i class="anchor-icon"></i></a>STORY_NOTEXT</h4>
+<h4><a class="anchor" name="story-notext" href="#story-notext"><i class="anchor-icon"></i></a>STORY_NOTEXT</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br>
-<strong>data.custom.story_id</strong>: ID of the story</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br><strong>data.custom.story_id</strong>: ID of the story</p>
 <p><strong>Description</strong></p>
 <p>A new story without text was posted.</p>
 <p><strong>Template example</strong></p>
 <p><code>posted a story</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#story-live" id="story-live" name="story-live"><i class="anchor-icon"></i></a>STORY_LIVE</h4>
+<h4><a class="anchor" name="story-live" href="#story-live"><i class="anchor-icon"></i></a>STORY_LIVE</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br>
-<strong>data.custom.story_id</strong>: ID of the story</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br><strong>data.custom.story_id</strong>: ID of the story</p>
 <p><strong>Description</strong></p>
 <p>A story live stream was started.</p>
 <p><strong>Template example</strong></p>
 <p><code>started a live stream!</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#story-hidden-author" id="story-hidden-author" name="story-hidden-author"><i class="anchor-icon"></i></a>STORY_HIDDEN_AUTHOR</h4>
+<h4><a class="anchor" name="story-hidden-author" href="#story-hidden-author"><i class="anchor-icon"></i></a>STORY_HIDDEN_AUTHOR</h4>
 <p><strong>Extra custom arguments</strong></p>
-<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br>
-<strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br>
-<strong>data.custom.story_id</strong>: ID of the story</p>
+<p><strong>data.custom.channel_id</strong>: For <a href="/api/channel">channels and supergroups</a>, <a href="/api/channel">Channel/supergroup</a> identifier<br><strong>data.custom.from_id</strong>: For user-sent stories, Author identifier<br><strong>data.custom.story_id</strong>: ID of the story</p>
 <p><strong>Description</strong></p>
 <p>A new story was posted, but the client should not expose the author in the visible notification text.</p>
 <p><strong>Template example</strong></p>
 <p><code>A new story was posted</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#geo-live-pending" id="geo-live-pending" name="geo-live-pending"><i class="anchor-icon"></i></a>GEO_LIVE_PENDING</h4>
+<h4><a class="anchor" name="geo-live-pending" href="#geo-live-pending"><i class="anchor-icon"></i></a>GEO_LIVE_PENDING</h4>
 <p><strong>Description</strong></p>
 <p>Refresh any live locations currently being watched or shared.</p>
 <p>This push is a wake-up hint and does not need placeholder arguments or a user-visible notification.</p>
-<h4><a class="anchor" href="#session-revoke" id="session-revoke" name="session-revoke"><i class="anchor-icon"></i></a>SESSION_REVOKE</h4>
+<h4><a class="anchor" name="session-revoke" href="#session-revoke"><i class="anchor-icon"></i></a>SESSION_REVOKE</h4>
 <p><strong>Description</strong></p>
 <p>Logout and remove DB for specified session by <strong>data.user_id</strong>, only apply if coming from an <a href="#notification-encryption">MTProto-encrypted payload</a></p>
-<h4><a class="anchor" href="#message-muted" id="message-muted" name="message-muted"><i class="anchor-icon"></i></a>MESSAGE_MUTED</h4>
+<h4><a class="anchor" name="message-muted" href="#message-muted"><i class="anchor-icon"></i></a>MESSAGE_MUTED</h4>
 <p><strong>Description</strong></p>
 <p>Sent rarely for muted chats, roughly every 10th muted chat message or about once every 15 seconds in PMs, to refresh badge state or trigger fetching updates from the server.</p>
 <p>This push is not meant to be shown to the user as a visible notification.</p>
-<h4><a class="anchor" href="#message-announcement" id="message-announcement" name="message-announcement"><i class="anchor-icon"></i></a>MESSAGE_ANNOUNCEMENT</h4>
+<h4><a class="anchor" name="message-announcement" href="#message-announcement"><i class="anchor-icon"></i></a>MESSAGE_ANNOUNCEMENT</h4>
 <p><strong>Extra custom arguments</strong></p>
 <p><strong>data.custom.announcement</strong>: Announcement ID (integer)</p>
 <p><strong>Extra top-level arguments</strong></p>
 <p><strong>data.message</strong>: Non-empty announcement text</p>
 <p><strong>Description</strong></p>
-<p>Roughly equivalent to a message received from the service notifications (<a href="/constructor/updateServiceNotification">updateServiceNotification</a> with <code>type="announcement"</code>), but is delivered via push notifications, without contacting the API.</p>
+<p>Roughly equivalent to a message received from the service notifications (<a href="/constructor/updateServiceNotification">updateServiceNotification</a> with <code>type=&quot;announcement&quot;</code>), but is delivered via push notifications, without contacting the API.</p>
 <p>The push text is taken from <strong>data.message</strong>.</p>
 <p>Clients may deduplicate repeated announcements using the announcement ID in <strong>data.custom.announcement</strong>: for example, by storing received IDs for 7 days, persisting the cache across restarts.</p>
-<h3><a class="anchor" href="#possible-notifications" id="possible-notifications" name="possible-notifications"><i class="anchor-icon"></i></a>Possible Notifications</h3>
-<h4><a class="anchor" href="#auth-region" id="auth-region" name="auth-region"><i class="anchor-icon"></i></a>AUTH_REGION</h4>
+<h3><a class="anchor" name="possible-notifications" href="#possible-notifications"><i class="anchor-icon"></i></a>Possible Notifications</h3>
+<h4><a class="anchor" name="auth-region" href="#auth-region"><i class="anchor-icon"></i></a>AUTH_REGION</h4>
 <p><strong>Template example</strong></p>
 <p><code>New login from unrecognized device {1}, location: {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -253,28 +227,28 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Device name</li>
 <li>Location</li>
 </ol>
-<h4><a class="anchor" href="#auth-unknown" id="auth-unknown" name="auth-unknown"><i class="anchor-icon"></i></a>AUTH_UNKNOWN</h4>
+<h4><a class="anchor" name="auth-unknown" href="#auth-unknown"><i class="anchor-icon"></i></a>AUTH_UNKNOWN</h4>
 <p><strong>Template example</strong></p>
 <p><code>New login from unrecognized device {1}</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Device name</li>
 </ol>
-<h4><a class="anchor" href="#channel-messages" id="channel-messages" name="channel-messages"><i class="anchor-icon"></i></a>CHANNEL_MESSAGES</h4>
+<h4><a class="anchor" name="channel-messages" href="#channel-messages"><i class="anchor-icon"></i></a>CHANNEL_MESSAGES</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted an album</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-audio" id="channel-message-audio" name="channel-message-audio"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_AUDIO</h4>
+<h4><a class="anchor" name="channel-message-audio" href="#channel-message-audio"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_AUDIO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a voice message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-contact" id="channel-message-contact" name="channel-message-contact"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_CONTACT</h4>
+<h4><a class="anchor" name="channel-message-contact" href="#channel-message-contact"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_CONTACT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a contact {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -282,14 +256,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-doc" id="channel-message-doc" name="channel-message-doc"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_DOC</h4>
+<h4><a class="anchor" name="channel-message-doc" href="#channel-message-doc"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_DOC</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a file</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-docs" id="channel-message-docs" name="channel-message-docs"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_DOCS</h4>
+<h4><a class="anchor" name="channel-message-docs" href="#channel-message-docs"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_DOCS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted {2} files</code></p>
 <p><strong>Arguments</strong></p>
@@ -297,7 +271,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of documents that were posted</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-fwds" id="channel-message-fwds" name="channel-message-fwds"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_FWDS</h4>
+<h4><a class="anchor" name="channel-message-fwds" href="#channel-message-fwds"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_FWDS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted {2} forwarded messages</code></p>
 <p><strong>Arguments</strong></p>
@@ -305,7 +279,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Number of forwarded messages</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-game" id="channel-message-game" name="channel-message-game"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GAME</h4>
+<h4><a class="anchor" name="channel-message-game" href="#channel-message-game"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GAME</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited you to play {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -313,7 +287,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Game name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-game-score" id="channel-message-game-score" name="channel-message-game-score"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GAME_SCORE</h4>
+<h4><a class="anchor" name="channel-message-game-score" href="#channel-message-game-score"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GAME_SCORE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} scored {3} in game {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -322,28 +296,28 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Game name</li>
 <li>Score</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-geo" id="channel-message-geo" name="channel-message-geo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GEO</h4>
+<h4><a class="anchor" name="channel-message-geo" href="#channel-message-geo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a location</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-geolive" id="channel-message-geolive" name="channel-message-geolive"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GEOLIVE</h4>
+<h4><a class="anchor" name="channel-message-geolive" href="#channel-message-geolive"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GEOLIVE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a live location</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-gif" id="channel-message-gif" name="channel-message-gif"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIF</h4>
+<h4><a class="anchor" name="channel-message-gif" href="#channel-message-gif"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIF</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a GIF</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-giveaway" id="channel-message-giveaway" name="channel-message-giveaway"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIVEAWAY</h4>
+<h4><a class="anchor" name="channel-message-giveaway" href="#channel-message-giveaway"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIVEAWAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a giveaway of {2}x {3}m Premium subscriptions</code></p>
 <p><strong>Arguments</strong></p>
@@ -352,7 +326,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of Telegram Premium subscriptions in the giveaway</li>
 <li>Duration in months of each Telegram Premium subscription in the giveaway</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-giveaway-stars" id="channel-message-giveaway-stars" name="channel-message-giveaway-stars"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIVEAWAY_STARS</h4>
+<h4><a class="anchor" name="channel-message-giveaway-stars" href="#channel-message-giveaway-stars"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_GIVEAWAY_STARS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a giveaway of {3} stars {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -361,14 +335,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of winners in the giveaway</li>
 <li>Number of Telegram Stars being given away</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-notext" id="channel-message-notext" name="channel-message-notext"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_NOTEXT</h4>
+<h4><a class="anchor" name="channel-message-notext" href="#channel-message-notext"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_NOTEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-paid-media" id="channel-message-paid-media" name="channel-message-paid-media"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PAID_MEDIA</h4>
+<h4><a class="anchor" name="channel-message-paid-media" href="#channel-message-paid-media"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PAID_MEDIA</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a paid post for {2} star</code></p>
 <p><strong>Arguments</strong></p>
@@ -376,14 +350,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li><a href="/api/stars">Stars</a></li>
 </ol>
-<h4><a class="anchor" href="#channel-message-photo" id="channel-message-photo" name="channel-message-photo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PHOTO</h4>
+<h4><a class="anchor" name="channel-message-photo" href="#channel-message-photo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PHOTO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a photo</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-photos" id="channel-message-photos" name="channel-message-photos"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PHOTOS</h4>
+<h4><a class="anchor" name="channel-message-photos" href="#channel-message-photos"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PHOTOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted {2} photos</code></p>
 <p><strong>Arguments</strong></p>
@@ -391,7 +365,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of photos that was sent</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-playlist" id="channel-message-playlist" name="channel-message-playlist"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PLAYLIST</h4>
+<h4><a class="anchor" name="channel-message-playlist" href="#channel-message-playlist"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_PLAYLIST</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted {2} music files</code></p>
 <p><strong>Arguments</strong></p>
@@ -399,7 +373,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of audio files that were posted</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-poll" id="channel-message-poll" name="channel-message-poll"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_POLL</h4>
+<h4><a class="anchor" name="channel-message-poll" href="#channel-message-poll"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_POLL</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a poll {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -407,7 +381,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-quiz" id="channel-message-quiz" name="channel-message-quiz"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_QUIZ</h4>
+<h4><a class="anchor" name="channel-message-quiz" href="#channel-message-quiz"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_QUIZ</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a quiz {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -415,14 +389,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-round" id="channel-message-round" name="channel-message-round"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_ROUND</h4>
+<h4><a class="anchor" name="channel-message-round" href="#channel-message-round"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_ROUND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a video message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-sticker" id="channel-message-sticker" name="channel-message-sticker"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_STICKER</h4>
+<h4><a class="anchor" name="channel-message-sticker" href="#channel-message-sticker"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_STICKER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a {2} sticker</code></p>
 <p><strong>Arguments</strong></p>
@@ -430,14 +404,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-story" id="channel-message-story" name="channel-message-story"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_STORY</h4>
+<h4><a class="anchor" name="channel-message-story" href="#channel-message-story"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_STORY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a story</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-text" id="channel-message-text" name="channel-message-text"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TEXT</h4>
+<h4><a class="anchor" name="channel-message-text" href="#channel-message-text"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -445,7 +419,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-todo" id="channel-message-todo" name="channel-message-todo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO</h4>
+<h4><a class="anchor" name="channel-message-todo" href="#channel-message-todo"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a checklist {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -453,7 +427,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-todo-append" id="channel-message-todo-append" name="channel-message-todo-append"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO_APPEND</h4>
+<h4><a class="anchor" name="channel-message-todo-append" href="#channel-message-todo-append"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO_APPEND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} added {2} tasks</code></p>
 <p><strong>Arguments</strong></p>
@@ -461,7 +435,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of added tasks</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-todo-done" id="channel-message-todo-done" name="channel-message-todo-done"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO_DONE</h4>
+<h4><a class="anchor" name="channel-message-todo-done" href="#channel-message-todo-done"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_TODO_DONE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} toggled {2} tasks</code></p>
 <p><strong>Arguments</strong></p>
@@ -469,14 +443,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of toggled tasks</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-video" id="channel-message-video" name="channel-message-video"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_VIDEO</h4>
+<h4><a class="anchor" name="channel-message-video" href="#channel-message-video"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_VIDEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a video</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Channel name</li>
 </ol>
-<h4><a class="anchor" href="#channel-message-videos" id="channel-message-videos" name="channel-message-videos"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_VIDEOS</h4>
+<h4><a class="anchor" name="channel-message-videos" href="#channel-message-videos"><i class="anchor-icon"></i></a>CHANNEL_MESSAGE_VIDEOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted {2} videos</code></p>
 <p><strong>Arguments</strong></p>
@@ -484,7 +458,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Channel name</li>
 <li>Number of videos that were posted</li>
 </ol>
-<h4><a class="anchor" href="#chat-add-member" id="chat-add-member" name="chat-add-member"><i class="anchor-icon"></i></a>CHAT_ADD_MEMBER</h4>
+<h4><a class="anchor" name="chat-add-member" href="#chat-add-member"><i class="anchor-icon"></i></a>CHAT_ADD_MEMBER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited {3} to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -493,7 +467,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Chat name</li>
 <li>New participant name</li>
 </ol>
-<h4><a class="anchor" href="#chat-add-you" id="chat-add-you" name="chat-add-you"><i class="anchor-icon"></i></a>CHAT_ADD_YOU</h4>
+<h4><a class="anchor" name="chat-add-you" href="#chat-add-you"><i class="anchor-icon"></i></a>CHAT_ADD_YOU</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited you to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -501,7 +475,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-created" id="chat-created" name="chat-created"><i class="anchor-icon"></i></a>CHAT_CREATED</h4>
+<h4><a class="anchor" name="chat-created" href="#chat-created"><i class="anchor-icon"></i></a>CHAT_CREATED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited you to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -509,7 +483,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-delete-member" id="chat-delete-member" name="chat-delete-member"><i class="anchor-icon"></i></a>CHAT_DELETE_MEMBER</h4>
+<h4><a class="anchor" name="chat-delete-member" href="#chat-delete-member"><i class="anchor-icon"></i></a>CHAT_DELETE_MEMBER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} removed {3} from the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -518,7 +492,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Chat name</li>
 <li>Dropped participant name</li>
 </ol>
-<h4><a class="anchor" href="#chat-delete-you" id="chat-delete-you" name="chat-delete-you"><i class="anchor-icon"></i></a>CHAT_DELETE_YOU</h4>
+<h4><a class="anchor" name="chat-delete-you" href="#chat-delete-you"><i class="anchor-icon"></i></a>CHAT_DELETE_YOU</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} removed you from the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -526,7 +500,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-joined" id="chat-joined" name="chat-joined"><i class="anchor-icon"></i></a>CHAT_JOINED</h4>
+<h4><a class="anchor" name="chat-joined" href="#chat-joined"><i class="anchor-icon"></i></a>CHAT_JOINED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} joined the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -534,7 +508,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-left" id="chat-left" name="chat-left"><i class="anchor-icon"></i></a>CHAT_LEFT</h4>
+<h4><a class="anchor" name="chat-left" href="#chat-left"><i class="anchor-icon"></i></a>CHAT_LEFT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} left the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -542,7 +516,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-messages" id="chat-messages" name="chat-messages"><i class="anchor-icon"></i></a>CHAT_MESSAGES</h4>
+<h4><a class="anchor" name="chat-messages" href="#chat-messages"><i class="anchor-icon"></i></a>CHAT_MESSAGES</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent an album to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -550,7 +524,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-audio" id="chat-message-audio" name="chat-message-audio"><i class="anchor-icon"></i></a>CHAT_MESSAGE_AUDIO</h4>
+<h4><a class="anchor" name="chat-message-audio" href="#chat-message-audio"><i class="anchor-icon"></i></a>CHAT_MESSAGE_AUDIO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a voice message to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -558,7 +532,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-contact" id="chat-message-contact" name="chat-message-contact"><i class="anchor-icon"></i></a>CHAT_MESSAGE_CONTACT</h4>
+<h4><a class="anchor" name="chat-message-contact" href="#chat-message-contact"><i class="anchor-icon"></i></a>CHAT_MESSAGE_CONTACT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a contact {3} in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -567,7 +541,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-doc" id="chat-message-doc" name="chat-message-doc"><i class="anchor-icon"></i></a>CHAT_MESSAGE_DOC</h4>
+<h4><a class="anchor" name="chat-message-doc" href="#chat-message-doc"><i class="anchor-icon"></i></a>CHAT_MESSAGE_DOC</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a file to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -575,7 +549,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-docs" id="chat-message-docs" name="chat-message-docs"><i class="anchor-icon"></i></a>CHAT_MESSAGE_DOCS</h4>
+<h4><a class="anchor" name="chat-message-docs" href="#chat-message-docs"><i class="anchor-icon"></i></a>CHAT_MESSAGE_DOCS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent {3} files to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -584,7 +558,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of documents that were sent</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-fwds" id="chat-message-fwds" name="chat-message-fwds"><i class="anchor-icon"></i></a>CHAT_MESSAGE_FWDS</h4>
+<h4><a class="anchor" name="chat-message-fwds" href="#chat-message-fwds"><i class="anchor-icon"></i></a>CHAT_MESSAGE_FWDS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} forwarded {3} messages to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -593,7 +567,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of messages that were forwarded</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-game" id="chat-message-game" name="chat-message-game"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GAME</h4>
+<h4><a class="anchor" name="chat-message-game" href="#chat-message-game"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GAME</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited the group {2} to play {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -602,7 +576,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Game name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-game-score" id="chat-message-game-score" name="chat-message-game-score"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GAME_SCORE</h4>
+<h4><a class="anchor" name="chat-message-game-score" href="#chat-message-game-score"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GAME_SCORE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} scored {4} in game {3} in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -612,7 +586,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Game name</li>
 <li>Score</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-geo" id="chat-message-geo" name="chat-message-geo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GEO</h4>
+<h4><a class="anchor" name="chat-message-geo" href="#chat-message-geo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a location to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -620,7 +594,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-geolive" id="chat-message-geolive" name="chat-message-geolive"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GEOLIVE</h4>
+<h4><a class="anchor" name="chat-message-geolive" href="#chat-message-geolive"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GEOLIVE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a live location with the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -628,7 +602,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-gif" id="chat-message-gif" name="chat-message-gif"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIF</h4>
+<h4><a class="anchor" name="chat-message-gif" href="#chat-message-gif"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIF</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a GIF to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -636,7 +610,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-giveaway" id="chat-message-giveaway" name="chat-message-giveaway"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIVEAWAY</h4>
+<h4><a class="anchor" name="chat-message-giveaway" href="#chat-message-giveaway"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIVEAWAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a giveaway of {3}x {4}m Premium subscriptions to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -646,7 +620,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of Telegram Premium subscriptions in the giveaway</li>
 <li>Duration in months of each Telegram Premium subscription in the giveaway</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-giveaway-stars" id="chat-message-giveaway-stars" name="chat-message-giveaway-stars"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIVEAWAY_STARS</h4>
+<h4><a class="anchor" name="chat-message-giveaway-stars" href="#chat-message-giveaway-stars"><i class="anchor-icon"></i></a>CHAT_MESSAGE_GIVEAWAY_STARS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a giveaway of {4} stars {3} to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -656,7 +630,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of winners in the giveaway</li>
 <li>Number of Telegram Stars being given away</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-invoice" id="chat-message-invoice" name="chat-message-invoice"><i class="anchor-icon"></i></a>CHAT_MESSAGE_INVOICE</h4>
+<h4><a class="anchor" name="chat-message-invoice" href="#chat-message-invoice"><i class="anchor-icon"></i></a>CHAT_MESSAGE_INVOICE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent an invoice to the group {2} for {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -665,7 +639,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Product name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-notext" id="chat-message-notext" name="chat-message-notext"><i class="anchor-icon"></i></a>CHAT_MESSAGE_NOTEXT</h4>
+<h4><a class="anchor" name="chat-message-notext" href="#chat-message-notext"><i class="anchor-icon"></i></a>CHAT_MESSAGE_NOTEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a message to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -673,7 +647,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-paid-media" id="chat-message-paid-media" name="chat-message-paid-media"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PAID_MEDIA</h4>
+<h4><a class="anchor" name="chat-message-paid-media" href="#chat-message-paid-media"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PAID_MEDIA</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} posted a paid post in {2} group for {3} star</code></p>
 <p><strong>Arguments</strong></p>
@@ -682,7 +656,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Chat name</li>
 <li><a href="/api/stars">Stars</a></li>
 </ol>
-<h4><a class="anchor" href="#chat-message-photo" id="chat-message-photo" name="chat-message-photo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PHOTO</h4>
+<h4><a class="anchor" name="chat-message-photo" href="#chat-message-photo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PHOTO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a photo to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -690,7 +664,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-photos" id="chat-message-photos" name="chat-message-photos"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PHOTOS</h4>
+<h4><a class="anchor" name="chat-message-photos" href="#chat-message-photos"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PHOTOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent {3} photos to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -699,7 +673,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of photos that were sent</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-playlist" id="chat-message-playlist" name="chat-message-playlist"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PLAYLIST</h4>
+<h4><a class="anchor" name="chat-message-playlist" href="#chat-message-playlist"><i class="anchor-icon"></i></a>CHAT_MESSAGE_PLAYLIST</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent {3} music files to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -708,7 +682,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of audio files that were sent</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-poll" id="chat-message-poll" name="chat-message-poll"><i class="anchor-icon"></i></a>CHAT_MESSAGE_POLL</h4>
+<h4><a class="anchor" name="chat-message-poll" href="#chat-message-poll"><i class="anchor-icon"></i></a>CHAT_MESSAGE_POLL</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a poll {3} to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -717,7 +691,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-quiz" id="chat-message-quiz" name="chat-message-quiz"><i class="anchor-icon"></i></a>CHAT_MESSAGE_QUIZ</h4>
+<h4><a class="anchor" name="chat-message-quiz" href="#chat-message-quiz"><i class="anchor-icon"></i></a>CHAT_MESSAGE_QUIZ</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a quiz {3} to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -726,7 +700,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-round" id="chat-message-round" name="chat-message-round"><i class="anchor-icon"></i></a>CHAT_MESSAGE_ROUND</h4>
+<h4><a class="anchor" name="chat-message-round" href="#chat-message-round"><i class="anchor-icon"></i></a>CHAT_MESSAGE_ROUND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a video message to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -734,7 +708,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-sticker" id="chat-message-sticker" name="chat-message-sticker"><i class="anchor-icon"></i></a>CHAT_MESSAGE_STICKER</h4>
+<h4><a class="anchor" name="chat-message-sticker" href="#chat-message-sticker"><i class="anchor-icon"></i></a>CHAT_MESSAGE_STICKER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a {3} sticker to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -743,14 +717,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-story" id="chat-message-story" name="chat-message-story"><i class="anchor-icon"></i></a>CHAT_MESSAGE_STORY</h4>
+<h4><a class="anchor" name="chat-message-story" href="#chat-message-story"><i class="anchor-icon"></i></a>CHAT_MESSAGE_STORY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a story to the group</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-text" id="chat-message-text" name="chat-message-text"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TEXT</h4>
+<h4><a class="anchor" name="chat-message-text" href="#chat-message-text"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} @ {2}: {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -759,7 +733,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Chat name</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-todo" id="chat-message-todo" name="chat-message-todo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO</h4>
+<h4><a class="anchor" name="chat-message-todo" href="#chat-message-todo"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a checklist {3} to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -768,7 +742,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-todo-append" id="chat-message-todo-append" name="chat-message-todo-append"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO_APPEND</h4>
+<h4><a class="anchor" name="chat-message-todo-append" href="#chat-message-todo-append"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO_APPEND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} added {3} tasks in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -777,7 +751,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of added tasks</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-todo-done" id="chat-message-todo-done" name="chat-message-todo-done"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO_DONE</h4>
+<h4><a class="anchor" name="chat-message-todo-done" href="#chat-message-todo-done"><i class="anchor-icon"></i></a>CHAT_MESSAGE_TODO_DONE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} toggled {3} tasks in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -786,7 +760,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of toggled tasks</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-video" id="chat-message-video" name="chat-message-video"><i class="anchor-icon"></i></a>CHAT_MESSAGE_VIDEO</h4>
+<h4><a class="anchor" name="chat-message-video" href="#chat-message-video"><i class="anchor-icon"></i></a>CHAT_MESSAGE_VIDEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent a video to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -794,7 +768,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-message-videos" id="chat-message-videos" name="chat-message-videos"><i class="anchor-icon"></i></a>CHAT_MESSAGE_VIDEOS</h4>
+<h4><a class="anchor" name="chat-message-videos" href="#chat-message-videos"><i class="anchor-icon"></i></a>CHAT_MESSAGE_VIDEOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent {3} videos to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -803,7 +777,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Number of videos that were sent</li>
 </ol>
-<h4><a class="anchor" href="#chat-photo-edited" id="chat-photo-edited" name="chat-photo-edited"><i class="anchor-icon"></i></a>CHAT_PHOTO_EDITED</h4>
+<h4><a class="anchor" name="chat-photo-edited" href="#chat-photo-edited"><i class="anchor-icon"></i></a>CHAT_PHOTO_EDITED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} changed the group photo for {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -811,7 +785,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-audio" id="chat-react-audio" name="chat-react-audio"><i class="anchor-icon"></i></a>CHAT_REACT_AUDIO</h4>
+<h4><a class="anchor" name="chat-react-audio" href="#chat-react-audio"><i class="anchor-icon"></i></a>CHAT_REACT_AUDIO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your voice message in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -820,7 +794,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-contact" id="chat-react-contact" name="chat-react-contact"><i class="anchor-icon"></i></a>CHAT_REACT_CONTACT</h4>
+<h4><a class="anchor" name="chat-react-contact" href="#chat-react-contact"><i class="anchor-icon"></i></a>CHAT_REACT_CONTACT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your contact {4} in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -830,7 +804,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-doc" id="chat-react-doc" name="chat-react-doc"><i class="anchor-icon"></i></a>CHAT_REACT_DOC</h4>
+<h4><a class="anchor" name="chat-react-doc" href="#chat-react-doc"><i class="anchor-icon"></i></a>CHAT_REACT_DOC</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your file in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -839,7 +813,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-game" id="chat-react-game" name="chat-react-game"><i class="anchor-icon"></i></a>CHAT_REACT_GAME</h4>
+<h4><a class="anchor" name="chat-react-game" href="#chat-react-game"><i class="anchor-icon"></i></a>CHAT_REACT_GAME</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your game in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -848,7 +822,15 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-geo" id="chat-react-geo" name="chat-react-geo"><i class="anchor-icon"></i></a>CHAT_REACT_GEO</h4>
+<h4><a class="anchor" name="chat-react-game-score" href="#chat-react-game-score"><i class="anchor-icon"></i></a>CHAT_REACT_GAME_SCORE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your game score in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-geo" href="#chat-react-geo"><i class="anchor-icon"></i></a>CHAT_REACT_GEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your map in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -857,7 +839,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-geolive" id="chat-react-geolive" name="chat-react-geolive"><i class="anchor-icon"></i></a>CHAT_REACT_GEOLIVE</h4>
+<h4><a class="anchor" name="chat-react-geolive" href="#chat-react-geolive"><i class="anchor-icon"></i></a>CHAT_REACT_GEOLIVE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your live location in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -866,7 +848,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-gif" id="chat-react-gif" name="chat-react-gif"><i class="anchor-icon"></i></a>CHAT_REACT_GIF</h4>
+<h4><a class="anchor" name="chat-react-gif" href="#chat-react-gif"><i class="anchor-icon"></i></a>CHAT_REACT_GIF</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your GIF in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -875,7 +857,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-giveaway" id="chat-react-giveaway" name="chat-react-giveaway"><i class="anchor-icon"></i></a>CHAT_REACT_GIVEAWAY</h4>
+<h4><a class="anchor" name="chat-react-giveaway" href="#chat-react-giveaway"><i class="anchor-icon"></i></a>CHAT_REACT_GIVEAWAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} reacted {3} in group {2} to your giveaway</code></p>
 <p><strong>Arguments</strong></p>
@@ -884,7 +866,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-invoice" id="chat-react-invoice" name="chat-react-invoice"><i class="anchor-icon"></i></a>CHAT_REACT_INVOICE</h4>
+<h4><a class="anchor" name="chat-react-invoice" href="#chat-react-invoice"><i class="anchor-icon"></i></a>CHAT_REACT_INVOICE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your invoice in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -893,7 +875,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-notext" id="chat-react-notext" name="chat-react-notext"><i class="anchor-icon"></i></a>CHAT_REACT_NOTEXT</h4>
+<h4><a class="anchor" name="chat-react-notext" href="#chat-react-notext"><i class="anchor-icon"></i></a>CHAT_REACT_NOTEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your message in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -902,7 +884,15 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-paid-media" id="chat-react-paid-media" name="chat-react-paid-media"><i class="anchor-icon"></i></a>CHAT_REACT_PAID_MEDIA</h4>
+<h4><a class="anchor" name="chat-react-notheme" href="#chat-react-notheme"><i class="anchor-icon"></i></a>CHAT_REACT_NOTHEME</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your theme change in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-paid-media" href="#chat-react-paid-media"><i class="anchor-icon"></i></a>CHAT_REACT_PAID_MEDIA</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} reacted {3} in group {2} to your paid post for {4} star</code></p>
 <p><strong>Arguments</strong></p>
@@ -912,7 +902,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li><a href="/api/stars">Stars</a></li>
 </ol>
-<h4><a class="anchor" href="#chat-react-photo" id="chat-react-photo" name="chat-react-photo"><i class="anchor-icon"></i></a>CHAT_REACT_PHOTO</h4>
+<h4><a class="anchor" name="chat-react-photo" href="#chat-react-photo"><i class="anchor-icon"></i></a>CHAT_REACT_PHOTO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your photo in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -921,7 +911,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-poll" id="chat-react-poll" name="chat-react-poll"><i class="anchor-icon"></i></a>CHAT_REACT_POLL</h4>
+<h4><a class="anchor" name="chat-react-poll" href="#chat-react-poll"><i class="anchor-icon"></i></a>CHAT_REACT_POLL</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your poll {4} in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -931,7 +921,15 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-quiz" id="chat-react-quiz" name="chat-react-quiz"><i class="anchor-icon"></i></a>CHAT_REACT_QUIZ</h4>
+<h4><a class="anchor" name="chat-react-poll-append" href="#chat-react-poll-append"><i class="anchor-icon"></i></a>CHAT_REACT_POLL_APPEND</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your poll update in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-quiz" href="#chat-react-quiz"><i class="anchor-icon"></i></a>CHAT_REACT_QUIZ</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your quiz {4} in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -941,7 +939,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-round" id="chat-react-round" name="chat-react-round"><i class="anchor-icon"></i></a>CHAT_REACT_ROUND</h4>
+<h4><a class="anchor" name="chat-react-round" href="#chat-react-round"><i class="anchor-icon"></i></a>CHAT_REACT_ROUND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your video message in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -950,7 +948,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-sticker" id="chat-react-sticker" name="chat-react-sticker"><i class="anchor-icon"></i></a>CHAT_REACT_STICKER</h4>
+<h4><a class="anchor" name="chat-react-sticker" href="#chat-react-sticker"><i class="anchor-icon"></i></a>CHAT_REACT_STICKER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your {4} sticker in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -960,9 +958,17 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-text" id="chat-react-text" name="chat-react-text"><i class="anchor-icon"></i></a>CHAT_REACT_TEXT</h4>
+<h4><a class="anchor" name="chat-react-story" href="#chat-react-story"><i class="anchor-icon"></i></a>CHAT_REACT_STORY</h4>
 <p><strong>Template example</strong></p>
-<p><code>{1}: {3} in {2} to your "{4}"</code></p>
+<p><code>{1}: {3} to your story in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-text" href="#chat-react-text"><i class="anchor-icon"></i></a>CHAT_REACT_TEXT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} in {2} to your &quot;{4}&quot;</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
@@ -970,7 +976,15 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-todo" id="chat-react-todo" name="chat-react-todo"><i class="anchor-icon"></i></a>CHAT_REACT_TODO</h4>
+<h4><a class="anchor" name="chat-react-theme" href="#chat-react-theme"><i class="anchor-icon"></i></a>CHAT_REACT_THEME</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your theme change in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-todo" href="#chat-react-todo"><i class="anchor-icon"></i></a>CHAT_REACT_TODO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your checklist {4} in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -980,7 +994,23 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#chat-react-video" id="chat-react-video" name="chat-react-video"><i class="anchor-icon"></i></a>CHAT_REACT_VIDEO</h4>
+<h4><a class="anchor" name="chat-react-todo-append" href="#chat-react-todo-append"><i class="anchor-icon"></i></a>CHAT_REACT_TODO_APPEND</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your todo update in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-todo-done" href="#chat-react-todo-done"><i class="anchor-icon"></i></a>CHAT_REACT_TODO_DONE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {3} to your todo update in {2}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="chat-react-video" href="#chat-react-video"><i class="anchor-icon"></i></a>CHAT_REACT_VIDEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {3} to your video in {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -989,7 +1019,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#chat-req-joined" id="chat-req-joined" name="chat-req-joined"><i class="anchor-icon"></i></a>CHAT_REQ_JOINED</h4>
+<h4><a class="anchor" name="chat-req-joined" href="#chat-req-joined"><i class="anchor-icon"></i></a>CHAT_REQ_JOINED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{2}|{1} was accepted into the group</code></p>
 <p><strong>Arguments</strong></p>
@@ -997,7 +1027,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-returned" id="chat-returned" name="chat-returned"><i class="anchor-icon"></i></a>CHAT_RETURNED</h4>
+<h4><a class="anchor" name="chat-returned" href="#chat-returned"><i class="anchor-icon"></i></a>CHAT_RETURNED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} returned to the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1005,7 +1035,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-title-edited" id="chat-title-edited" name="chat-title-edited"><i class="anchor-icon"></i></a>CHAT_TITLE_EDITED</h4>
+<h4><a class="anchor" name="chat-title-edited" href="#chat-title-edited"><i class="anchor-icon"></i></a>CHAT_TITLE_EDITED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} renamed the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1013,7 +1043,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#chat-voicechat-end" id="chat-voicechat-end" name="chat-voicechat-end"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_END</h4>
+<h4><a class="anchor" name="chat-voicechat-end" href="#chat-voicechat-end"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_END</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} ended a voice chat in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1021,7 +1051,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-voicechat-invite" id="chat-voicechat-invite" name="chat-voicechat-invite"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_INVITE</h4>
+<h4><a class="anchor" name="chat-voicechat-invite" href="#chat-voicechat-invite"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_INVITE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited {3} to a voice chat in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1030,7 +1060,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Chat name</li>
 <li>Invited users</li>
 </ol>
-<h4><a class="anchor" href="#chat-voicechat-invite-you" id="chat-voicechat-invite-you" name="chat-voicechat-invite-you"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_INVITE_YOU</h4>
+<h4><a class="anchor" name="chat-voicechat-invite-you" href="#chat-voicechat-invite-you"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_INVITE_YOU</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited you to a voice chat in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1038,7 +1068,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#chat-voicechat-start" id="chat-voicechat-start" name="chat-voicechat-start"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_START</h4>
+<h4><a class="anchor" name="chat-voicechat-start" href="#chat-voicechat-start"><i class="anchor-icon"></i></a>CHAT_VOICECHAT_START</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} started a voice chat in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1046,55 +1076,55 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Chat name</li>
 </ol>
-<h4><a class="anchor" href="#conf-call-missed" id="conf-call-missed" name="conf-call-missed"><i class="anchor-icon"></i></a>CONF_CALL_MISSED</h4>
+<h4><a class="anchor" name="conf-call-missed" href="#conf-call-missed"><i class="anchor-icon"></i></a>CONF_CALL_MISSED</h4>
 <p><strong>Template example</strong></p>
 <p><code>You missed a call from {1}</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#contact-joined" id="contact-joined" name="contact-joined"><i class="anchor-icon"></i></a>CONTACT_JOINED</h4>
+<h4><a class="anchor" name="contact-joined" href="#contact-joined"><i class="anchor-icon"></i></a>CONTACT_JOINED</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} joined Telegram!</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#encrypted-message" id="encrypted-message" name="encrypted-message"><i class="anchor-icon"></i></a>ENCRYPTED_MESSAGE</h4>
+<h4><a class="anchor" name="encrypted-message" href="#encrypted-message"><i class="anchor-icon"></i></a>ENCRYPTED_MESSAGE</h4>
 <p><strong>Template example</strong></p>
 <p><code>You have a new message</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#encryption-accept" id="encryption-accept" name="encryption-accept"><i class="anchor-icon"></i></a>ENCRYPTION_ACCEPT</h4>
+<h4><a class="anchor" name="encryption-accept" href="#encryption-accept"><i class="anchor-icon"></i></a>ENCRYPTION_ACCEPT</h4>
 <p><strong>Template example</strong></p>
 <p><code>You have a new message</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#encryption-request" id="encryption-request" name="encryption-request"><i class="anchor-icon"></i></a>ENCRYPTION_REQUEST</h4>
+<h4><a class="anchor" name="encryption-request" href="#encryption-request"><i class="anchor-icon"></i></a>ENCRYPTION_REQUEST</h4>
 <p><strong>Template example</strong></p>
 <p><code>You have a new message</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#locked-message" id="locked-message" name="locked-message"><i class="anchor-icon"></i></a>LOCKED_MESSAGE</h4>
+<h4><a class="anchor" name="locked-message" href="#locked-message"><i class="anchor-icon"></i></a>LOCKED_MESSAGE</h4>
 <p><strong>Template example</strong></p>
 <p><code>You have a new message</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#messages" id="messages" name="messages"><i class="anchor-icon"></i></a>MESSAGES</h4>
+<h4><a class="anchor" name="messages" href="#messages"><i class="anchor-icon"></i></a>MESSAGES</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you an album</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-audio" id="message-audio" name="message-audio"><i class="anchor-icon"></i></a>MESSAGE_AUDIO</h4>
+<h4><a class="anchor" name="message-audio" href="#message-audio"><i class="anchor-icon"></i></a>MESSAGE_AUDIO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a voice message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#message-contact" id="message-contact" name="message-contact"><i class="anchor-icon"></i></a>MESSAGE_CONTACT</h4>
+<h4><a class="anchor" name="message-contact" href="#message-contact"><i class="anchor-icon"></i></a>MESSAGE_CONTACT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a contact {2} with you</code></p>
 <p><strong>Arguments</strong></p>
@@ -1102,14 +1132,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#message-doc" id="message-doc" name="message-doc"><i class="anchor-icon"></i></a>MESSAGE_DOC</h4>
+<h4><a class="anchor" name="message-doc" href="#message-doc"><i class="anchor-icon"></i></a>MESSAGE_DOC</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a file</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-docs" id="message-docs" name="message-docs"><i class="anchor-icon"></i></a>MESSAGE_DOCS</h4>
+<h4><a class="anchor" name="message-docs" href="#message-docs"><i class="anchor-icon"></i></a>MESSAGE_DOCS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you {2} files</code></p>
 <p><strong>Arguments</strong></p>
@@ -1117,7 +1147,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of documents that were sent</li>
 </ol>
-<h4><a class="anchor" href="#message-fwds" id="message-fwds" name="message-fwds"><i class="anchor-icon"></i></a>MESSAGE_FWDS</h4>
+<h4><a class="anchor" name="message-fwds" href="#message-fwds"><i class="anchor-icon"></i></a>MESSAGE_FWDS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} forwarded you {2} messages</code></p>
 <p><strong>Arguments</strong></p>
@@ -1125,7 +1155,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of messages that were forwarded</li>
 </ol>
-<h4><a class="anchor" href="#message-game" id="message-game" name="message-game"><i class="anchor-icon"></i></a>MESSAGE_GAME</h4>
+<h4><a class="anchor" name="message-game" href="#message-game"><i class="anchor-icon"></i></a>MESSAGE_GAME</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} invited you to play {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1133,7 +1163,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Game name</li>
 </ol>
-<h4><a class="anchor" href="#message-game-score" id="message-game-score" name="message-game-score"><i class="anchor-icon"></i></a>MESSAGE_GAME_SCORE</h4>
+<h4><a class="anchor" name="message-game-score" href="#message-game-score"><i class="anchor-icon"></i></a>MESSAGE_GAME_SCORE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} scored {3} in game {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1142,28 +1172,28 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Game name</li>
 <li>Score</li>
 </ol>
-<h4><a class="anchor" href="#message-geo" id="message-geo" name="message-geo"><i class="anchor-icon"></i></a>MESSAGE_GEO</h4>
+<h4><a class="anchor" name="message-geo" href="#message-geo"><i class="anchor-icon"></i></a>MESSAGE_GEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a location</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#message-geolive" id="message-geolive" name="message-geolive"><i class="anchor-icon"></i></a>MESSAGE_GEOLIVE</h4>
+<h4><a class="anchor" name="message-geolive" href="#message-geolive"><i class="anchor-icon"></i></a>MESSAGE_GEOLIVE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a live location</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-gif" id="message-gif" name="message-gif"><i class="anchor-icon"></i></a>MESSAGE_GIF</h4>
+<h4><a class="anchor" name="message-gif" href="#message-gif"><i class="anchor-icon"></i></a>MESSAGE_GIF</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a GIF</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-giftcode" id="message-giftcode" name="message-giftcode"><i class="anchor-icon"></i></a>MESSAGE_GIFTCODE</h4>
+<h4><a class="anchor" name="message-giftcode" href="#message-giftcode"><i class="anchor-icon"></i></a>MESSAGE_GIFTCODE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a Gift Code for {2} of Telegram Premium</code></p>
 <p><strong>Arguments</strong></p>
@@ -1171,7 +1201,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Duration of Telegram Premium subscription</li>
 </ol>
-<h4><a class="anchor" href="#message-giveaway" id="message-giveaway" name="message-giveaway"><i class="anchor-icon"></i></a>MESSAGE_GIVEAWAY</h4>
+<h4><a class="anchor" name="message-giveaway" href="#message-giveaway"><i class="anchor-icon"></i></a>MESSAGE_GIVEAWAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a giveaway of {2}x {3}m Premium subscriptions</code></p>
 <p><strong>Arguments</strong></p>
@@ -1180,7 +1210,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of Telegram Premium subscriptions in the giveaway</li>
 <li>Duration in months of each Telegram Premium subscription in the giveaway</li>
 </ol>
-<h4><a class="anchor" href="#message-giveaway-stars" id="message-giveaway-stars" name="message-giveaway-stars"><i class="anchor-icon"></i></a>MESSAGE_GIVEAWAY_STARS</h4>
+<h4><a class="anchor" name="message-giveaway-stars" href="#message-giveaway-stars"><i class="anchor-icon"></i></a>MESSAGE_GIVEAWAY_STARS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a giveaway of {3} stars {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1189,7 +1219,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Number of winners in the giveaway</li>
 <li>Number of Telegram Stars being given away</li>
 </ol>
-<h4><a class="anchor" href="#message-invoice" id="message-invoice" name="message-invoice"><i class="anchor-icon"></i></a>MESSAGE_INVOICE</h4>
+<h4><a class="anchor" name="message-invoice" href="#message-invoice"><i class="anchor-icon"></i></a>MESSAGE_INVOICE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you an invoice for {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1197,14 +1227,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Product</li>
 </ol>
-<h4><a class="anchor" href="#message-notext" id="message-notext" name="message-notext"><i class="anchor-icon"></i></a>MESSAGE_NOTEXT</h4>
+<h4><a class="anchor" name="message-notext" href="#message-notext"><i class="anchor-icon"></i></a>MESSAGE_NOTEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#message-paid-media" id="message-paid-media" name="message-paid-media"><i class="anchor-icon"></i></a>MESSAGE_PAID_MEDIA</h4>
+<h4><a class="anchor" name="message-paid-media" href="#message-paid-media"><i class="anchor-icon"></i></a>MESSAGE_PAID_MEDIA</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a paid post for {2} star</code></p>
 <p><strong>Arguments</strong></p>
@@ -1212,14 +1242,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li><a href="/api/stars">Stars</a></li>
 </ol>
-<h4><a class="anchor" href="#message-photo" id="message-photo" name="message-photo"><i class="anchor-icon"></i></a>MESSAGE_PHOTO</h4>
+<h4><a class="anchor" name="message-photo" href="#message-photo"><i class="anchor-icon"></i></a>MESSAGE_PHOTO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a photo</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#message-photos" id="message-photos" name="message-photos"><i class="anchor-icon"></i></a>MESSAGE_PHOTOS</h4>
+<h4><a class="anchor" name="message-photos" href="#message-photos"><i class="anchor-icon"></i></a>MESSAGE_PHOTOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you {2} photos</code></p>
 <p><strong>Arguments</strong></p>
@@ -1227,14 +1257,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of photos that were sent</li>
 </ol>
-<h4><a class="anchor" href="#message-photo-secret" id="message-photo-secret" name="message-photo-secret"><i class="anchor-icon"></i></a>MESSAGE_PHOTO_SECRET</h4>
+<h4><a class="anchor" name="message-photo-secret" href="#message-photo-secret"><i class="anchor-icon"></i></a>MESSAGE_PHOTO_SECRET</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a self-destructing photo</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-playlist" id="message-playlist" name="message-playlist"><i class="anchor-icon"></i></a>MESSAGE_PLAYLIST</h4>
+<h4><a class="anchor" name="message-playlist" href="#message-playlist"><i class="anchor-icon"></i></a>MESSAGE_PLAYLIST</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you {2} music files</code></p>
 <p><strong>Arguments</strong></p>
@@ -1242,7 +1272,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of audio files that were sent</li>
 </ol>
-<h4><a class="anchor" href="#message-poll" id="message-poll" name="message-poll"><i class="anchor-icon"></i></a>MESSAGE_POLL</h4>
+<h4><a class="anchor" name="message-poll" href="#message-poll"><i class="anchor-icon"></i></a>MESSAGE_POLL</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a poll {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1250,7 +1280,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#message-quiz" id="message-quiz" name="message-quiz"><i class="anchor-icon"></i></a>MESSAGE_QUIZ</h4>
+<h4><a class="anchor" name="message-quiz" href="#message-quiz"><i class="anchor-icon"></i></a>MESSAGE_QUIZ</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a quiz {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1258,7 +1288,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#message-recurring-pay" id="message-recurring-pay" name="message-recurring-pay"><i class="anchor-icon"></i></a>MESSAGE_RECURRING_PAY</h4>
+<h4><a class="anchor" name="message-recurring-pay" href="#message-recurring-pay"><i class="anchor-icon"></i></a>MESSAGE_RECURRING_PAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>You were charged {2} by {1}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1266,28 +1296,28 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>The entity to which money was sent for a recurring subscription</li>
 <li>The amount of money charged for a recurring subscription</li>
 </ol>
-<h4><a class="anchor" href="#message-round" id="message-round" name="message-round"><i class="anchor-icon"></i></a>MESSAGE_ROUND</h4>
+<h4><a class="anchor" name="message-round" href="#message-round"><i class="anchor-icon"></i></a>MESSAGE_ROUND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a video message</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-same-wallpaper" id="message-same-wallpaper" name="message-same-wallpaper"><i class="anchor-icon"></i></a>MESSAGE_SAME_WALLPAPER</h4>
+<h4><a class="anchor" name="message-same-wallpaper" href="#message-same-wallpaper"><i class="anchor-icon"></i></a>MESSAGE_SAME_WALLPAPER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} set a same wallpaper for this chat</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-screenshot" id="message-screenshot" name="message-screenshot"><i class="anchor-icon"></i></a>MESSAGE_SCREENSHOT</h4>
+<h4><a class="anchor" name="message-screenshot" href="#message-screenshot"><i class="anchor-icon"></i></a>MESSAGE_SCREENSHOT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} took a screenshot</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-stargift" id="message-stargift" name="message-stargift"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT</h4>
+<h4><a class="anchor" name="message-stargift" href="#message-stargift"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a Gift worth {2} Stars</code></p>
 <p><strong>Arguments</strong></p>
@@ -1295,21 +1325,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of Telegram Stars</li>
 </ol>
-<h4><a class="anchor" href="#message-stargift-unpack-upgrade" id="message-stargift-unpack-upgrade" name="message-stargift-unpack-upgrade"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT_UNPACK_UPGRADE</h4>
+<h4><a class="anchor" name="message-stargift-unpack-upgrade" href="#message-stargift-unpack-upgrade"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT_UNPACK_UPGRADE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} unpacked the Gift that you helped upgrade</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-stargift-upgrade" id="message-stargift-upgrade" name="message-stargift-upgrade"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT_UPGRADE</h4>
+<h4><a class="anchor" name="message-stargift-upgrade" href="#message-stargift-upgrade"><i class="anchor-icon"></i></a>MESSAGE_STARGIFT_UPGRADE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} upgraded your Gift</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-sticker" id="message-sticker" name="message-sticker"><i class="anchor-icon"></i></a>MESSAGE_STICKER</h4>
+<h4><a class="anchor" name="message-sticker" href="#message-sticker"><i class="anchor-icon"></i></a>MESSAGE_STICKER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a {2} sticker</code></p>
 <p><strong>Arguments</strong></p>
@@ -1317,28 +1347,28 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#message-story" id="message-story" name="message-story"><i class="anchor-icon"></i></a>MESSAGE_STORY</h4>
+<h4><a class="anchor" name="message-story" href="#message-story"><i class="anchor-icon"></i></a>MESSAGE_STORY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} shared a story with you</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-story-mention" id="message-story-mention" name="message-story-mention"><i class="anchor-icon"></i></a>MESSAGE_STORY_MENTION</h4>
+<h4><a class="anchor" name="message-story-mention" href="#message-story-mention"><i class="anchor-icon"></i></a>MESSAGE_STORY_MENTION</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} mentioned you in a story</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-suggest-birthday" id="message-suggest-birthday" name="message-suggest-birthday"><i class="anchor-icon"></i></a>MESSAGE_SUGGEST_BIRTHDAY</h4>
+<h4><a class="anchor" name="message-suggest-birthday" href="#message-suggest-birthday"><i class="anchor-icon"></i></a>MESSAGE_SUGGEST_BIRTHDAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} suggested you your birthday</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-text" id="message-text" name="message-text"><i class="anchor-icon"></i></a>MESSAGE_TEXT</h4>
+<h4><a class="anchor" name="message-text" href="#message-text"><i class="anchor-icon"></i></a>MESSAGE_TEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1346,7 +1376,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Message author</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#message-todo" id="message-todo" name="message-todo"><i class="anchor-icon"></i></a>MESSAGE_TODO</h4>
+<h4><a class="anchor" name="message-todo" href="#message-todo"><i class="anchor-icon"></i></a>MESSAGE_TODO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a checklist {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1354,21 +1384,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#message-unique-stargift" id="message-unique-stargift" name="message-unique-stargift"><i class="anchor-icon"></i></a>MESSAGE_UNIQUE_STARGIFT</h4>
+<h4><a class="anchor" name="message-unique-stargift" href="#message-unique-stargift"><i class="anchor-icon"></i></a>MESSAGE_UNIQUE_STARGIFT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} transferred you a Gift!</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-video" id="message-video" name="message-video"><i class="anchor-icon"></i></a>MESSAGE_VIDEO</h4>
+<h4><a class="anchor" name="message-video" href="#message-video"><i class="anchor-icon"></i></a>MESSAGE_VIDEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a video</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>Message author</li>
 </ol>
-<h4><a class="anchor" href="#message-videos" id="message-videos" name="message-videos"><i class="anchor-icon"></i></a>MESSAGE_VIDEOS</h4>
+<h4><a class="anchor" name="message-videos" href="#message-videos"><i class="anchor-icon"></i></a>MESSAGE_VIDEOS</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you {2} videos</code></p>
 <p><strong>Arguments</strong></p>
@@ -1376,21 +1406,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Number of videos that were sent</li>
 </ol>
-<h4><a class="anchor" href="#message-video-secret" id="message-video-secret" name="message-video-secret"><i class="anchor-icon"></i></a>MESSAGE_VIDEO_SECRET</h4>
+<h4><a class="anchor" name="message-video-secret" href="#message-video-secret"><i class="anchor-icon"></i></a>MESSAGE_VIDEO_SECRET</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} sent you a self-destructing video</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#message-wallpaper" id="message-wallpaper" name="message-wallpaper"><i class="anchor-icon"></i></a>MESSAGE_WALLPAPER</h4>
+<h4><a class="anchor" name="message-wallpaper" href="#message-wallpaper"><i class="anchor-icon"></i></a>MESSAGE_WALLPAPER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} set a new wallpaper for this chat</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#oauth-request" id="oauth-request" name="oauth-request"><i class="anchor-icon"></i></a>OAUTH_REQUEST</h4>
+<h4><a class="anchor" name="oauth-request" href="#oauth-request"><i class="anchor-icon"></i></a>OAUTH_REQUEST</h4>
 <p><strong>Template example</strong></p>
 <p><code>Login request for {1} from {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1398,21 +1428,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Domain of the URL where the user is trying to log in, the full URL is passed in the <code>data_url</code> field of the custom arguments</li>
 <li>Human-readable description of a country and a region from which the authorization is performed, based on the IP address of the user</li>
 </ol>
-<h4><a class="anchor" href="#phone-call-missed" id="phone-call-missed" name="phone-call-missed"><i class="anchor-icon"></i></a>PHONE_CALL_MISSED</h4>
+<h4><a class="anchor" name="phone-call-missed" href="#phone-call-missed"><i class="anchor-icon"></i></a>PHONE_CALL_MISSED</h4>
 <p><strong>Template example</strong></p>
 <p><code>You missed a call from {1}</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#phone-call-request" id="phone-call-request" name="phone-call-request"><i class="anchor-icon"></i></a>PHONE_CALL_REQUEST</h4>
+<h4><a class="anchor" name="phone-call-request" href="#phone-call-request"><i class="anchor-icon"></i></a>PHONE_CALL_REQUEST</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} is calling you!</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-audio" id="pinned-audio" name="pinned-audio"><i class="anchor-icon"></i></a>PINNED_AUDIO</h4>
+<h4><a class="anchor" name="pinned-audio" href="#pinned-audio"><i class="anchor-icon"></i></a>PINNED_AUDIO</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a voice message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1426,7 +1456,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-contact" id="pinned-contact" name="pinned-contact"><i class="anchor-icon"></i></a>PINNED_CONTACT</h4>
+<h4><a class="anchor" name="pinned-contact" href="#pinned-contact"><i class="anchor-icon"></i></a>PINNED_CONTACT</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a contact {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1442,7 +1472,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-doc" id="pinned-doc" name="pinned-doc"><i class="anchor-icon"></i></a>PINNED_DOC</h4>
+<h4><a class="anchor" name="pinned-doc" href="#pinned-doc"><i class="anchor-icon"></i></a>PINNED_DOC</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a file</code></p>
 <p><strong>Arguments</strong></p>
@@ -1456,7 +1486,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-game" id="pinned-game" name="pinned-game"><i class="anchor-icon"></i></a>PINNED_GAME</h4>
+<h4><a class="anchor" name="pinned-game" href="#pinned-game"><i class="anchor-icon"></i></a>PINNED_GAME</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a game</code></p>
 <p><strong>Arguments</strong></p>
@@ -1470,7 +1500,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-game-score" id="pinned-game-score" name="pinned-game-score"><i class="anchor-icon"></i></a>PINNED_GAME_SCORE</h4>
+<h4><a class="anchor" name="pinned-game-score" href="#pinned-game-score"><i class="anchor-icon"></i></a>PINNED_GAME_SCORE</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a game score</code></p>
 <p><strong>Arguments</strong></p>
@@ -1484,7 +1514,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-geo" id="pinned-geo" name="pinned-geo"><i class="anchor-icon"></i></a>PINNED_GEO</h4>
+<h4><a class="anchor" name="pinned-geo" href="#pinned-geo"><i class="anchor-icon"></i></a>PINNED_GEO</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a map</code></p>
 <p><strong>Arguments</strong></p>
@@ -1498,7 +1528,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-geolive" id="pinned-geolive" name="pinned-geolive"><i class="anchor-icon"></i></a>PINNED_GEOLIVE</h4>
+<h4><a class="anchor" name="pinned-geolive" href="#pinned-geolive"><i class="anchor-icon"></i></a>PINNED_GEOLIVE</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a live location</code></p>
 <p><strong>Arguments</strong></p>
@@ -1512,7 +1542,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-gif" id="pinned-gif" name="pinned-gif"><i class="anchor-icon"></i></a>PINNED_GIF</h4>
+<h4><a class="anchor" name="pinned-gif" href="#pinned-gif"><i class="anchor-icon"></i></a>PINNED_GIF</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a GIF</code></p>
 <p><strong>Arguments</strong></p>
@@ -1526,7 +1556,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-giveaway" id="pinned-giveaway" name="pinned-giveaway"><i class="anchor-icon"></i></a>PINNED_GIVEAWAY</h4>
+<h4><a class="anchor" name="pinned-giveaway" href="#pinned-giveaway"><i class="anchor-icon"></i></a>PINNED_GIVEAWAY</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a giveaway</code></p>
 <p><strong>Arguments</strong></p>
@@ -1540,7 +1570,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-invoice" id="pinned-invoice" name="pinned-invoice"><i class="anchor-icon"></i></a>PINNED_INVOICE</h4>
+<h4><a class="anchor" name="pinned-invoice" href="#pinned-invoice"><i class="anchor-icon"></i></a>PINNED_INVOICE</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned an invoice</code></p>
 <p><strong>Arguments</strong></p>
@@ -1554,7 +1584,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-notext" id="pinned-notext" name="pinned-notext"><i class="anchor-icon"></i></a>PINNED_NOTEXT</h4>
+<h4><a class="anchor" name="pinned-notext" href="#pinned-notext"><i class="anchor-icon"></i></a>PINNED_NOTEXT</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1568,7 +1598,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-paid-media" id="pinned-paid-media" name="pinned-paid-media"><i class="anchor-icon"></i></a>PINNED_PAID_MEDIA</h4>
+<h4><a class="anchor" name="pinned-paid-media" href="#pinned-paid-media"><i class="anchor-icon"></i></a>PINNED_PAID_MEDIA</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a paid post for {2} star</code></p>
 <p><strong>Arguments</strong></p>
@@ -1584,7 +1614,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li><a href="/api/stars">Stars</a></li>
 </ol>
-<h4><a class="anchor" href="#pinned-photo" id="pinned-photo" name="pinned-photo"><i class="anchor-icon"></i></a>PINNED_PHOTO</h4>
+<h4><a class="anchor" name="pinned-photo" href="#pinned-photo"><i class="anchor-icon"></i></a>PINNED_PHOTO</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a photo</code></p>
 <p><strong>Arguments</strong></p>
@@ -1598,7 +1628,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-poll" id="pinned-poll" name="pinned-poll"><i class="anchor-icon"></i></a>PINNED_POLL</h4>
+<h4><a class="anchor" name="pinned-poll" href="#pinned-poll"><i class="anchor-icon"></i></a>PINNED_POLL</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a poll {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1614,7 +1644,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-quiz" id="pinned-quiz" name="pinned-quiz"><i class="anchor-icon"></i></a>PINNED_QUIZ</h4>
+<h4><a class="anchor" name="pinned-quiz" href="#pinned-quiz"><i class="anchor-icon"></i></a>PINNED_QUIZ</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a quiz {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1630,7 +1660,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-round" id="pinned-round" name="pinned-round"><i class="anchor-icon"></i></a>PINNED_ROUND</h4>
+<h4><a class="anchor" name="pinned-round" href="#pinned-round"><i class="anchor-icon"></i></a>PINNED_ROUND</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a video message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1644,7 +1674,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#pinned-sticker" id="pinned-sticker" name="pinned-sticker"><i class="anchor-icon"></i></a>PINNED_STICKER</h4>
+<h4><a class="anchor" name="pinned-sticker" href="#pinned-sticker"><i class="anchor-icon"></i></a>PINNED_STICKER</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a {2} sticker</code></p>
 <p><strong>Arguments</strong></p>
@@ -1660,23 +1690,23 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#pinned-text" id="pinned-text" name="pinned-text"><i class="anchor-icon"></i></a>PINNED_TEXT</h4>
+<h4><a class="anchor" name="pinned-text" href="#pinned-text"><i class="anchor-icon"></i></a>PINNED_TEXT</h4>
 <p><strong>Template example 1</strong></p>
-<p><code>{1} pinned "{2}"</code></p>
+<p><code>{1} pinned &quot;{2}&quot;</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 <li>Message body</li>
 </ol>
 <p><strong>Template example 2</strong></p>
-<p><code>{1} pinned "{3}" in the group {2}</code></p>
+<p><code>{1} pinned &quot;{3}&quot; in the group {2}</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 <li>Group name</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#pinned-todo" id="pinned-todo" name="pinned-todo"><i class="anchor-icon"></i></a>PINNED_TODO</h4>
+<h4><a class="anchor" name="pinned-todo" href="#pinned-todo"><i class="anchor-icon"></i></a>PINNED_TODO</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a checklist {2}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1692,7 +1722,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Group name</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#pinned-video" id="pinned-video" name="pinned-video"><i class="anchor-icon"></i></a>PINNED_VIDEO</h4>
+<h4><a class="anchor" name="pinned-video" href="#pinned-video"><i class="anchor-icon"></i></a>PINNED_VIDEO</h4>
 <p><strong>Template example 1</strong></p>
 <p><code>{1} pinned a video</code></p>
 <p><strong>Arguments</strong></p>
@@ -1706,7 +1736,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Group name</li>
 </ol>
-<h4><a class="anchor" href="#react-audio" id="react-audio" name="react-audio"><i class="anchor-icon"></i></a>REACT_AUDIO</h4>
+<h4><a class="anchor" name="react-audio" href="#react-audio"><i class="anchor-icon"></i></a>REACT_AUDIO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your voice message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1714,7 +1744,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-contact" id="react-contact" name="react-contact"><i class="anchor-icon"></i></a>REACT_CONTACT</h4>
+<h4><a class="anchor" name="react-contact" href="#react-contact"><i class="anchor-icon"></i></a>REACT_CONTACT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your contact {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1723,7 +1753,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Contact name</li>
 </ol>
-<h4><a class="anchor" href="#react-doc" id="react-doc" name="react-doc"><i class="anchor-icon"></i></a>REACT_DOC</h4>
+<h4><a class="anchor" name="react-doc" href="#react-doc"><i class="anchor-icon"></i></a>REACT_DOC</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your file</code></p>
 <p><strong>Arguments</strong></p>
@@ -1731,7 +1761,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-game" id="react-game" name="react-game"><i class="anchor-icon"></i></a>REACT_GAME</h4>
+<h4><a class="anchor" name="react-game" href="#react-game"><i class="anchor-icon"></i></a>REACT_GAME</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your game</code></p>
 <p><strong>Arguments</strong></p>
@@ -1739,7 +1769,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-geo" id="react-geo" name="react-geo"><i class="anchor-icon"></i></a>REACT_GEO</h4>
+<h4><a class="anchor" name="react-game-score" href="#react-game-score"><i class="anchor-icon"></i></a>REACT_GAME_SCORE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your game score</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-geo" href="#react-geo"><i class="anchor-icon"></i></a>REACT_GEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your map</code></p>
 <p><strong>Arguments</strong></p>
@@ -1747,7 +1784,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-geolive" id="react-geolive" name="react-geolive"><i class="anchor-icon"></i></a>REACT_GEOLIVE</h4>
+<h4><a class="anchor" name="react-geolive" href="#react-geolive"><i class="anchor-icon"></i></a>REACT_GEOLIVE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your live location</code></p>
 <p><strong>Arguments</strong></p>
@@ -1755,7 +1792,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-gif" id="react-gif" name="react-gif"><i class="anchor-icon"></i></a>REACT_GIF</h4>
+<h4><a class="anchor" name="react-gif" href="#react-gif"><i class="anchor-icon"></i></a>REACT_GIF</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your GIF</code></p>
 <p><strong>Arguments</strong></p>
@@ -1763,7 +1800,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-giveaway" id="react-giveaway" name="react-giveaway"><i class="anchor-icon"></i></a>REACT_GIVEAWAY</h4>
+<h4><a class="anchor" name="react-giftcode" href="#react-giftcode"><i class="anchor-icon"></i></a>REACT_GIFTCODE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your Gift Code</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-gift-theme" href="#react-gift-theme"><i class="anchor-icon"></i></a>REACT_GIFT_THEME</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your theme change</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-giveaway" href="#react-giveaway"><i class="anchor-icon"></i></a>REACT_GIVEAWAY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1} reacted {2} to your giveaway</code></p>
 <p><strong>Arguments</strong></p>
@@ -1771,12 +1822,36 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-hidden" id="react-hidden" name="react-hidden"><i class="anchor-icon"></i></a>REACT_HIDDEN</h4>
+<h4><a class="anchor" name="react-giveaway-stars" href="#react-giveaway-stars"><i class="anchor-icon"></i></a>REACT_GIVEAWAY_STARS</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1} reacted {2} to your giveaway</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-gram-transfer" href="#react-gram-transfer"><i class="anchor-icon"></i></a>REACT_GRAM_TRANSFER</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your {3} transfer</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="react-gram-transfer-comment" href="#react-gram-transfer-comment"><i class="anchor-icon"></i></a>REACT_GRAM_TRANSFER_COMMENT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your {3} transfer: {4}</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li></li>
+<li>4.</li>
+</ol>
+<h4><a class="anchor" name="react-hidden" href="#react-hidden"><i class="anchor-icon"></i></a>REACT_HIDDEN</h4>
 <p><strong>Template example</strong></p>
 <p><code>New reaction to your message</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#react-invoice" id="react-invoice" name="react-invoice"><i class="anchor-icon"></i></a>REACT_INVOICE</h4>
+<h4><a class="anchor" name="react-invoice" href="#react-invoice"><i class="anchor-icon"></i></a>REACT_INVOICE</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your invoice</code></p>
 <p><strong>Arguments</strong></p>
@@ -1784,7 +1859,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-notext" id="react-notext" name="react-notext"><i class="anchor-icon"></i></a>REACT_NOTEXT</h4>
+<h4><a class="anchor" name="react-notext" href="#react-notext"><i class="anchor-icon"></i></a>REACT_NOTEXT</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1792,7 +1867,21 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-photo" id="react-photo" name="react-photo"><i class="anchor-icon"></i></a>REACT_PHOTO</h4>
+<h4><a class="anchor" name="react-notheme" href="#react-notheme"><i class="anchor-icon"></i></a>REACT_NOTHEME</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your theme change</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-paid-media" href="#react-paid-media"><i class="anchor-icon"></i></a>REACT_PAID_MEDIA</h4>
+<p><strong>Template example</strong></p>
+<p><code>{0}: {1} to your paid post</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>1.</li>
+</ol>
+<h4><a class="anchor" name="react-photo" href="#react-photo"><i class="anchor-icon"></i></a>REACT_PHOTO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your photo</code></p>
 <p><strong>Arguments</strong></p>
@@ -1800,7 +1889,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-poll" id="react-poll" name="react-poll"><i class="anchor-icon"></i></a>REACT_POLL</h4>
+<h4><a class="anchor" name="react-photo-secret" href="#react-photo-secret"><i class="anchor-icon"></i></a>REACT_PHOTO_SECRET</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your self-destructing photo</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-poll" href="#react-poll"><i class="anchor-icon"></i></a>REACT_POLL</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your poll {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1809,7 +1905,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Poll name</li>
 </ol>
-<h4><a class="anchor" href="#react-quiz" id="react-quiz" name="react-quiz"><i class="anchor-icon"></i></a>REACT_QUIZ</h4>
+<h4><a class="anchor" name="react-proximity" href="#react-proximity"><i class="anchor-icon"></i></a>REACT_PROXIMITY</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your proximity alert</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-quiz" href="#react-quiz"><i class="anchor-icon"></i></a>REACT_QUIZ</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your quiz {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1818,7 +1921,14 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Quiz name</li>
 </ol>
-<h4><a class="anchor" href="#react-round" id="react-round" name="react-round"><i class="anchor-icon"></i></a>REACT_ROUND</h4>
+<h4><a class="anchor" name="react-recurring-pay" href="#react-recurring-pay"><i class="anchor-icon"></i></a>REACT_RECURRING_PAY</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your payment</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-round" href="#react-round"><i class="anchor-icon"></i></a>REACT_ROUND</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your video message</code></p>
 <p><strong>Arguments</strong></p>
@@ -1826,7 +1936,51 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>User name</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-sticker" id="react-sticker" name="react-sticker"><i class="anchor-icon"></i></a>REACT_STICKER</h4>
+<h4><a class="anchor" name="react-same-wallpaper" href="#react-same-wallpaper"><i class="anchor-icon"></i></a>REACT_SAME_WALLPAPER</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to the same background</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-screenshot" href="#react-screenshot"><i class="anchor-icon"></i></a>REACT_SCREENSHOT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your screenshot</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-stargift" href="#react-stargift"><i class="anchor-icon"></i></a>REACT_STARGIFT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your Gift worth of {3} stars</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="react-stargift-prepaid-upgrade" href="#react-stargift-prepaid-upgrade"><i class="anchor-icon"></i></a>REACT_STARGIFT_PREPAID_UPGRADE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your Gift upgrade worth {3} Stars</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li></li>
+<li>3.</li>
+</ol>
+<h4><a class="anchor" name="react-stargift-unpack-upgrade" href="#react-stargift-unpack-upgrade"><i class="anchor-icon"></i></a>REACT_STARGIFT_UNPACK_UPGRADE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to the Gift you helped upgrade</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-stargift-upgrade" href="#react-stargift-upgrade"><i class="anchor-icon"></i></a>REACT_STARGIFT_UPGRADE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your upgraded Gift</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-sticker" href="#react-sticker"><i class="anchor-icon"></i></a>REACT_STICKER</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your {3} sticker</code></p>
 <p><strong>Arguments</strong></p>
@@ -1835,7 +1989,7 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Sticker emoji</li>
 </ol>
-<h4><a class="anchor" href="#react-story" id="react-story" name="react-story"><i class="anchor-icon"></i></a>REACT_STORY</h4>
+<h4><a class="anchor" name="react-story" href="#react-story"><i class="anchor-icon"></i></a>REACT_STORY</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your story</code></p>
 <p><strong>Arguments</strong></p>
@@ -1843,21 +1997,49 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Peer where the story was posted</li>
 <li>Reaction</li>
 </ol>
-<h4><a class="anchor" href="#react-story-hidden" id="react-story-hidden" name="react-story-hidden"><i class="anchor-icon"></i></a>REACT_STORY_HIDDEN</h4>
+<h4><a class="anchor" name="react-story-hidden" href="#react-story-hidden"><i class="anchor-icon"></i></a>REACT_STORY_HIDDEN</h4>
 <p><strong>Template example</strong></p>
 <p><code>New reaction to your story</code></p>
 <p><strong>Arguments</strong></p>
 <p>This notification does not use placeholder arguments.</p>
-<h4><a class="anchor" href="#react-text" id="react-text" name="react-text"><i class="anchor-icon"></i></a>REACT_TEXT</h4>
+<h4><a class="anchor" name="react-story-mention" href="#react-story-mention"><i class="anchor-icon"></i></a>REACT_STORY_MENTION</h4>
 <p><strong>Template example</strong></p>
-<p><code>{1}: {2} to your "{3}"</code></p>
+<p><code>{1}: {2} to your story mention</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-suggest-birthday" href="#react-suggest-birthday"><i class="anchor-icon"></i></a>REACT_SUGGEST_BIRTHDAY</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your birthday suggestion</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-suggest-userpic" href="#react-suggest-userpic"><i class="anchor-icon"></i></a>REACT_SUGGEST_USERPIC</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your photo suggestion</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-text" href="#react-text"><i class="anchor-icon"></i></a>REACT_TEXT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your &quot;{3}&quot;</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 <li>Reaction</li>
 <li>Message body</li>
 </ol>
-<h4><a class="anchor" href="#react-todo" id="react-todo" name="react-todo"><i class="anchor-icon"></i></a>REACT_TODO</h4>
+<h4><a class="anchor" name="react-theme" href="#react-theme"><i class="anchor-icon"></i></a>REACT_THEME</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your theme change</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-todo" href="#react-todo"><i class="anchor-icon"></i></a>REACT_TODO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your checklist {3}</code></p>
 <p><strong>Arguments</strong></p>
@@ -1866,13 +2048,55 @@ Simple push works by sending a simple PUT request with a <code>version=number</c
 <li>Reaction</li>
 <li>Checklist title</li>
 </ol>
-<h4><a class="anchor" href="#react-video" id="react-video" name="react-video"><i class="anchor-icon"></i></a>REACT_VIDEO</h4>
+<h4><a class="anchor" name="react-todo-append" href="#react-todo-append"><i class="anchor-icon"></i></a>REACT_TODO_APPEND</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your todo update</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-todo-done" href="#react-todo-done"><i class="anchor-icon"></i></a>REACT_TODO_DONE</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your todo update</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-unique-stargift" href="#react-unique-stargift"><i class="anchor-icon"></i></a>REACT_UNIQUE_STARGIFT</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your Gift</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-video" href="#react-video"><i class="anchor-icon"></i></a>REACT_VIDEO</h4>
 <p><strong>Template example</strong></p>
 <p><code>{1}: {2} to your video</code></p>
 <p><strong>Arguments</strong></p>
 <ol>
 <li>User name</li>
 <li>Reaction</li>
+</ol>
+<h4><a class="anchor" name="react-video-secret" href="#react-video-secret"><i class="anchor-icon"></i></a>REACT_VIDEO_SECRET</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your self-destructing video</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-wallet-tonconnect-request" href="#react-wallet-tonconnect-request"><i class="anchor-icon"></i></a>REACT_WALLET_TONCONNECT_REQUEST</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to your TON Connect request</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
+</ol>
+<h4><a class="anchor" name="react-wallpaper" href="#react-wallpaper"><i class="anchor-icon"></i></a>REACT_WALLPAPER</h4>
+<p><strong>Template example</strong></p>
+<p><code>{1}: {2} to the new background</code></p>
+<p><strong>Arguments</strong></p>
+<ol>
+<li>2.</li>
 </ol>
 </div>
   

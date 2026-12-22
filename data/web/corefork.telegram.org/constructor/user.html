@@ -47,8 +47,9 @@
   <h1 id="dev_page_title">user</h1>
   
   <div id="dev_page_content"><p>Indicates info about a certain user.</p>
-<p>Unless specified otherwise, when updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).</p>
+<p>Unless specified otherwise, when updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
 <p>See <a href="https://github.com/tdlib/td/blob/73035e4a69ed26df563652de14aa9c4c86d23420/td/telegram/UserManager.cpp#L3106">here »</a> for an implementation of the logic to use when updating the <a href="/api/peers">local user peer database</a>.</p>
+<p>If the <code>min</code> flag is set, some fields must not be applied over the cached constructor, see <a href="/constructor/user#merging-min-constructors">here »</a> for the full list.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -62,322 +63,375 @@
   </ul>
 </div>
 <pre class="page_scheme"><code><a  href="/constructor/user"  class="current_page_link" >user</a>#b1b8cc83 flags:<a  href="/type/%23" >#</a> self:flags.10?true contact:flags.11?true mutual_contact:flags.12?true deleted:flags.13?true bot:flags.14?true bot_chat_history:flags.15?true bot_nochats:flags.16?true verified:flags.17?true restricted:flags.18?true min:flags.20?true bot_inline_geo:flags.21?true support:flags.23?true scam:flags.24?true apply_min_photo:flags.25?true fake:flags.26?true bot_attach_menu:flags.27?true premium:flags.28?true attach_menu_enabled:flags.29?true flags2:<a  href="/type/%23" >#</a> bot_can_edit:flags2.1?true close_friend:flags2.2?true stories_hidden:flags2.3?true stories_unavailable:flags2.4?true contact_require_premium:flags2.10?true bot_business:flags2.11?true bot_has_main_app:flags2.13?true bot_forum_view:flags2.16?true bot_forum_can_manage_topics:flags2.17?true bot_can_manage_bots:flags2.18?true bot_guestchat:flags2.19?true bot_guard:flags2.20?true bot_forum_sidebar:flags2.22?true id:<a  href="/type/long" >long</a> access_hash:flags.0?<a  href="/type/long" >long</a> first_name:flags.1?<a  href="/type/string" >string</a> last_name:flags.2?<a  href="/type/string" >string</a> username:flags.3?<a  href="/type/string" >string</a> phone:flags.4?<a  href="/type/string" >string</a> photo:flags.5?<a  href="/type/UserProfilePhoto" >UserProfilePhoto</a> status:flags.6?<a  href="/type/UserStatus" >UserStatus</a> bot_info_version:flags.14?<a  href="/type/int" >int</a> restriction_reason:flags.18?<a  href="/type/Vector%20t" >Vector</a>&lt;<a  href="/type/RestrictionReason" >RestrictionReason</a>&gt; bot_inline_placeholder:flags.19?<a  href="/type/string" >string</a> lang_code:flags.22?<a  href="/type/string" >string</a> emoji_status:flags.30?<a  href="/type/EmojiStatus" >EmojiStatus</a> usernames:flags2.0?<a  href="/type/Vector%20t" >Vector</a>&lt;<a  href="/type/Username" >Username</a>&gt; stories_max_id:flags2.5?<a  href="/type/RecentStory" >RecentStory</a> color:flags2.8?<a  href="/type/PeerColor" >PeerColor</a> profile_color:flags2.9?<a  href="/type/PeerColor" >PeerColor</a> bot_active_users:flags2.12?<a  href="/type/int" >int</a> bot_verification_icon:flags2.14?<a  href="/type/long" >long</a> send_paid_messages_stars:flags2.15?<a  href="/type/long" >long</a> linked_community_id:flags2.21?<a  href="/type/long" >long</a> = <a  href="/type/User" >User</a>;</code></pre></p>
-<h3><a class="anchor" href="#parameters" id="parameters" name="parameters"><i class="anchor-icon"></i></a>Parameters</h3>
+<h3><a class="anchor" name="parameters" href="#parameters"><i class="anchor-icon"></i></a>Parameters</h3>
 <table class="table">
 <thead>
 <tr>
 <th>Name</th>
-<th style="text-align: center;">Type</th>
+<th align="center">Type</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>flags</strong></td>
-<td style="text-align: center;"><a href="/type/%23">#</a></td>
+<td align="center"><a href="/type/%23">#</a></td>
 <td>Flags, see <a href="/mtproto/TL-combinators#conditional-fields">TL conditional fields</a></td>
 </tr>
 <tr>
 <td><strong>self</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/constructor/true">true</a></td>
 <td>Whether this user indicates the currently logged in user</td>
 </tr>
 <tr>
 <td><strong>contact</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/constructor/true">true</a></td>
-<td>Whether this user is a contact <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/constructor/true">true</a></td>
+<td>Whether this user is a contact<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
 </tr>
 <tr>
 <td><strong>mutual_contact</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
-<td>Whether this user is a mutual contact. <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
+<td>Whether this user is a mutual contact.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
 </tr>
 <tr>
 <td><strong>deleted</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/constructor/true">true</a></td>
-<td>Whether the account of this user was deleted. <br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/constructor/true">true</a></td>
+<td>Whether the account of this user was deleted.<br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>bot</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/constructor/true">true</a></td>
-<td>Is this user a bot? <br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/constructor/true">true</a></td>
+<td>Is this user a bot?<br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>bot_chat_history</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/constructor/true">true</a></td>
 <td>Can the bot see all messages in groups?</td>
 </tr>
 <tr>
 <td><strong>bot_nochats</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.16?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.16?<a href="/constructor/true">true</a></td>
 <td>Can the bot be added to groups?</td>
 </tr>
 <tr>
 <td><strong>verified</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.17?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.17?<a href="/constructor/true">true</a></td>
 <td>Whether this user is verified</td>
 </tr>
 <tr>
 <td><strong>restricted</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/constructor/true">true</a></td>
 <td>Access to this user must be restricted for the reason specified in <code>restriction_reason</code></td>
 </tr>
 <tr>
 <td><strong>min</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.20?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.20?<a href="/constructor/true">true</a></td>
 <td>See <a href="/api/min">min</a></td>
 </tr>
 <tr>
 <td><strong>bot_inline_geo</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.21?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.21?<a href="/constructor/true">true</a></td>
 <td>Whether the bot can request our geolocation in inline mode</td>
 </tr>
 <tr>
 <td><strong>support</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.23?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.23?<a href="/constructor/true">true</a></td>
 <td>Whether this is an official support user</td>
 </tr>
 <tr>
 <td><strong>scam</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.24?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.24?<a href="/constructor/true">true</a></td>
 <td>This may be a scam user</td>
 </tr>
 <tr>
 <td><strong>apply_min_photo</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.25?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.25?<a href="/constructor/true">true</a></td>
 <td>If set and <code>min</code> is set, the value of <code>photo</code> can be used to update the local database, see the documentation of that flag for more info.</td>
 </tr>
 <tr>
 <td><strong>fake</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.26?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.26?<a href="/constructor/true">true</a></td>
 <td>If set, this user was reported by many users as a fake or scam user: be careful when interacting with them.</td>
 </tr>
 <tr>
 <td><strong>bot_attach_menu</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.27?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.27?<a href="/constructor/true">true</a></td>
 <td>Whether this bot offers an <a href="/api/bots/attach">attachment menu web app</a></td>
 </tr>
 <tr>
 <td><strong>premium</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.28?<a href="/constructor/true">true</a></td>
-<td>Whether this user is a Telegram Premium user <br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info. <br>Changes to this flag if the <code>self</code> flag is set should also trigger the following calls, to refresh the respective caches: <br>- The <a href="/method/help.getConfig">help.getConfig</a> cache <br>- The <a href="/method/messages.getTopReactions">messages.getTopReactions</a> cache if the <code>bot</code> flag is <strong>not</strong> set</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.28?<a href="/constructor/true">true</a></td>
+<td>Whether this user is a Telegram Premium user<br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.<br>Changes to this flag if the <code>self</code> flag is set should also trigger the following calls, to refresh the respective caches:<br>- The <a href="/method/help.getConfig">help.getConfig</a> cache<br>- The <a href="/method/messages.getTopReactions">messages.getTopReactions</a> cache if the <code>bot</code> flag is <strong>not</strong> set</td>
 </tr>
 <tr>
 <td><strong>attach_menu_enabled</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.29?<a href="/constructor/true">true</a></td>
-<td>Whether we installed the <a href="/api/bots/attach">attachment menu web app</a> offered by this bot. <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.29?<a href="/constructor/true">true</a></td>
+<td>Whether we installed the <a href="/api/bots/attach">attachment menu web app</a> offered by this bot.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
 </tr>
 <tr>
 <td><strong>flags2</strong></td>
-<td style="text-align: center;"><a href="/type/%23">#</a></td>
+<td align="center"><a href="/type/%23">#</a></td>
 <td>Flags, see <a href="/mtproto/TL-combinators#conditional-fields">TL conditional fields</a></td>
 </tr>
 <tr>
 <td><strong>bot_can_edit</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.1?<a href="/constructor/true">true</a></td>
-<td>Whether we can edit the profile picture, name, about text and description of this bot because we own it. <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set. <br>Changes to this flag (if <code>min</code> is not set) should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.1?<a href="/constructor/true">true</a></td>
+<td>Whether we can edit the profile picture, name, about text and description of this bot because we own it.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.<br>Changes to this flag (if <code>min</code> is not set) should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID.</td>
 </tr>
 <tr>
 <td><strong>close_friend</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.2?<a href="/constructor/true">true</a></td>
-<td>Whether we marked this user as a <a href="/api/privacy">close friend, see here » for more info</a>. <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.2?<a href="/constructor/true">true</a></td>
+<td>Whether we marked this user as a <a href="/api/privacy">close friend, see here » for more info</a>.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
 </tr>
 <tr>
 <td><strong>stories_hidden</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.3?<a href="/constructor/true">true</a></td>
-<td>Whether we have <a href="/api/stories#hiding-stories-of-other-users">hidden »</a> all active stories of this user. <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.3?<a href="/constructor/true">true</a></td>
+<td>Whether we have <a href="/api/stories#hiding-stories-of-other-users">hidden »</a> all active stories of this user.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag is set.</td>
 </tr>
 <tr>
 <td><strong>stories_unavailable</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.4?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.4?<a href="/constructor/true">true</a></td>
 <td>No stories from this user are visible.</td>
 </tr>
 <tr>
 <td><strong>contact_require_premium</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.10?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.10?<a href="/constructor/true">true</a></td>
 <td>See <a href="/api/privacy#require-premium-for-new-non-contact-users">here for more info on this flag »</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_business</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.11?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.11?<a href="/constructor/true">true</a></td>
 <td>Whether this bot can be <a href="/api/bots/connected-business-bots">connected to a user as specified here »</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_has_main_app</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.13?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.13?<a href="/constructor/true">true</a></td>
 <td>If set, this bot has configured a <a href="/api/bots/webapps#main-mini-apps">Main Mini App »</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_forum_view</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.16?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.16?<a href="/constructor/true">true</a></td>
 <td>If set, this bot supports <a href="/api/forum#bot-forums">bot forum topics »</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_forum_can_manage_topics</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.17?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.17?<a href="/constructor/true">true</a></td>
 <td>If set, this bot supports <a href="/api/forum#bot-forums">bot forum topics »</a>, and users (not just the bot!) are allowed to create and manage bot forum topics in their private chat with the bot.</td>
 </tr>
 <tr>
 <td><strong>bot_can_manage_bots</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.18?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.18?<a href="/constructor/true">true</a></td>
 <td>If set, this bot is a <a href="/api/bots/managed-bots">manager bot</a> that can create and manage <a href="/api/bots/managed-bots">managed bots »</a> on behalf of the user.</td>
 </tr>
 <tr>
 <td><strong>bot_guestchat</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.19?<a href="/constructor/true">true</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.19?<a href="/constructor/true">true</a></td>
 <td>If set, this bot can be invoked as a <a href="/api/bots/guest-mode">guest in chats »</a>.</td>
 </tr>
 <tr>
+<td><strong>bot_guard</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.20?<a href="/constructor/true">true</a></td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<td><strong>bot_forum_sidebar</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.22?<a href="/constructor/true">true</a></td>
+<td>&nbsp;</td>
+</tr>
+<tr>
 <td><strong>id</strong></td>
-<td style="text-align: center;"><a href="/type/long">long</a></td>
+<td align="center"><a href="/type/long">long</a></td>
 <td>ID of the user, see <a href="/api/peers#peer-id">here »</a> for more info and the available ID range.</td>
 </tr>
 <tr>
 <td><strong>access_hash</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/type/long">long</a></td>
-<td>Access hash of the user, see <a href="/api/peers#access-hash">here »</a> for more info. <br>If this flag is set, when updating the <a href="/api/peers">local peer database</a>, generate a virtual flag called <code>min_access_hash</code>, which is: <br>- Set to <code>true</code> if <code>min</code> is set AND <br>-- The <code>phone</code> flag is <strong>not</strong> set OR <br>-- The <code>phone</code> flag is set and the associated phone number string is non-empty <br>- Set to <code>false</code> otherwise. <br><br>Then, apply both <code>access_hash</code> and <code>min_access_hash</code> to the local database if: <br>- <code>min_access_hash</code> is false OR <br>- <code>min_access_hash</code> is true AND <br>-- There is no locally cached object for this user OR <br>-- There is no <code>access_hash</code> in the local cache OR <br>-- The cached object's <code>min_access_hash</code> is also true <br><br>If the final merged object stored to the database has the <code>min_access_hash</code> field set to true, the related <code>access_hash</code> is <strong>only</strong> suitable to use in <a href="/constructor/inputPeerPhotoFileLocation"><code>inputPeerPhotoFileLocation</code> »</a>, to directly <a href="/api/files">download the profile pictures</a> of users, everywhere else a <code>inputPeer*FromMessage</code> constructor will have to be generated as specified <a href="/api/min">here »</a>. <br>Bots can also use min access hashes in some conditions, by passing <code>0</code> instead of the min access hash.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/type/long">long</a></td>
+<td>Access hash of the user, see <a href="/api/peers#access-hash">here »</a> for more info.<br>If this flag is set, when updating the <a href="/api/peers">local peer database</a>, generate a virtual flag called <code>min_access_hash</code>, which is:<br>- Set to <code>true</code> if <code>min</code> is set AND<br>-- The <code>phone</code> flag is <strong>not</strong> set OR<br>-- The <code>phone</code> flag is set and the associated phone number string is non-empty<br>- Set to <code>false</code> otherwise.<br><br>Then, apply both <code>access_hash</code> and <code>min_access_hash</code> to the local database if:<br>- <code>min_access_hash</code> is false OR<br>- <code>min_access_hash</code> is true AND<br>-- There is no locally cached object for this user OR<br>-- There is no <code>access_hash</code> in the local cache OR<br>-- The cached object&#39;s <code>min_access_hash</code> is also true<br><br>If the final merged object stored to the database has the <code>min_access_hash</code> field set to true, the related <code>access_hash</code> is <strong>only</strong> suitable to use in <a href="/constructor/inputPeerPhotoFileLocation"><code>inputPeerPhotoFileLocation</code> »</a>, to directly <a href="/api/files">download the profile pictures</a> of users, everywhere else a <code>inputPeer*FromMessage</code> constructor will have to be generated as specified <a href="/api/min">here »</a>.<br>Bots can also use min access hashes in some conditions, by passing <code>0</code> instead of the min access hash.</td>
 </tr>
 <tr>
 <td><strong>first_name</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/type/string">string</a></td>
-<td>First name. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/type/string">string</a></td>
+<td>First name.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
 </tr>
 <tr>
 <td><strong>last_name</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/type/string">string</a></td>
-<td>Last name. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/type/string">string</a></td>
+<td>Last name.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
 </tr>
 <tr>
 <td><strong>username</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/string">string</a></td>
-<td>Main active username. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set. <br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID if the above conditions are respected and the <code>bot_can_edit</code> flag is also set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/string">string</a></td>
+<td>Main active username.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set.<br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID if the above conditions are respected and the <code>bot_can_edit</code> flag is also set.</td>
 </tr>
 <tr>
 <td><strong>phone</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/string">string</a></td>
-<td>Phone number. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/string">string</a></td>
+<td>Phone number.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
 </tr>
 <tr>
 <td><strong>photo</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/type/UserProfilePhoto">UserProfilePhoto</a></td>
-<td>Profile picture of user. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>apply_min_photo</code> flag is set OR <br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/type/UserProfilePhoto">UserProfilePhoto</a></td>
+<td>Profile picture of user.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>apply_min_photo</code> flag is set OR<br>-- The <code>min</code> flag of the locally cached user entry is set.</td>
 </tr>
 <tr>
 <td><strong>status</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/UserStatus">UserStatus</a></td>
-<td>Online status of user. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set OR <br>-- The locally cached user entry is equal to <a href="/constructor/userStatusEmpty">userStatusEmpty</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/UserStatus">UserStatus</a></td>
+<td>Online status of user.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set OR<br>-- The locally cached user entry is equal to <a href="/constructor/userStatusEmpty">userStatusEmpty</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_info_version</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/int">int</a></td>
-<td>Version of the <a href="/constructor/userFull">bot_info field in userFull</a>, incremented every time it changes. <br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/int">int</a></td>
+<td>Version of the <a href="/constructor/userFull">bot_info field in userFull</a>, incremented every time it changes.<br>Changes to this flag should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID, see <a href="/api/peers#full-info-database">here »</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>restriction_reason</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/RestrictionReason">RestrictionReason</a>&gt;</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.18?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/RestrictionReason">RestrictionReason</a>&gt;</td>
 <td>Contains the reason why access to this user must be restricted.</td>
 </tr>
 <tr>
 <td><strong>bot_inline_placeholder</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.19?<a href="/type/string">string</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.19?<a href="/type/string">string</a></td>
 <td>Inline placeholder for this inline bot</td>
 </tr>
 <tr>
 <td><strong>lang_code</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.22?<a href="/type/string">string</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.22?<a href="/type/string">string</a></td>
 <td>Language code of the user</td>
 </tr>
 <tr>
 <td><strong>emoji_status</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.30?<a href="/type/EmojiStatus">EmojiStatus</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.30?<a href="/type/EmojiStatus">EmojiStatus</a></td>
 <td><a href="/api/emoji-status">Emoji status</a></td>
 </tr>
 <tr>
 <td><strong>usernames</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.0?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/Username">Username</a>&gt;</td>
-<td>Additional usernames. <br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if: <br>- The <code>min</code> flag is not set OR <br>- The <code>min</code> flag is set AND <br>-- The <code>min</code> flag of the locally cached user entry is set. <br>Changes to this flag (if the above conditions are respected) should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.0?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/Username">Username</a>&gt;</td>
+<td>Additional usernames.<br>When updating the <a href="/api/peers">local peer database</a>, apply changes to this field only if:<br>- The <code>min</code> flag is not set OR<br>- The <code>min</code> flag is set AND<br>-- The <code>min</code> flag of the locally cached user entry is set.<br>Changes to this flag (if the above conditions are respected) should invalidate the local <a href="/constructor/userFull">userFull</a> cache for this user ID.</td>
 </tr>
 <tr>
 <td><strong>stories_max_id</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.5?<a href="/type/RecentStory">RecentStory</a></td>
-<td>Summary of the user's <a href="/api/stories#recent-story-summaries">active stories »</a>.  <br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag of the incoming constructor is set.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.5?<a href="/type/RecentStory">RecentStory</a></td>
+<td>Summary of the user&#39;s <a href="/api/stories#recent-story-summaries">active stories »</a>.<br>When updating the <a href="/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag of the incoming constructor is set.</td>
 </tr>
 <tr>
 <td><strong>color</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.8?<a href="/type/PeerColor">PeerColor</a></td>
-<td>The user's <a href="/api/colors">accent color</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.8?<a href="/type/PeerColor">PeerColor</a></td>
+<td>The user&#39;s <a href="/api/colors">accent color</a>.</td>
 </tr>
 <tr>
 <td><strong>profile_color</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.9?<a href="/type/PeerColor">PeerColor</a></td>
-<td>The user's <a href="/api/colors">profile color</a>.</td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.9?<a href="/type/PeerColor">PeerColor</a></td>
+<td>The user&#39;s <a href="/api/colors">profile color</a>.</td>
 </tr>
 <tr>
 <td><strong>bot_active_users</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.12?<a href="/type/int">int</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.12?<a href="/type/int">int</a></td>
 <td>Monthly Active Users (MAU) of this bot (may be absent for small bots).</td>
 </tr>
 <tr>
 <td><strong>bot_verification_icon</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.14?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.14?<a href="/type/long">long</a></td>
 <td>Describes a <a href="/api/bots/verification">bot verification icon »</a>.</td>
 </tr>
 <tr>
 <td><strong>send_paid_messages_stars</strong></td>
-<td style="text-align: center;"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.15?<a href="/type/long">long</a></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.15?<a href="/type/long">long</a></td>
 <td>If set, the user has enabled <a href="/api/paid-messages">paid messages »</a>, we <em>might</em> need to pay the specified amount of <a href="/api/stars">Stars</a> to send them messages, depending on the configured exceptions: check <a href="/constructor/userFull">userFull</a>.<code>send_paid_messages_stars</code> or <a href="/method/users.getRequirementsToContact">users.getRequirementsToContact</a> to see if the currently logged in user actually has to pay or not, see <a href="/api/paid-messages">here »</a> for the full flow.</td>
+</tr>
+<tr>
+<td><strong>linked_community_id</strong></td>
+<td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.21?<a href="/type/long">long</a></td>
+<td>&nbsp;</td>
 </tr>
 </tbody>
 </table>
-<h3><a class="anchor" href="#type" id="type" name="type"><i class="anchor-icon"></i></a>Type</h3>
+<h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/User">User</a></p>
-<h3><a class="anchor" href="#related-pages" id="related-pages" name="related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
-<h4><a class="anchor" href="#peer-database" id="peer-database" name="peer-database"><i class="anchor-icon"></i></a><a href="/api/peers">Peer database</a></h4>
+<h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
+<p>The following fields of the received constructor must be ignored, keeping the cached values:</p>
+<!-- start user ignored min fields -->
+
+<ul>
+<li><code>contact</code></li>
+<li><code>mutual_contact</code></li>
+<li><code>apply_min_photo</code></li>
+<li><code>attach_menu_enabled</code></li>
+<li><code>bot_can_edit</code></li>
+<li><code>close_friend</code></li>
+<li><code>stories_hidden</code></li>
+<li><code>stories_unavailable</code></li>
+<li><code>first_name</code> - Unless <code>min</code> of the cached constructor is set.</li>
+<li><code>last_name</code> - Unless <code>min</code> of the cached constructor is set.</li>
+<li><code>username</code> - Unless <code>min</code> of the cached constructor is set.</li>
+<li><code>phone</code> - Unless <code>min</code> of the cached constructor is set.</li>
+<li><code>photo</code> - Unless <code>min</code> of the cached constructor is set, or <code>apply_min_photo</code> of the cached constructor is set, or <code>deleted</code> of the cached constructor is set.</li>
+<li><code>status</code> - Unless <code>min</code> of the cached constructor is set, or the constructor of <code>status</code> of the cached constructor is equal to <a href="/constructor/userStatusEmpty">userStatusEmpty</a>.</li>
+<li><code>usernames</code> - Unless <code>min</code> of the cached constructor is set.</li>
+<li><code>stories_max_id</code></li>
+</ul>
+<!-- end user ignored min fields -->
+
+<p>All other fields must be applied, with the following exceptions:</p>
+<!-- start user applied min fields -->
+
+<ul>
+<li><code>access_hash</code> - Unless <code>phone</code> of the received constructor is not equal to an empty string and <code>access_hash</code> of the cached constructor is set and <code>min_access_hash</code> of the cached constructor is not set.</li>
+</ul>
+<!-- end user applied min fields -->
+
+<p>See the description of <code>access_hash</code> above for the definition of the virtual <code>min_access_hash</code> flag.</p>
+<h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
+<h4><a class="anchor" name="peer-database" href="#peer-database"><i class="anchor-icon"></i></a><a href="/api/peers">Peer database</a></h4>
 <p>Many constructors in the API need to be stored in a local database upon reception and should only ever be updated reactively (passively) when received via updates or by other means (as specified in the documentation), to avoid overloading the server by continuously requesting changes for the same unchanged information.</p>
-<h4><a class="anchor" href="#userfull" id="userfull" name="userfull"><i class="anchor-icon"></i></a><a href="/constructor/userFull">userFull</a></h4>
+<h4><a class="anchor" name="userfull" href="#userfull"><i class="anchor-icon"></i></a><a href="/constructor/userFull">userFull</a></h4>
 <p>Extended user info</p>
-<p>When updating the <a href="/api/peers">local peer database »</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).</p>
-<h4><a class="anchor" href="#min-constructors" id="min-constructors" name="min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
+<p>When updating the <a href="/api/peers">local peer database »</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
+<h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
 <p>In some situations user and channel constructors have reduced set of fields present (although id is always there) and min flag set.</p>
-<h4><a class="anchor" href="#bot-attachment-menu-and-side-menu-entries" id="bot-attachment-menu-and-side-menu-entries" name="bot-attachment-menu-and-side-menu-entries"><i class="anchor-icon"></i></a><a href="/api/bots/attach">Bot attachment menu and side menu entries</a></h4>
+<h4><a class="anchor" name="bot-attachment-menu-and-side-menu-entries" href="#bot-attachment-menu-and-side-menu-entries"><i class="anchor-icon"></i></a><a href="/api/bots/attach">Bot attachment menu and side menu entries</a></h4>
 <p>Bots can install attachment menu and side menu entries, offering conveniently accessible, versatile web apps.</p>
-<h4><a class="anchor" href="#helpgetconfig" id="helpgetconfig" name="helpgetconfig"><i class="anchor-icon"></i></a><a href="/method/help.getConfig">help.getConfig</a></h4>
+<h4><a class="anchor" name="help-getconfig" href="#help-getconfig"><i class="anchor-icon"></i></a><a href="/method/help.getConfig">help.getConfig</a></h4>
 <p>Returns current configuration, including data center configuration.</p>
-<h4><a class="anchor" href="#messagesgettopreactions" id="messagesgettopreactions" name="messagesgettopreactions"><i class="anchor-icon"></i></a><a href="/method/messages.getTopReactions">messages.getTopReactions</a></h4>
+<h4><a class="anchor" name="messages-gettopreactions" href="#messages-gettopreactions"><i class="anchor-icon"></i></a><a href="/method/messages.getTopReactions">messages.getTopReactions</a></h4>
 <p>Got popular <a href="/api/reactions">message reactions</a></p>
-<h4><a class="anchor" href="#privacy-settings" id="privacy-settings" name="privacy-settings"><i class="anchor-icon"></i></a><a href="/api/privacy">Privacy settings</a></h4>
-<p>Telegram allows users to specify granular privacy settings, choosing which users can or can't interact with them in certain ways.</p>
-<h4><a class="anchor" href="#telegram-stories" id="telegram-stories" name="telegram-stories"><i class="anchor-icon"></i></a><a href="/api/stories">Telegram Stories</a></h4>
+<h4><a class="anchor" name="privacy-settings" href="#privacy-settings"><i class="anchor-icon"></i></a><a href="/api/privacy">Privacy settings</a></h4>
+<p>Telegram allows users to specify granular privacy settings, choosing which users can or can&#39;t interact with them in certain ways.</p>
+<h4><a class="anchor" name="telegram-stories" href="#telegram-stories"><i class="anchor-icon"></i></a><a href="/api/stories">Telegram Stories</a></h4>
 <p>Telegram users and channels can easily post and view stories through the API.</p>
-<h4><a class="anchor" href="#connected-business-bots" id="connected-business-bots" name="connected-business-bots"><i class="anchor-icon"></i></a><a href="/api/bots/connected-business-bots">Connected business bots</a></h4>
+<h4><a class="anchor" name="connected-business-bots" href="#connected-business-bots"><i class="anchor-icon"></i></a><a href="/api/bots/connected-business-bots">Connected business bots</a></h4>
 <p>Users can connect Telegram bots that will process and answer messages on their behalf. This allows them to seamlessly integrate any existing tools and workflows, or add AI assistants that manage their chats.</p>
-<h4><a class="anchor" href="#mini-apps-on-telegram" id="mini-apps-on-telegram" name="mini-apps-on-telegram"><i class="anchor-icon"></i></a><a href="/api/bots/webapps">Mini Apps on Telegram</a></h4>
+<h4><a class="anchor" name="mini-apps-on-telegram" href="#mini-apps-on-telegram"><i class="anchor-icon"></i></a><a href="/api/bots/webapps">Mini Apps on Telegram</a></h4>
 <p>Bots can offer users interactive HTML5 web apps to completely replace any website.</p>
-<h4><a class="anchor" href="#forum-topics" id="forum-topics" name="forum-topics"><i class="anchor-icon"></i></a><a href="/api/forum">Forum topics</a></h4>
+<h4><a class="anchor" name="forum-topics" href="#forum-topics"><i class="anchor-icon"></i></a><a href="/api/forum">Forum topics</a></h4>
 <p>Telegram allows creating forums with multiple distinct topics.</p>
-<h4><a class="anchor" href="#managed-bots" id="managed-bots" name="managed-bots"><i class="anchor-icon"></i></a><a href="/api/bots/managed-bots">Managed bots</a></h4>
-<p>Users can create <strong>managed</strong> bots (which are controlled by a specific manager bot) directly through the MTProto API, without interacting with <a href="https://t.me/botfather">@BotFather</a>.</p>
-<h4><a class="anchor" href="#guest-mode-for-bots" id="guest-mode-for-bots" name="guest-mode-for-bots"><i class="anchor-icon"></i></a><a href="/api/bots/guest-mode">Guest mode for bots</a></h4>
-<p>Guest bots can be queried by username from <strong>any</strong> non-secret private chat, group and supergroup (except for groups/supergroups with <a href="/api/content-protection#for-groups-and-channels">content protection »</a> enabled), posting their results directly into the chat, even if they're not a member.</p>
-<h4><a class="anchor" href="#inputpeerphotofilelocation" id="inputpeerphotofilelocation" name="inputpeerphotofilelocation"><i class="anchor-icon"></i></a><a href="/constructor/inputPeerPhotoFileLocation">inputPeerPhotoFileLocation</a></h4>
+<h4><a class="anchor" name="managed-bots" href="#managed-bots"><i class="anchor-icon"></i></a><a href="/api/bots/managed-bots">Managed bots</a></h4>
+<p>Users can create managed bots (which are controlled by a specific manager bot) directly through the MTProto API, without interacting with @BotFather.</p>
+<h4><a class="anchor" name="guest-mode-for-bots" href="#guest-mode-for-bots"><i class="anchor-icon"></i></a><a href="/api/bots/guest-mode">Guest mode for bots</a></h4>
+<p>Guest bots can be queried by username from any non-secret private chat, group and supergroup (except for groups/supergroups with content protection &raquo; enabled), posting their results directly into the chat, even if they&#39;re not a member.</p>
+<h4><a class="anchor" name="inputpeerphotofilelocation" href="#inputpeerphotofilelocation"><i class="anchor-icon"></i></a><a href="/constructor/inputPeerPhotoFileLocation">inputPeerPhotoFileLocation</a></h4>
 <p>Location of profile photo of channel/group/supergroup/user</p>
-<h4><a class="anchor" href="#uploading-and-downloading-files" id="uploading-and-downloading-files" name="uploading-and-downloading-files"><i class="anchor-icon"></i></a><a href="/api/files">Uploading and Downloading Files</a></h4>
+<h4><a class="anchor" name="uploading-and-downloading-files" href="#uploading-and-downloading-files"><i class="anchor-icon"></i></a><a href="/api/files">Uploading and Downloading Files</a></h4>
 <p>How to transfer large data batches correctly.</p>
-<h4><a class="anchor" href="#userstatusempty" id="userstatusempty" name="userstatusempty"><i class="anchor-icon"></i></a><a href="/constructor/userStatusEmpty">userStatusEmpty</a></h4>
+<h4><a class="anchor" name="userstatusempty" href="#userstatusempty"><i class="anchor-icon"></i></a><a href="/constructor/userStatusEmpty">userStatusEmpty</a></h4>
 <p>User status has not been set yet.</p>
-<h4><a class="anchor" href="#emoji-status" id="emoji-status" name="emoji-status"><i class="anchor-icon"></i></a><a href="/api/emoji-status">Emoji status</a></h4>
+<h4><a class="anchor" name="emoji-status" href="#emoji-status"><i class="anchor-icon"></i></a><a href="/api/emoji-status">Emoji status</a></h4>
 <p>Telegram allows users to set an emoticon or a custom emoji as status, to show next to their name in chats and profiles.</p>
-<h4><a class="anchor" href="#accent-colors" id="accent-colors" name="accent-colors"><i class="anchor-icon"></i></a><a href="/api/colors">Accent colors</a></h4>
+<h4><a class="anchor" name="accent-colors" href="#accent-colors"><i class="anchor-icon"></i></a><a href="/api/colors">Accent colors</a></h4>
 <p>Telegram users and channels can change the accent color and background pattern of their profile page and their messages!</p>
-<h4><a class="anchor" href="#third-party-verification" id="third-party-verification" name="third-party-verification"><i class="anchor-icon"></i></a><a href="/api/bots/verification">Third-party verification</a></h4>
+<h4><a class="anchor" name="third-party-verification" href="#third-party-verification"><i class="anchor-icon"></i></a><a href="/api/bots/verification">Third-party verification</a></h4>
 <p>To further improve transparency on Telegram, official third-party services are able to assign extra verification icons to user accounts and chats — in order to prevent scams and reduce misinformation.</p>
-<h4><a class="anchor" href="#paid-messages" id="paid-messages" name="paid-messages"><i class="anchor-icon"></i></a><a href="/api/paid-messages">Paid messages</a></h4>
+<h4><a class="anchor" name="paid-messages" href="#paid-messages"><i class="anchor-icon"></i></a><a href="/api/paid-messages">Paid messages</a></h4>
 <p>Telegram Stars can be used to pay for sending messages to users, supergroups and channels that have configured paid messages, requiring a payment for every message sent to them.</p>
-<h4><a class="anchor" href="#telegram-stars" id="telegram-stars" name="telegram-stars"><i class="anchor-icon"></i></a><a href="/api/stars">Telegram Stars</a></h4>
+<h4><a class="anchor" name="telegram-stars" href="#telegram-stars"><i class="anchor-icon"></i></a><a href="/api/stars">Telegram Stars</a></h4>
 <p>Telegram Stars are virtual items that allow users to purchase digital goods and services from bots and mini apps inside the Telegram ecosystem, send gifts to content creators on the Telegram platform, and more.</p>
-<h4><a class="anchor" href="#usersgetrequirementstocontact" id="usersgetrequirementstocontact" name="usersgetrequirementstocontact"><i class="anchor-icon"></i></a><a href="/method/users.getRequirementsToContact">users.getRequirementsToContact</a></h4>
+<h4><a class="anchor" name="users-getrequirementstocontact" href="#users-getrequirementstocontact"><i class="anchor-icon"></i></a><a href="/method/users.getRequirementsToContact">users.getRequirementsToContact</a></h4>
 <p>Check whether we can write to the specified users, used to implement bulk checks for <a href="/api/privacy#require-premium-for-new-non-contact-users">Premium-only messages »</a> and <a href="/api/paid-messages">paid messages »</a>.</p>
 <p>For each input user, returns a <a href="/type/RequirementToContact">RequirementToContact</a> constructor (at the same offset in the vector) containing requirements to contact them.</p>
+<h4><a class="anchor" name="user" href="#user"><i class="anchor-icon"></i></a><a href="/constructor/user">user</a></h4>
+<p>Indicates info about a certain user.</p>
+<p>Unless specified otherwise, when updating the <a href="/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren&#39;t set in the new constructor).</p>
+<p>See <a href="https://github.com/tdlib/td/blob/73035e4a69ed26df563652de14aa9c4c86d23420/td/telegram/UserManager.cpp#L3106">here »</a> for an implementation of the logic to use when updating the <a href="/api/peers">local user peer database</a>.</p>
+<p>If the <code>min</code> flag is set, some fields must not be applied over the cached constructor, see <a href="/constructor/user#merging-min-constructors">here »</a> for the full list.</p>
 </div>
   
 </div>
