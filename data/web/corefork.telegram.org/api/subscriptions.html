@@ -109,6 +109,15 @@
 <li><code>charge_id</code>: Pass here the <code>provider_charge_id</code> from the <a href="/constructor/messageActionPaymentSentMe">messageActionPaymentSentMe</a> service message sent to the bot for the first subscription payment.  </li>
 </ul>
 <p>See <a href="#managing-subscriptions">here &raquo;</a> for more info on how to handle active subscriptions as a subscriber: the <a href="/constructor/starsSubscription">starsSubscription</a> constructor associated with bot subscriptions will have the <code>invoice_slug</code> flag set.  </p>
+<h4><a class="anchor" name="subscription-status-updates" href="#subscription-status-updates"><i class="anchor-icon"></i></a>Subscription status updates</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateBotStarsSubscription'>updateBotStarsSubscription</a>#6c0d8e23 flags:<a href='/type/%23'>#</a> canceled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> payment_failed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> restored:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> user_id:<a href='/type/long'>long</a> payload:<a href='/type/bytes'>bytes</a> qts:<a href='/type/int'>int</a> = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>Bots receive an <a href="/constructor/updateBotStarsSubscription">updateBotStarsSubscription</a> update when the status of a subscription to the bot changes; <code>user_id</code> is the subscriber, <code>payload</code> is the <code>payload</code> specified by the bot when <a href="/api/payments#12-create-invoice-link">creating the invoice&nbsp;&raquo;</a>, and exactly one of the following flags is set:</p>
+<ul>
+<li><code>canceled</code>: The user canceled the subscription.  </li>
+<li><code>restored</code>: The user re-enabled a previously canceled subscription.  </li>
+<li><code>payment_failed</code>: The subscription could not be renewed because the payment failed.  </li>
+</ul>
 <h3><a class="anchor" name="managing-subscriptions" href="#managing-subscriptions"><i class="anchor-icon"></i></a>Managing subscriptions</h3>
 <pre><code class="nohighlight tl"><a href='/constructor/starsSubscriptionPricing'>starsSubscriptionPricing</a>#05416d58 period:<a href='/type/int'>int</a> amount:<a href='/type/long'>long</a> = <a href='/type/StarsSubscriptionPricing'>StarsSubscriptionPricing</a>;
 

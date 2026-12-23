@@ -4,30 +4,10 @@
     <meta charset="utf-8">
     <title>inputSimBindDiagnosticEvent</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta property="description" content="Parameters
-Name
-Type
-Description
-flags
-#
-Flags, see TL conditional fields
-sim_present
-flags.11?true
-&amp;nbsp;
-sim_changed…">
+    <meta property="description" content="A SIM binding diagnostic event, containing a snapshot of the local state when it was generated, see recording events » for more info.">
     <meta property="og:title" content="inputSimBindDiagnosticEvent">
     <meta property="og:image" content="">
-    <meta property="og:description" content="Parameters
-Name
-Type
-Description
-flags
-#
-Flags, see TL conditional fields
-sim_present
-flags.11?true
-&amp;nbsp;
-sim_changed…">
+    <meta property="og:description" content="A SIM binding diagnostic event, containing a snapshot of the local state when it was generated, see recording events » for more info.">
     <link rel="alternate" type="text/markdown" href="//core.telegram.org/constructor/inputSimBindDiagnosticEvent.md">
     <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
@@ -66,7 +46,8 @@ sim_changed…">
   <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/schema" >TL-schema</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/constructor/inputSimBindDiagnosticEvent" >inputSimBindDiagnosticEvent</a></li></ul></div>
   <h1 id="dev_page_title">inputSimBindDiagnosticEvent</h1>
   
-  <div id="dev_page_content"><p><div class="clearfix">
+  <div id="dev_page_content"><p>A SIM binding diagnostic event, containing a snapshot of the local state when it was generated, see <a href="/api/sim-binding#recording-events">recording events »</a> for more info.</p>
+<p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
       <a class="dropdown-toggle"  onclick="return dropdownClick(this, event)" href="#">Layer 238 <b class="caret"></b></a>
@@ -97,107 +78,112 @@ sim_changed…">
 <tr>
 <td><strong>sim_present</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.11?<a href="/constructor/true">true</a></td>
-<td>&nbsp;</td>
+<td>Set if at least one SIM card is ready</td>
 </tr>
 <tr>
 <td><strong>sim_changed</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
-<td>&nbsp;</td>
+<td>Set if the SIM card has changed</td>
 </tr>
 <tr>
 <td><strong>event_id</strong></td>
 <td align="center"><a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Random unique identifier of the event, must not change if the event is sent again</td>
 </tr>
 <tr>
 <td><strong>correlation_id</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Random identifier shared by all events generated while the app shows the same SIM verification screen or prompt</td>
 </tr>
 <tr>
 <td><strong>trigger</strong></td>
 <td align="center"><a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>What generated the event</td>
 </tr>
 <tr>
 <td><strong>network</strong></td>
 <td align="center"><a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Type of the current network connection</td>
 </tr>
 <tr>
 <td><strong>client_date</strong></td>
 <td align="center"><a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>When the event was generated, according to the clock of the device (unixtime)</td>
 </tr>
 <tr>
 <td><strong>subscriptions</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/InputSimBindDiagnosticSubscription">InputSimBindDiagnosticSubscription</a>&gt;</td>
-<td>&nbsp;</td>
+<td>The SIM cards that are ready (at most 8), not set if the full list can&#39;t be obtained; always empty on iOS</td>
 </tr>
 <tr>
 <td><strong>active_subscription_count</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>Number of SIM cards that are ready; always <code>0</code> on iOS</td>
 </tr>
 <tr>
 <td><strong>background_seconds</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>For events generated when the app returns to the foreground, the number of seconds it spent in the background</td>
 </tr>
 <tr>
 <td><strong>check_duration_ms</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>How long it took to check the state of the SIM cards, in milliseconds</td>
 </tr>
 <tr>
 <td><strong>reason</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Outcome of the check of the SIM card, or the reason why verification was requested</td>
 </tr>
 <tr>
 <td><strong>ui_event</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Related change of the user interface, for example whether a verification screen was shown or closed</td>
 </tr>
 <tr>
 <td><strong>local_bound_subscription_id</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>Subscription ID of the SIM card that is bound to the account, according to the client</td>
 </tr>
 <tr>
 <td><strong>code_entry</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>How the verification code was entered</td>
 </tr>
 <tr>
 <td><strong>retriever_result</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Result of the automatic retrieval of the verification code</td>
 </tr>
 <tr>
 <td><strong>retriever_error</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Error of the automatic retrieval of the verification code</td>
 </tr>
 <tr>
 <td><strong>cached_state_age_seconds</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/type/int">int</a></td>
-<td>&nbsp;</td>
+<td>Number of seconds since the last <a href="/constructor/account.simBindState">account.simBindState</a> was received</td>
 </tr>
 <tr>
 <td><strong>last_server_outcome</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/type/string">string</a></td>
-<td>&nbsp;</td>
+<td>Outcome of the last SIM binding method call</td>
 </tr>
 <tr>
 <td><strong>sim</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/InputSimInfo">InputSimInfo</a></td>
-<td>&nbsp;</td>
+<td>The SIM card in use</td>
 </tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/InputSimBindDiagnosticEvent">InputSimBindDiagnosticEvent</a></p>
+<h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
+<h4><a class="anchor" name="account-simbindstate" href="#account-simbindstate"><i class="anchor-icon"></i></a><a href="/constructor/account.simBindState">account.simBindState</a></h4>
+<p>State of the SIM binding of the current account and session, see <a href="/api/sim-binding#sim-binding-state">SIM binding state »</a> for more info.</p>
+<h4><a class="anchor" name="sim-binding" href="#sim-binding"><i class="anchor-icon"></i></a><a href="/api/sim-binding">SIM binding</a></h4>
+<p>Telegram may bind an account to the SIM card of one of its devices.</p>
 </div>
   
 </div>

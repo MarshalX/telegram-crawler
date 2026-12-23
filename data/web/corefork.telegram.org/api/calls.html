@@ -124,6 +124,16 @@
 
 <p><a href="/method/phone.sendSignalingData">phone.sendSignalingData</a> is only used after the DH handshake is over and both sides have the final <a href="/constructor/phoneCall">phoneCall</a> with verified key material and connection info: at this point, tgcalls should be initialized from the final <a href="/constructor/phoneCall">phoneCall</a> constructor&#39;s <code>protocol</code> and <code>connections</code> fields, and only then tgcalls&#39;s signaling callback can be wired to invoke <a href="/method/phone.sendSignalingData">phone.sendSignalingData</a>.  </p>
 <p>Invoke this method whenever the tgcalls emits an opaque signaling packet that must be delivered to the peer: this will emit an <a href="/constructor/updatePhoneCallSignalingData">updatePhoneCallSignalingData</a> for the other peer in the call, who should then pass <a href="/constructor/updatePhoneCallSignalingData">updatePhoneCallSignalingData</a>.<code>data</code> to their own instance of tgcalls.  </p>
+<h3><a class="anchor" name="packet-loss-recovery-models" href="#packet-loss-recovery-models"><i class="anchor-icon"></i></a>Packet loss recovery models</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/voipModel'>voipModel</a>#1736aece document:<a href='/type/Document'>Document</a> version:<a href='/type/int'>int</a> = <a href='/type/VoipModel'>VoipModel</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.getVoipModels'>messages.getVoipModels</a>#208de40b version:<a href='/type/int'>int</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/VoipModel'>VoipModel</a>&gt;;</code></pre>
+
+<p>Opus DRED (Deep REDundancy) is an extension of the Opus audio codec used in calls: each audio packet also contains a compressed copy of the preceding audio, used by the receiver to rebuild the audio of lost packets.  </p>
+<p>The neural network weights needed by DRED can be downloaded from the server, instead of being bundled with the client: pass to <a href="/method/messages.getVoipModels">messages.getVoipModels</a> the version of the models supported by the local build of tgcalls (<code>1</code> in the current official clients), download the <code>document</code> of the first returned <a href="/constructor/voipModel">voipModel</a>, store it for future calls and pass its contents to tgcalls when starting a one-to-one or <a href="/api/group-calls">group call &raquo;</a>.  </p>
+<p>If no models are returned or the download fails, make the call without DRED.  </p>
 <h3><a class="anchor" name="call-rating" href="#call-rating"><i class="anchor-icon"></i></a>Call rating</h3>
 <pre><code class="nohighlight tl">---functions---
 

@@ -98,6 +98,10 @@
 <td><a href="/method/messages.reportEncryptedSpam">messages.reportEncryptedSpam</a></td>
 <td>Report a secret chat for spam</td>
 </tr>
+<tr>
+<td><a href="/method/messages.reportNotSpam">messages.reportNotSpam</a></td>
+<td>Indicate that a private chat automatically <a href="/api/spam-dialogs#removing-the-spam-mark">marked as spam »</a> isn&#39;t spam.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="fetching-configuration" href="#fetching-configuration"><i class="anchor-icon"></i></a>Fetching <a href="/api/config">configuration</a></h3>
@@ -333,6 +337,22 @@
 <tr>
 <td><a href="/method/auth.checkPaidAuth">auth.checkPaidAuth</a></td>
 <td>Checks the status of a <a href="/api/auth#paid-auth">login payment</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/auth.cancelWebTokenAuthorization">auth.cancelWebTokenAuthorization</a></td>
+<td>Dismiss a web token without using it to log in, see <a href="/api/auth#web-token-login">web token login »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/auth.initFirebasePnvLogin">auth.initFirebasePnvLogin</a></td>
+<td>Initialize login via Firebase Phone Number Verification, see <a href="/api/auth#firebase-phone-number-verification">here »</a> for the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/auth.finishFirebasePnvLogin">auth.finishFirebasePnvLogin</a></td>
+<td>Complete login via Firebase Phone Number Verification, see <a href="/api/auth#firebase-phone-number-verification">here »</a> for the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/auth.firebasePnvSignUp">auth.firebasePnvSignUp</a></td>
+<td>Create an account for a phone number verified using <a href="/method/auth.finishFirebasePnvLogin">auth.finishFirebasePnvLogin</a>, see <a href="/api/auth#firebase-phone-number-verification">here »</a> for the full flow.</td>
 </tr>
 </tbody>
 </table>
@@ -704,6 +724,76 @@
 </tr>
 </tbody>
 </table>
+<h3><a class="anchor" name="working-with-sim-binding-raquo" href="#working-with-sim-binding-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/sim-binding">SIM binding &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a></td>
+<td>Report diagnostic events related to SIM binding, see <a href="/api/sim-binding#reporting-diagnostics">here »</a> for the full flow.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-ton-connect-raquo" href="#working-with-ton-connect-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/ton-connect">TON Connect &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/toncenter.performApiRequest">toncenter.performApiRequest</a></td>
+<td>Send a request to the <a href="/api/ton-connect#ton-center-api">TON Center API »</a>.<br><br><strong>Note</strong>: the query must be sent to the DC specified in the <code>webfile_dc_id</code> <a href="/api/config#mtproto-configuration">MTProto configuration field »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/toncenter.getStreamingUrl">toncenter.getStreamingUrl</a></td>
+<td>Get a URL for the <a href="/api/ton-connect#ton-center-streaming-api">TON Center streaming API »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectCreateSession">wallet.tonConnectCreateSession</a></td>
+<td>Create a TON Connect session, see <a href="/api/ton-connect#creating-a-session">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectRegisterKey">wallet.tonConnectRegisterKey</a></td>
+<td>Register the key of a TON Connect session or request a new challenge, see <a href="/api/ton-connect#registering-the-session-key">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectSubmitConnectResult">wallet.tonConnectSubmitConnectResult</a></td>
+<td>Accept or reject a TON Connect connection, see <a href="/api/ton-connect#submitting-the-connection-result">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectGetPending">wallet.tonConnectGetPending</a></td>
+<td>Get the state of a TON Connect session and its <a href="/api/ton-connect#receiving-requests">pending requests »</a>.<br><br>Exactly one of <code>dapp_client_id</code> and <code>session_id</code> must be set.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectClaimRequest">wallet.tonConnectClaimRequest</a></td>
+<td>Claim a <a href="/api/ton-connect#claiming-and-answering-requests">TON Connect request »</a> before executing it, see <a href="/api/ton-connect#claiming-and-answering-requests">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectSubmitResponse">wallet.tonConnectSubmitResponse</a></td>
+<td>Answer a claimed TON Connect request, see <a href="/api/ton-connect#claiming-and-answering-requests">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectNextEventId">wallet.tonConnectNextEventId</a></td>
+<td>Get the ID to use for the <a href="/api/ton-connect#closing-sessions">next event »</a> of a TON Connect session.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectCloseSession">wallet.tonConnectCloseSession</a></td>
+<td>Close a TON Connect session, see <a href="/api/ton-connect#closing-sessions">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.tonConnectGetSessions">wallet.tonConnectGetSessions</a></td>
+<td>Get the list of <a href="/api/ton-connect#listing-sessions">TON Connect sessions »</a> of the wallet.</td>
+</tr>
+</tbody>
+</table>
 <h3><a class="anchor" name="working-with-telegram-business-chat-links" href="#working-with-telegram-business-chat-links"><i class="anchor-icon"></i></a>Working with <a href="/api/business#business-chat-links">Telegram Business chat links</a></h3>
 <table class="table">
 <thead>
@@ -767,6 +857,10 @@
 <tr>
 <td><a href="/method/invokeWithBusinessConnection">invokeWithBusinessConnection</a></td>
 <td>Invoke a method using a <a href="/api/bots/connected-business-bots">Telegram Business Bot connection, see here » for more info, including a list of the methods that can be wrapped in this constructor</a>.<br><br>Make sure to always send queries wrapped in a <code>invokeWithBusinessConnection</code> to the datacenter ID, specified in the <code>dc_id</code> field of the <a href="/constructor/botBusinessConnection">botBusinessConnection</a> that is being used.</td>
+</tr>
+<tr>
+<td><a href="/method/account.confirmBotConnection">account.confirmBotConnection</a></td>
+<td>Confirm the connection of a <a href="/api/bots/connected-business-bots#confirming-new-connections">business bot »</a> to the current account.</td>
 </tr>
 </tbody>
 </table>
@@ -940,6 +1034,54 @@
 <td><a href="/method/payments.craftStarGift">payments.craftStarGift</a></td>
 <td>Craft a new <a href="/api/gifts#collectible-gifts">collectible gift »</a> by combining 1 to 4 owned collectible gifts of the same base gift type.<br><br>The passed gifts must all have the same <a href="/constructor/starGiftUnique">starGiftUnique</a>.<code>gift_id</code>, must be usable for crafting, and must not be blocked by a future <code>can_craft_at</code> timestamp.<br><br>The first passed gift must not be <a href="/api/gifts#hosted-collectible-gifts">located on the TON blockchain</a>.</td>
 </tr>
+<tr>
+<td><a href="/method/payments.withdrawStarGift">payments.withdrawStarGift</a></td>
+<td>Convert a collectible gift to an NFT on the TON blockchain and <a href="/api/gifts#withdrawing-a-collectible-gift-to-the-wallet">send it to the wallet of the current user »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.depositStarGift">payments.depositStarGift</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#depositing-a-gift-from-the-wallet">move a collectible gift from the wallet to a Telegram profile »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.displayStarGift">payments.displayStarGift</a></td>
+<td><a href="/api/gifts#displaying-a-gift-from-the-wallet-on-a-profile">Display on a profile a collectible gift located in the wallet »</a>, or hide it from all profiles.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.deleteStarGift">payments.deleteStarGift</a></td>
+<td><a href="/api/gifts#deleting-a-gift">Delete a received gift »</a>, without receiving any <a href="/api/stars">Telegram Stars</a> for it.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.buyStarGiftOnchain">payments.buyStarGiftOnchain</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#buying-a-collectible-gift-on-chain">buy a collectible gift on-chain »</a>, or to <a href="/api/gifts#paying-for-a-gift-sold-for-stars-using-grams">pay with Grams for a gift sold for Stars »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.updateStarGiftOnchainPrice">payments.updateStarGiftOnchainPrice</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#selling-a-collectible-gift-on-chain">put on sale on-chain »</a> a collectible gift located in the wallet, or to change its price.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.cancelStarGiftOnchainSale">payments.cancelStarGiftOnchainSale</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#selling-a-collectible-gift-on-chain">remove a collectible gift from on-chain sale »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.sendStarGiftOnchainOffer">payments.sendStarGiftOnchainOffer</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#sending-an-on-chain-offer">make an on-chain purchase offer »</a> for a collectible gift.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.acceptStarGiftOnchainOffer">payments.acceptStarGiftOnchainOffer</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#handling-on-chain-offers">accept an on-chain purchase offer »</a> for an owned collectible gift.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.declineStarGiftOnchainOffer">payments.declineStarGiftOnchainOffer</a></td>
+<td><a href="/api/gifts#handling-on-chain-offers">Decline an on-chain purchase offer »</a> for an owned collectible gift.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.cancelStarGiftOnchainOffer">payments.cancelStarGiftOnchainOffer</a></td>
+<td>Prepare the transaction needed to <a href="/api/gifts#handling-on-chain-offers">withdraw an on-chain purchase offer »</a> made by the current user.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getResaleStarGiftsMerged">payments.getResaleStarGiftsMerged</a></td>
+<td>Get the <a href="/api/gifts#collectible-gifts">collectible gifts</a> of multiple types currently on resale, see <a href="/api/gifts#searching-gifts-on-resale-across-multiple-gift-types">here »</a> for more info.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-telegram-star-subscriptions-raquo" href="#working-with-telegram-star-subscriptions-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/subscriptions">Telegram Star subscriptions &raquo;</a></h3>
@@ -1018,6 +1160,10 @@
 <td><a href="/method/payments.getStarsGiftOptions">payments.getStarsGiftOptions</a></td>
 <td>Obtain a list of <a href="/api/stars#buying-or-gifting-stars">Telegram Stars gift options »</a> as <a href="/constructor/starsGiftOption">starsGiftOption</a> constructors.</td>
 </tr>
+<tr>
+<td><a href="/method/payments.withdrawStarsRevenueToWallet">payments.withdrawStarsRevenueToWallet</a></td>
+<td>Withdraw the Grams earned by the current user directly to their wallet, see <a href="/api/wallet#withdrawing-revenue-to-the-wallet">here »</a> for more info.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-voip-calls" href="#working-with-voip-calls"><i class="anchor-icon"></i></a>Working with <a href="/api/end-to-end/voice-calls">VoIP calls</a></h3>
@@ -1072,6 +1218,10 @@
 <tr>
 <td><a href="/method/messages.deletePhoneCallHistory">messages.deletePhoneCallHistory</a></td>
 <td>Delete the entire phone call history.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.getVoipModels">messages.getVoipModels</a></td>
+<td>Get the models used to <a href="/api/calls#packet-loss-recovery-models">recover lost audio packets in calls »</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -1207,6 +1357,132 @@
 <tr>
 <td><a href="/method/bots.getBotRecommendations">bots.getBotRecommendations</a></td>
 <td>Obtain a list of similarly themed bots, selected based on similarities in their subscriber bases, see <a href="/api/recommend">here »</a> for more info.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-bot-widgets-raquo" href="#working-with-bot-widgets-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/bots/widgets">bot widgets &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a></td>
+<td>Send a query from a widget in a message, and get the answer of the bot, see <a href="/api/bots/widgets#widget-queries">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.setBotWidgetQueryAnswer">messages.setBotWidgetQueryAnswer</a></td>
+<td>Answer a query sent by a widget, see <a href="/api/bots/widgets#answering-widget-queries">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.editMessageWidgetData">messages.editMessageWidgetData</a></td>
+<td>Change the <a href="/api/bots/widgets#editing-the-data">data »</a> of a widget in a message sent by the current bot.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.editInlineBotMessageWidgetData">messages.editInlineBotMessageWidgetData</a></td>
+<td>Change the <a href="/api/bots/widgets#editing-the-data">data »</a> of a widget in a message sent <a href="/api/bots/widgets#widgets-in-inline-results">via the current bot »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.editWidgetData">messages.editWidgetData</a></td>
+<td>Change the <a href="/api/bots/widgets#editing-the-data">public data »</a> of a <a href="/api/bots/widgets#shared-widgets">shared widget »</a> created by the current bot.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.getWidgetPublicData">messages.getWidgetPublicData</a></td>
+<td>Fetch the current <a href="/api/bots/widgets#polling-the-public-data">public data »</a> of a <a href="/api/bots/widgets#shared-widgets">shared widget »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.getProfileWidgetQueryAnswer">bots.getProfileWidgetQueryAnswer</a></td>
+<td>Send a query from the profile widget of a bot, and get the answer of the bot, see <a href="/api/bots/widgets#profile-widget-queries">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.editProfileWidgetData">bots.editProfileWidgetData</a></td>
+<td>Change the <a href="/api/bots/widgets#profile-widget-data">public data »</a> of the profile widget of the current bot.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.editProfileWidgetChatData">bots.editProfileWidgetChatData</a></td>
+<td>Change the <a href="/api/bots/widgets#profile-widget-data">chat data »</a> of the profile widget of the current bot for a specific user.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.getProfileWidgetPublicData">bots.getProfileWidgetPublicData</a></td>
+<td>Fetch the current <a href="/api/bots/widgets#profile-widget-data">public data »</a> of the profile widget of a bot.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-channel-feeds-raquo" href="#working-with-channel-feeds-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/feed">channel feeds &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/channels.editChannelNews">channels.editChannelNews</a></td>
+<td>Move a joined channel from the chat list to the chronological feed or vice versa, see <a href="/api/feed#channels-included-in-the-feed">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getFeed">feed.getFeed</a></td>
+<td>Fetch the posts of the channels followed by the user in reverse chronological order, see <a href="/api/feed#chronological-feed">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.readFeed">feed.readFeed</a></td>
+<td>Mark posts in the chronological feed as read, see <a href="/api/feed#reading-the-feed">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getForYou">feed.getForYou</a></td>
+<td>Fetch or search posts recommended to the user, see <a href="/api/feed#recommended-feed">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getInterestCategories">feed.getInterestCategories</a></td>
+<td>Fetch the interest categories available for the recommended feed, see <a href="/api/feed#interest-categories">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.setInterestCategories">feed.setInterestCategories</a></td>
+<td>Change the interest categories chosen by the user for the recommended feed, see <a href="/api/feed#interest-categories">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.likePost">feed.likePost</a></td>
+<td>Mark a recommended post as interesting, see <a href="/api/feed#rating-recommended-posts">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.dislikePost">feed.dislikePost</a></td>
+<td>Mark a recommended post as not interesting, see <a href="/api/feed#rating-recommended-posts">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.reportFeedEvents">messages.reportFeedEvents</a></td>
+<td>Report the actions of the user on channel posts, see <a href="/api/feed#reporting-feed-events">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getSettings">feed.getSettings</a></td>
+<td>Fetch the feed settings, see <a href="/api/feed#feed-settings">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.setSelectedTab">feed.setSelectedTab</a></td>
+<td>Save the last feed opened by the user, see <a href="/api/feed#selected-feed">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.setExpandedView">feed.setExpandedView</a></td>
+<td>Change the layout of the posts in the feeds, see <a href="/api/feed#expanded-view">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.setForYouSettings">feed.setForYouSettings</a></td>
+<td>Change the translation settings of the recommended feed, see <a href="/api/feed#translating-recommended-posts">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.translatePosts">feed.translatePosts</a></td>
+<td>Translate posts of the recommended feed, see <a href="/api/feed#translating-recommended-posts">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getHiddenChannels">feed.getHiddenChannels</a></td>
+<td>Fetch the channels hidden from the recommended feed, see <a href="/api/feed#hidden-channels">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/feed.setChannelHidden">feed.setChannelHidden</a></td>
+<td>Hide or unhide a channel from the recommended feed, see <a href="/api/feed#hidden-channels">here »</a> for more info on the full flow.</td>
 </tr>
 </tbody>
 </table>
@@ -1425,6 +1701,14 @@
 <td><a href="/method/channels.toggleJoinRequest">channels.toggleJoinRequest</a></td>
 <td>Set whether all users should <a href="/api/invites#join-requests">request admin approval to join the group »</a>.</td>
 </tr>
+<tr>
+<td><a href="/method/bots.setJoinChatResults">bots.setJoinChatResults</a></td>
+<td>Decide on a join request as a <a href="/api/invites#processing-join-requests-as-a-guard-bot">guard bot »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.requestChatJoinWebView">messages.requestChatJoinWebView</a></td>
+<td>Open the Mini App of a <a href="/api/invites#joining-a-group-with-a-guard-bot">guard bot »</a>, required to join a group.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-chats-supergroups-channels" href="#working-with-chats-supergroups-channels"><i class="anchor-icon"></i></a>Working with <a href="/api/channel">chats/supergroups/channels</a></h3>
@@ -1581,6 +1865,53 @@
 <tr>
 <td><a href="/method/payments.getStarGiftActiveAuctions">payments.getStarGiftActiveAuctions</a></td>
 <td>Fetches all currently active <a href="/api/auctions">gift auctions</a> <strong>the user has ever bid on</strong> (including auctions where the user was outbid and their bid was returned), as long as the auction hasn&#39;t ended yet.<br><br>This method is primarily used to display an auction badge in the chat list immediately on app startup, without waiting for real-time <a href="/constructor/updateStarGiftAuctionState">updateStarGiftAuctionState</a> updates to arrive: the client calls it to discover which auctions the user is participating in and show the badge proactively.<br><br>To instead fetch the full state of a single auction, subscribe to its real-time updates and render the detailed auction UI (typically when the user opens a specific auction), use <a href="/method/payments.getStarGiftAuctionState">payments.getStarGiftAuctionState</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-communities-raquo" href="#working-with-communities-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/communities">communities &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/communities.create">communities.create</a></td>
+<td>Create a new <a href="/api/communities#creating-a-community">community »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.togglePeerLink">communities.togglePeerLink</a></td>
+<td><a href="/api/communities#adding-and-removing-chats">Add a chat to a community, or remove it »</a>. Exactly one of the <code>visible</code>, <code>hidden</code> and <code>deleted</code> flags must be set.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.getJoinedCommunities">communities.getJoinedCommunities</a></td>
+<td>Get all <a href="/api/communities#fetching-community-information">communities »</a> the current user is a member of.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.toggleCommunityCollapsedInDialogs">communities.toggleCommunityCollapsedInDialogs</a></td>
+<td>Choose whether all chats of a community should be <a href="/api/communities#communities-in-the-chat-list">collapsed into a single row of the chat list »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.getPeerLinkRequests">communities.getPeerLinkRequests</a></td>
+<td>Get pending <a href="/api/communities#link-requests">requests to add chats to a community »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.togglePeerLinkRequestApproval">communities.togglePeerLinkRequestApproval</a></td>
+<td>Approve or decline a <a href="/api/communities#link-requests">request to add a chat to a community »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.toggleAllPeerLinkRequestApproval">communities.toggleAllPeerLinkRequestApproval</a></td>
+<td>Approve or decline all pending <a href="/api/communities#link-requests">requests to add chats to a community »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.toggleParticipantBanned">communities.toggleParticipantBanned</a></td>
+<td>Ban or unban a member <a href="/api/communities#banning-members">from a community and from all of its chats »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/communities.getParticipantJoinedChats">communities.getParticipantJoinedChats</a></td>
+<td>Get the chats of a community owned or joined by a specific member, used to show which chats will be affected <a href="/api/communities#banning-members">before banning them »</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -1782,6 +2113,37 @@
 <tr>
 <td><a href="/method/bots.toggleUserEmojiStatusPermission">bots.toggleUserEmojiStatusPermission</a></td>
 <td>Allow or prevent a bot from <a href="/api/emoji-status#setting-an-emoji-status-from-a-bot">changing our emoji status »</a></td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-ephemeral-messages-raquo" href="#working-with-ephemeral-messages-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/ephemeral">ephemeral messages &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a></td>
+<td>Send an <a href="/api/ephemeral#ephemeral-messages">ephemeral message »</a>, or add a <a href="/api/ephemeral#adding-and-editing-welcome-messages">welcome message »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.deleteMessage">ephemeral.deleteMessage</a></td>
+<td>Delete an <a href="/api/ephemeral#deleting-ephemeral-messages">ephemeral message »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.reportMessage">ephemeral.reportMessage</a></td>
+<td>Report a received <a href="/api/ephemeral#reporting-ephemeral-messages">ephemeral message »</a> to the moderators.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.getCallbackAnswer">ephemeral.getCallbackAnswer</a></td>
+<td>Press a callback button attached to an <a href="/api/ephemeral#callback-queries-from-ephemeral-messages">ephemeral message »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.editMessage">ephemeral.editMessage</a></td>
+<td>Edit an <a href="/api/ephemeral#editing-ephemeral-messages">ephemeral message »</a> sent by the current bot, or a <a href="/api/ephemeral#adding-and-editing-welcome-messages">welcome message »</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -2347,7 +2709,7 @@
 <tbody>
 <tr>
 <td><a href="/method/bots.checkUsername">bots.checkUsername</a></td>
-<td>Check whether a username is available and valid for use when <a href="/api/bots/managed-bots#creating-a-managed-bot">creating a managed bot »</a>.</td>
+<td>Check whether a username is available and valid for use when <a href="/api/bots/managed-bots#creating-a-managed-bot">creating a managed bot »</a> or when <a href="/api/bots/info#additional-usernames">adding an additional username to a bot »</a>.</td>
 </tr>
 <tr>
 <td><a href="/method/bots.createBot">bots.createBot</a></td>
@@ -2482,6 +2844,10 @@
 <td><a href="/method/channels.toggleAutotranslation">channels.toggleAutotranslation</a></td>
 <td>Toggle autotranslation in a channel, for all users: see <a href="/api/translation#autotranslation-for-channels">here »</a> for more info.</td>
 </tr>
+<tr>
+<td><a href="/method/messages.translateRichMessage">messages.translateRichMessage</a></td>
+<td>Translate one or more <a href="/api/rich-messages">rich messages »</a>, see <a href="/api/translation#translating-rich-messages">here »</a> for more info on the full flow.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-message-views-and-read-metrics-raquo" href="#working-with-message-views-and-read-metrics-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/views">message views and read metrics &raquo;</a></h3>
@@ -2500,6 +2866,45 @@
 <tr>
 <td><a href="/method/messages.reportMusicListen">messages.reportMusicListen</a></td>
 <td>Report the listening duration of a music track (audio document without the <code>voice</code> flag), see <a href="/api/views#music-listens">here »</a> for more info on the full flow.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-on-ramp-providers-raquo" href="#working-with-on-ramp-providers-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/onramp">on-ramp providers &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/payments.getCurrencyRates">payments.getCurrencyRates</a></td>
+<td>Fetch the <a href="/api/onramp#currency-rates">exchange rates of fiat currencies »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getOnrampProviders">payments.getOnrampProviders</a></td>
+<td>Get the list of <a href="/api/onramp#providers">on-ramp providers »</a> that can be used to buy cryptocurrency.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getOnrampBaseCurrencies">payments.getOnrampBaseCurrencies</a></td>
+<td>Get the ISO 4217 codes of the fiat currencies <a href="/api/onramp#providers">supported by an on-ramp provider »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getOnrampAvailability">payments.getOnrampAvailability</a></td>
+<td>Check the <a href="/api/onramp#availability">availability of an on-ramp provider »</a> in the current location of the user.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getOnrampLimits">payments.getOnrampLimits</a></td>
+<td>Get the <a href="/api/onramp#purchase-limits">purchase limits »</a> of an on-ramp provider.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.getOnrampQuote">payments.getOnrampQuote</a></td>
+<td>Get a <a href="/api/onramp#quotes">quote »</a> for the purchase of cryptocurrency.</td>
+</tr>
+<tr>
+<td><a href="/method/payments.createOnrampSession">payments.createOnrampSession</a></td>
+<td><a href="/api/onramp#starting-a-purchase">Buy cryptocurrency »</a> through an on-ramp provider.</td>
 </tr>
 </tbody>
 </table>
@@ -2538,6 +2943,14 @@
 <tr>
 <td><a href="/method/channels.updatePaidMessagesPrice">channels.updatePaidMessagesPrice</a></td>
 <td>Enable or disable <a href="/api/paid-messages">paid messages »</a> in this <a href="/api/channel">supergroup</a> or <a href="/api/monoforum">monoforum</a>.<br><br>Also used to <a href="/api/monoforum">enable or disable monoforums aka direct messages in a channel</a>.<br><br>Note that passing the ID of the monoforum itself to <code>channel</code> will return a <code>CHANNEL_MONOFORUM_UNSUPPORTED</code> error: pass the ID of the associated channel to edit the settings of the associated monoforum, instead.</td>
+</tr>
+<tr>
+<td><a href="/method/contacts.exportNoPaidMessagesToken">contacts.exportNoPaidMessagesToken</a></td>
+<td>Generate a <a href="/api/paid-messages#free-message-links">free message link »</a>, that lets the users who open it write to us without paying for messages.</td>
+</tr>
+<tr>
+<td><a href="/method/contacts.importNoPaidMessagesToken">contacts.importNoPaidMessagesToken</a></td>
+<td>Use the token of a <a href="/api/paid-messages#free-message-links">free message link »</a>, to write to the user who generated it without paying for messages.</td>
 </tr>
 </tbody>
 </table>
@@ -2735,6 +3148,25 @@
 </tr>
 </tbody>
 </table>
+<h3><a class="anchor" name="working-with-share-themes-raquo" href="#working-with-share-themes-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/share-themes">share themes &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/messages.setShareTheme">messages.setShareTheme</a></td>
+<td>Change the <a href="/api/share-themes#changing-the-share-theme">share theme »</a> of the current user, or of a public supergroup or channel.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.getShareThemeBackdrops">messages.getShareThemeBackdrops</a></td>
+<td>Get the available <a href="/api/share-themes#available-backdrops">backdrops of share themes »</a>.</td>
+</tr>
+</tbody>
+</table>
 <h3><a class="anchor" name="working-with-sponsored-messages-and-sponsored-peers" href="#working-with-sponsored-messages-and-sponsored-peers"><i class="anchor-icon"></i></a>Working with <a href="/api/sponsored-messages">sponsored messages and sponsored peers</a></h3>
 <table class="table">
 <thead>
@@ -2771,6 +3203,10 @@
 <tr>
 <td><a href="/method/contacts.getSponsoredPeers">contacts.getSponsoredPeers</a></td>
 <td>Obtain a list of sponsored peer search results for a given query</td>
+</tr>
+<tr>
+<td><a href="/method/feed.getSponsoredMessages">feed.getSponsoredMessages</a></td>
+<td>Fetch the sponsored messages to display in a feed, see <a href="/api/feed#sponsored-messages-in-feeds">here »</a> for more info on the full flow.</td>
 </tr>
 </tbody>
 </table>
@@ -3334,6 +3770,18 @@
 <td><a href="/method/messages.rateTranscribedAudio">messages.rateTranscribedAudio</a></td>
 <td>Rate <a href="/api/transcribe">transcribed voice message</a></td>
 </tr>
+<tr>
+<td><a href="/method/messages.transcribeAudioFile">messages.transcribeAudioFile</a></td>
+<td><a href="/api/transcribe#transcribing-audio-files">Transcribe an uploaded audio file »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.getTranscriptionLangs">messages.getTranscriptionLangs</a></td>
+<td>Get the <a href="/api/transcribe#spoken-languages">most probable languages of the speech in a voice message »</a>, as IETF language tags in descending order of probability.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.getTranscriptionModels">messages.getTranscriptionModels</a></td>
+<td>Get the models used to <a href="/api/transcribe#on-device-transcription">transcribe audio on the device »</a>.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-wallpapers-nbsp-raquo" href="#working-with-wallpapers-nbsp-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/wallpapers">wallpapers&nbsp;&raquo;</a></h3>
@@ -3376,6 +3824,29 @@
 <tr>
 <td><a href="/method/messages.setChatWallPaper">messages.setChatWallPaper</a></td>
 <td>Set a custom <a href="/api/wallpapers">wallpaper »</a> in a specific private chat with another user.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-welcome-messages-raquo" href="#working-with-welcome-messages-raquo"><i class="anchor-icon"></i></a>Working with <a href="/api/ephemeral#welcome-messages">welcome messages &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/ephemeral.deleteWelcomeMessage">ephemeral.deleteWelcomeMessage</a></td>
+<td>Delete a <a href="/api/ephemeral#deleting-welcome-messages">welcome message »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.deleteAllWelcomeMessages">ephemeral.deleteAllWelcomeMessages</a></td>
+<td>Delete all <a href="/api/ephemeral#deleting-welcome-messages">welcome messages »</a> of a chat.</td>
+</tr>
+<tr>
+<td><a href="/method/ephemeral.getWelcomeMessages">ephemeral.getWelcomeMessages</a></td>
+<td>Get the <a href="/api/ephemeral#welcome-messages">welcome messages »</a> of a chat.</td>
 </tr>
 </tbody>
 </table>
@@ -3433,7 +3904,7 @@
 </tr>
 <tr>
 <td><a href="/method/messages.sendBotRequestedPeer">messages.sendBotRequestedPeer</a></td>
-<td>Send one or more chosen peers, as requested by a <a href="/constructor/keyboardButtonRequestPeer">keyboardButtonRequestPeer</a> button.</td>
+<td>Send one or more chosen peers, as requested by a <a href="/constructor/buttonTypeRequestPeer">buttonTypeRequestPeer</a> button.</td>
 </tr>
 <tr>
 <td><a href="/method/bots.requestWebViewButton">bots.requestWebViewButton</a></td>
@@ -3477,6 +3948,22 @@
 <tr>
 <td><a href="/method/bots.getAdminedBots">bots.getAdminedBots</a></td>
 <td>Get a list of bots owned by the current user</td>
+</tr>
+<tr>
+<td><a href="/method/bots.addUsername">bots.addUsername</a></td>
+<td>Add an <a href="/api/bots/info#additional-usernames">additional username »</a> to an owned bot.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.removeUsername">bots.removeUsername</a></td>
+<td>Remove the <a href="/api/bots/info#additional-usernames">additional username »</a> of an owned bot.</td>
+</tr>
+<tr>
+<td><a href="/method/messages.inviteUsersToBot">messages.inviteUsersToBot</a></td>
+<td><a href="/api/bots/invites#inviting-users">Invite users »</a> to an owned bot.</td>
+</tr>
+<tr>
+<td><a href="/method/bots.setBotSettings">bots.setBotSettings</a></td>
+<td>Change the <a href="/api/bots/info#bot-settings">settings of a bot »</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -3925,6 +4412,10 @@
 <td><a href="/method/channels.getSendAs">channels.getSendAs</a></td>
 <td>Obtains a list of peers that can be displayed as the sender in a specific context. With <code>for_live_stories</code>, returns peers that may author <a href="/api/group-calls#in-call-messages">live story in-call messages »</a>.</td>
 </tr>
+<tr>
+<td><a href="/method/messages.getRichMessage">messages.getRichMessage</a></td>
+<td>Fetch the full content of a <a href="/api/rich-messages">rich message »</a>, see <a href="/api/rich-messages#fetching-full-rich-messages">here »</a> for more info on the full flow.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-notification-settings" href="#working-with-notification-settings"><i class="anchor-icon"></i></a>Working with notification settings</h3>
@@ -4197,6 +4688,14 @@
 <td><a href="/method/aicompose.getToneExample">aicompose.getToneExample</a></td>
 <td>Fetch an example showing how an <a href="/api/ai#ai-compose-tones">AI composer tone »</a> rephrases a sample message, used as a preview in the tone picker.</td>
 </tr>
+<tr>
+<td><a href="/method/messages.composeRichMessageWithAI">messages.composeRichMessageWithAI</a></td>
+<td>Transform a <a href="/api/rich-messages">rich message »</a> with AI, or generate a new one, see <a href="/api/ai#compose-rich-messages">here »</a> for more info on the full flow.</td>
+</tr>
+<tr>
+<td><a href="/method/aicompose.setChatStyle">aicompose.setChatStyle</a></td>
+<td>Set or remove the AI style automatically applied to messages sent to a chat, see <a href="/api/ai#chat-styles">here »</a> for more info on the full flow.</td>
+</tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="working-with-the-telegram-business-intro-nbsp-raquo" href="#working-with-the-telegram-business-intro-nbsp-raquo"><i class="anchor-icon"></i></a>Working with the <a href="/api/business#business-introduction">Telegram Business intro&nbsp;&raquo;</a></h3>
@@ -4249,6 +4748,124 @@
 <tr>
 <td><a href="/method/messages.toggleBotInAttachMenu">messages.toggleBotInAttachMenu</a></td>
 <td>Enable or disable <a href="/api/bots/attach">web bot attachment menu »</a></td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-the-built-in-wallet-raquo" href="#working-with-the-built-in-wallet-raquo"><i class="anchor-icon"></i></a>Working with the <a href="/api/wallet">built-in wallet &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/wallet.getState">wallet.getState</a></td>
+<td>Get the state of the wallet of the current user, see <a href="/api/wallet#wallet-state">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getUserAddresses">wallet.getUserAddresses</a></td>
+<td>Get the wallet addresses of one or more users, or the owners of one or more TON addresses, see <a href="/api/wallet#wallet-addresses-of-other-users">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getTransactions">wallet.getTransactions</a></td>
+<td>Get the transaction history of the wallet of the current user, see <a href="/api/wallet#transaction-history">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getTransactionsByIDs">wallet.getTransactionsByIDs</a></td>
+<td>Get specific transactions of the wallet of the current user by their ID, see <a href="/api/wallet#transaction-history">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getTransactionsByMsgHash">wallet.getTransactionsByMsgHash</a></td>
+<td>Get the transactions caused by the specified messages, see <a href="/api/wallet#sending-a-transfer">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.exportSecretPhrase">wallet.exportSecretPhrase</a></td>
+<td>Start exporting the secret phrase of the wallet from the backup, see <a href="/api/wallet#exporting-the-secret-phrase">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.fetchEncryptedSecretPhrasePart">wallet.fetchEncryptedSecretPhrasePart</a></td>
+<td>Fetch an encrypted part of the secret phrase of the wallet; must be sent to the datacenter that holds the part, see <a href="/api/wallet#exporting-the-secret-phrase">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.replaceWallet">wallet.replaceWallet</a></td>
+<td>Replace the wallet of the current user, see <a href="/api/wallet#importing-or-replacing-the-wallet">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.disableBackup">wallet.disableBackup</a></td>
+<td>Disable the backup of the secret phrase of the wallet, see <a href="/api/wallet#disabling-the-backup">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getBackupHolderDcs">wallet.getBackupHolderDcs</a></td>
+<td>Get the list of datacenters that will hold the parts of the secret phrase backup, see <a href="/api/wallet#enabling-the-backup">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.enableBackup">wallet.enableBackup</a></td>
+<td>Store an encrypted backup of the secret phrase of the wallet, see <a href="/api/wallet#enabling-the-backup">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getProofChallenge">wallet.getProofChallenge</a></td>
+<td>Get a challenge, needed to prove the ownership of a wallet, see <a href="/api/wallet#proving-ownership-of-a-wallet">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.sendTransfer">wallet.sendTransfer</a></td>
+<td>Send a transfer signed by the client from the wallet of the current user, see <a href="/api/wallet#sending-a-transfer">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getGaslessInfo">wallet.getGaslessInfo</a></td>
+<td>Get info about the available gasless transfers, see <a href="/api/wallet#gasless-transfers">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getExistingWaltBalance">wallet.getExistingWaltBalance</a></td>
+<td>Check whether the user has a balance in the <a href="https://t.me/walt">@walt</a> bot, see <a href="/api/wallet#balance-in-the-wallet-bot">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getNfts">wallet.getNfts</a></td>
+<td>Get the NFTs owned by the wallet of the current user, see <a href="/api/wallet#nfts">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.setCardStickers">wallet.setCardStickers</a></td>
+<td>Change the stickers placed on the wallet card of the current user, see <a href="/api/wallet#wallet-cards">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.getStakingInfo">wallet.getStakingInfo</a></td>
+<td>Get info about the staked Grams of the current user, see <a href="/api/wallet#staking">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.stake">wallet.stake</a></td>
+<td>Prepare a transaction that stakes some Grams, see <a href="/api/wallet#staking">here »</a> for more info.</td>
+</tr>
+<tr>
+<td><a href="/method/wallet.unstake">wallet.unstake</a></td>
+<td>Prepare a transaction that withdraws some staked Grams, see <a href="/api/wallet#staking">here »</a> for more info.</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="working-with-the-in-app-browser-raquo" href="#working-with-the-in-app-browser-raquo"><i class="anchor-icon"></i></a>Working with the <a href="/api/web-browser">in-app browser &raquo;</a></h3>
+<table class="table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/method/account.getWebBrowserSettings">account.getWebBrowserSettings</a></td>
+<td>Get the <a href="/api/web-browser#browser-settings">in-app browser settings »</a> of the current account.</td>
+</tr>
+<tr>
+<td><a href="/method/account.updateWebBrowserSettings">account.updateWebBrowserSettings</a></td>
+<td>Change the <a href="/api/web-browser#browser-settings">in-app browser settings »</a> of the current account.</td>
+</tr>
+<tr>
+<td><a href="/method/account.toggleWebBrowserSettingsException">account.toggleWebBrowserSettingsException</a></td>
+<td>Add, change or remove an <a href="/api/web-browser#website-exceptions">in-app browser website exception »</a>.</td>
+</tr>
+<tr>
+<td><a href="/method/account.deleteWebBrowserSettingsExceptions">account.deleteWebBrowserSettingsExceptions</a></td>
+<td>Remove all <a href="/api/web-browser#website-exceptions">in-app browser website exceptions »</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -4450,513 +5067,6 @@
 <tr>
 <td><a href="/method/contacts.resolveUsername">contacts.resolveUsername</a></td>
 <td>Resolve a @username to get peer info</td>
-</tr>
-</tbody>
-</table>
-<h3><a class="anchor" name="other" href="#other"><i class="anchor-icon"></i></a>Other</h3>
-<table class="table">
-<thead>
-<tr>
-<th>Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/method/bots.setJoinChatResults">bots.setJoinChatResults</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.confirmBotConnection">account.confirmBotConnection</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.getWebBrowserSettings">account.getWebBrowserSettings</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.updateWebBrowserSettings">account.updateWebBrowserSettings</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.toggleWebBrowserSettingsException">account.toggleWebBrowserSettingsException</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.deleteWebBrowserSettingsExceptions">account.deleteWebBrowserSettingsExceptions</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getRichMessage">messages.getRichMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.create">communities.create</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.togglePeerLink">communities.togglePeerLink</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.getJoinedCommunities">communities.getJoinedCommunities</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.toggleCommunityCollapsedInDialogs">communities.toggleCommunityCollapsedInDialogs</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.getPeerLinkRequests">communities.getPeerLinkRequests</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.togglePeerLinkRequestApproval">communities.togglePeerLinkRequestApproval</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.toggleAllPeerLinkRequestApproval">communities.toggleAllPeerLinkRequestApproval</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.toggleParticipantBanned">communities.toggleParticipantBanned</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/communities.getParticipantJoinedChats">communities.getParticipantJoinedChats</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.deleteMessage">ephemeral.deleteMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.reportMessage">ephemeral.reportMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.getCallbackAnswer">ephemeral.getCallbackAnswer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.editMessage">ephemeral.editMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.translateRichMessage">messages.translateRichMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.composeRichMessageWithAI">messages.composeRichMessageWithAI</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.requestChatJoinWebView">messages.requestChatJoinWebView</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/auth.cancelWebTokenAuthorization">auth.cancelWebTokenAuthorization</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.deleteWelcomeMessage">ephemeral.deleteWelcomeMessage</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.deleteAllWelcomeMessages">ephemeral.deleteAllWelcomeMessages</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/ephemeral.getWelcomeMessages">ephemeral.getWelcomeMessages</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getCurrencyRates">payments.getCurrencyRates</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/toncenter.performApiRequest">toncenter.performApiRequest</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/toncenter.getStreamingUrl">toncenter.getStreamingUrl</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getOnrampProviders">payments.getOnrampProviders</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getOnrampBaseCurrencies">payments.getOnrampBaseCurrencies</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getOnrampAvailability">payments.getOnrampAvailability</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getOnrampLimits">payments.getOnrampLimits</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getOnrampQuote">payments.getOnrampQuote</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.createOnrampSession">payments.createOnrampSession</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getState">wallet.getState</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getUserAddresses">wallet.getUserAddresses</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getTransactions">wallet.getTransactions</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getTransactionsByIDs">wallet.getTransactionsByIDs</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getTransactionsByMsgHash">wallet.getTransactionsByMsgHash</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.exportSecretPhrase">wallet.exportSecretPhrase</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.fetchEncryptedSecretPhrasePart">wallet.fetchEncryptedSecretPhrasePart</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.replaceWallet">wallet.replaceWallet</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.disableBackup">wallet.disableBackup</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getBackupHolderDcs">wallet.getBackupHolderDcs</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.enableBackup">wallet.enableBackup</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getProofChallenge">wallet.getProofChallenge</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.sendTransfer">wallet.sendTransfer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getGaslessInfo">wallet.getGaslessInfo</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getExistingWaltBalance">wallet.getExistingWaltBalance</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getNfts">wallet.getNfts</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectCreateSession">wallet.tonConnectCreateSession</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectRegisterKey">wallet.tonConnectRegisterKey</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectSubmitConnectResult">wallet.tonConnectSubmitConnectResult</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectGetPending">wallet.tonConnectGetPending</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectClaimRequest">wallet.tonConnectClaimRequest</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectSubmitResponse">wallet.tonConnectSubmitResponse</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectNextEventId">wallet.tonConnectNextEventId</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectCloseSession">wallet.tonConnectCloseSession</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.tonConnectGetSessions">wallet.tonConnectGetSessions</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/auth.initFirebasePnvLogin">auth.initFirebasePnvLogin</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/auth.finishFirebasePnvLogin">auth.finishFirebasePnvLogin</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/auth.firebasePnvSignUp">auth.firebasePnvSignUp</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.addUsername">bots.addUsername</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.removeUsername">bots.removeUsername</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/contacts.exportNoPaidMessagesToken">contacts.exportNoPaidMessagesToken</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/contacts.importNoPaidMessagesToken">contacts.importNoPaidMessagesToken</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.setShareTheme">messages.setShareTheme</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getShareThemeBackdrops">messages.getShareThemeBackdrops</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.setCardStickers">wallet.setCardStickers</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.withdrawStarGift">payments.withdrawStarGift</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.depositStarGift">payments.depositStarGift</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.displayStarGift">payments.displayStarGift</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.deleteStarGift">payments.deleteStarGift</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.setBotWidgetQueryAnswer">messages.setBotWidgetQueryAnswer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.editMessageWidgetData">messages.editMessageWidgetData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.editInlineBotMessageWidgetData">messages.editInlineBotMessageWidgetData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.editWidgetData">messages.editWidgetData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getWidgetPublicData">messages.getWidgetPublicData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.transcribeAudioFile">messages.transcribeAudioFile</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getTranscriptionLangs">messages.getTranscriptionLangs</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.inviteUsersToBot">messages.inviteUsersToBot</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getTranscriptionModels">messages.getTranscriptionModels</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/aicompose.setChatStyle">aicompose.setChatStyle</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.withdrawStarsRevenueToWallet">payments.withdrawStarsRevenueToWallet</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.buyStarGiftOnchain">payments.buyStarGiftOnchain</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.updateStarGiftOnchainPrice">payments.updateStarGiftOnchainPrice</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.cancelStarGiftOnchainSale">payments.cancelStarGiftOnchainSale</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.sendStarGiftOnchainOffer">payments.sendStarGiftOnchainOffer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.acceptStarGiftOnchainOffer">payments.acceptStarGiftOnchainOffer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.declineStarGiftOnchainOffer">payments.declineStarGiftOnchainOffer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.cancelStarGiftOnchainOffer">payments.cancelStarGiftOnchainOffer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.setBotSettings">bots.setBotSettings</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.getProfileWidgetQueryAnswer">bots.getProfileWidgetQueryAnswer</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.editProfileWidgetData">bots.editProfileWidgetData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.editProfileWidgetChatData">bots.editProfileWidgetChatData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/bots.getProfileWidgetPublicData">bots.getProfileWidgetPublicData</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/channels.editChannelNews">channels.editChannelNews</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getFeed">feed.getFeed</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.readFeed">feed.readFeed</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getForYou">feed.getForYou</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getInterestCategories">feed.getInterestCategories</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.setInterestCategories">feed.setInterestCategories</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.likePost">feed.likePost</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.dislikePost">feed.dislikePost</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.reportFeedEvents">messages.reportFeedEvents</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.reportNotSpam">messages.reportNotSpam</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/messages.getVoipModels">messages.getVoipModels</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/payments.getResaleStarGiftsMerged">payments.getResaleStarGiftsMerged</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getSponsoredMessages">feed.getSponsoredMessages</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.getStakingInfo">wallet.getStakingInfo</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.stake">wallet.stake</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/wallet.unstake">wallet.unstake</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getSettings">feed.getSettings</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.setSelectedTab">feed.setSelectedTab</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.setExpandedView">feed.setExpandedView</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.setForYouSettings">feed.setForYouSettings</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.translatePosts">feed.translatePosts</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.getHiddenChannels">feed.getHiddenChannels</a></td>
-<td>&nbsp;</td>
-</tr>
-<tr>
-<td><a href="/method/feed.setChannelHidden">feed.setChannelHidden</a></td>
-<td>&nbsp;</td>
 </tr>
 </tbody>
 </table>

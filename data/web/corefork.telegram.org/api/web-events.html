@@ -552,12 +552,21 @@
 </ul>
 <p>Used by <a href="/api/bots/webapps">Mini Apps</a> to ask the client to run a <a href="/api/bots/buttons#requesting-peers-via-mini-apps">peer request</a> prepared by the bot.</p>
 <p>Clients must invoke <a href="/method/bots.getRequestedWebViewButton">bots.getRequestedWebViewButton</a>, passing the Mini App bot and <code>req_id</code> as <a href="/method/bots.getRequestedWebViewButton">bots.getRequestedWebViewButton</a>.<code>webapp_req_id</code>.</p>
-<p><a href="/method/bots.getRequestedWebViewButton">bots.getRequestedWebViewButton</a> will return a <a href="/constructor/keyboardButtonRequestPeer">keyboardButtonRequestPeer</a> that clients must handle as specified in <a href="/api/bots/buttons#requesting-peers-via-mini-apps">requesting peers via Mini Apps</a>.  </p>
+<p><a href="/method/bots.getRequestedWebViewButton">bots.getRequestedWebViewButton</a> will return a <a href="/constructor/keyboardButton">keyboardButton</a> of type <a href="/constructor/buttonTypeRequestPeer">buttonTypeRequestPeer</a> that clients must handle as specified in <a href="/api/bots/buttons#requesting-peers-via-mini-apps">requesting peers via Mini Apps &raquo;</a>.  </p>
 <p>On success, emits a <a href="/api/bots/webapps#requested-chat-sent"><code>requested_chat_sent</code> event</a>.<br>On failure or cancellation, emits a <a href="/api/bots/webapps#requested-chat-failed"><code>requested_chat_failed</code> event</a>.</p>
 <h4><a class="anchor" name="web-app-request-media-access" href="#web-app-request-media-access"><i class="anchor-icon"></i></a><code>web_app_request_media_access</code></h4>
-<p>&nbsp;</p>
+<p>Event data: a JSON object with the following fields:</p>
+<ul>
+<li><code>camera</code> - Boolean, whether to request access to the camera.</li>
+<li><code>microphone</code> - Boolean, whether to request access to the microphone.</li>
+</ul>
+<p>Used by <a href="/api/bots/webapps">mini apps &raquo;</a> to ask the user for permission to use the camera and/or the microphone, emitting a <a href="/api/bots/webapps#media-access-requested"><code>media_access_requested</code> event &raquo;</a> on completion.</p>
+<p>The user must be asked only about the requested devices for which no decision was made yet: if there are none, or if another media access prompt is already being shown, no prompt must be shown, and the event must be emitted immediately, with the current statuses.</p>
+<p>If the user allows access and the operating system also requires a permission, it must be requested before emitting the event, so that the event contains the final statuses.</p>
 <h4><a class="anchor" name="web-app-check-media-access" href="#web-app-check-media-access"><i class="anchor-icon"></i></a><code>web_app_check_media_access</code></h4>
-<p>&nbsp;</p>
+<p>Event data: <code>null</code></p>
+<p>Used by <a href="/api/bots/webapps">mini apps &raquo;</a> to obtain the current status of their access to the camera and to the microphone, as a <a href="/api/bots/webapps#media-access-checked"><code>media_access_checked</code> event &raquo;</a>.</p>
+<p>This event should not ask anything from the user.</p>
 <!-- end incoming web events -->
 </div>
   

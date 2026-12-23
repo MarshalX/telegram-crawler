@@ -48,7 +48,7 @@
   
   <div id="dev_page_content"><!-- scroll_nav -->
 
-<p>The API provides methods to transcribe voice messages.  </p>
+<p>The API provides methods to transcribe voice messages and audio files, and models to transcribe audio directly on the device.  </p>
 <p>Schema:  </p>
 <pre><code class="nohighlight tl"><a href='/constructor/updateTranscribedAudio'>updateTranscribedAudio</a>#84cd5a flags:<a href='/type/%23'>#</a> pending:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> peer:<a href='/type/Peer'>Peer</a> msg_id:<a href='/type/int'>int</a> transcription_id:<a href='/type/long'>long</a> text:<a href='/type/string'>string</a> = <a href='/type/Update'>Update</a>;
 
@@ -64,6 +64,51 @@
 <p>A transcription can then be rated as good or bad using <a href="/method/messages.rateTranscribedAudio">messages.rateTranscribedAudio</a>.  </p>
 <p>Users without a <a href="/api/premium">Telegram Premium</a> subscription can only transcribe <a href="/api/config#transcribe-audio-trial-weekly-number">transcribe_audio_trial_weekly_number</a> messages per week, each of maximum duration equal to <a href="/api/config#transcribe-audio-trial-duration-max">transcribe_audio_trial_duration_max</a> seconds.<br>For non-premium users, the <code>trial_remains_num</code> and <code>trial_remains_until_date</code> flags of <a href="/constructor/messages.transcribedAudio">messages.transcribedAudio</a> will also be set, indicating the remaining transcriptions, and the date when the <code>trial_remains_num</code> counter will be reset to the maximum value of <a href="/api/config#transcribe-audio-trial-weekly-number">transcribe_audio_trial_weekly_number</a>.  </p>
 <p>Also, after a supergroup reaches at least the <a href="/api/boost">boost level</a> specified in the <a href="/api/config#group-transcribe-level-min"><code>group_transcribe_level_min</code>&nbsp;&raquo;</a> config parameter, non-<a href="/api/premium">Premium</a> users in the supergroup gain the ability to <a href="/api/transcribe">transcribe any voice message</a>, without using up their free transcription quota.</p>
+<h3><a class="anchor" name="transcribing-audio-files" href="#transcribing-audio-files"><i class="anchor-icon"></i></a>Transcribing audio files</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/messages.transcribedAudio'>messages.transcribedAudio</a>#cfb9d957 flags:<a href='/type/%23'>#</a> pending:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> transcription_id:<a href='/type/long'>long</a> text:<a href='/type/string'>string</a> trial_remains_num:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> trial_remains_until_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> = <a href='/type/messages.TranscribedAudio'>messages.TranscribedAudio</a>;
+
+<a href='/constructor/updateTranscribedAudioFile'>updateTranscribedAudioFile</a>#734c2e7b flags:<a href='/type/%23'>#</a> pending:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> transcription_id:<a href='/type/long'>long</a> text:<a href='/type/string'>string</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.transcribeAudioFile'>messages.transcribeAudioFile</a>#72d2ef7 file:<a href='/type/InputFile'>InputFile</a> = <a href='/type/messages.TranscribedAudio'>messages.TranscribedAudio</a>;</code></pre>
+
+<p>Audio that wasn&#39;t sent in a message, for example a message being dictated by the user, can be transcribed using <a href="/method/messages.transcribeAudioFile">messages.transcribeAudioFile</a>, passing an <a href="/api/files#uploading-files">uploaded file &raquo;</a>: an OGG file encoded with the Opus codec, of at most 1 MB.  </p>
+<p>As for voice messages, if the returned <a href="/constructor/messages.transcribedAudio">messages.transcribedAudio</a> has the <code>pending</code> flag set, the text is partial, and the rest will be received through <a href="/constructor/updateTranscribedAudioFile">updateTranscribedAudioFile</a> updates with the same <code>transcription_id</code>: each one contains the full text transcribed so far, and the last one doesn&#39;t have the <code>pending</code> flag.<br>The updates may be received before the result of the method.  </p>
+<p>The <a href="/api/transcribe">free trial of non-Premium users &raquo;</a> also applies to this method, and the <code>trial_remains_num</code> and <code>trial_remains_until_date</code> flags must be handled in the same way.  </p>
+<p>The following RPC errors may be returned:</p>
+<ul>
+<li><code>INPUT_FILE_INVALID</code> - The uploaded file is invalid.  </li>
+<li><code>AUDIO_FILE_TOO_BIG</code> - The file is too big.  </li>
+<li><code>AUDIO_FILE_INVALID</code> - The file isn&#39;t a valid audio file.  </li>
+<li><code>MSG_VOICE_TOO_LONG</code> - The audio is too long.  </li>
+<li><code>PREMIUM_ACCOUNT_REQUIRED</code> - A <a href="/api/premium">Telegram Premium &raquo;</a> subscription is required.  </li>
+<li><code>TRANSCRIPTION_FAILED</code> - The transcription failed.  </li>
+</ul>
+<h3><a class="anchor" name="on-device-transcription" href="#on-device-transcription"><i class="anchor-icon"></i></a>On-device transcription</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/transcriptionModel'>transcriptionModel</a>#c16f15 document:<a href='/type/Document'>Document</a> languages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; version:<a href='/type/int'>int</a> = <a href='/type/TranscriptionModel'>TranscriptionModel</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.getTranscriptionModels'>messages.getTranscriptionModels</a>#81f6321 version:<a href='/type/int'>int</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/TranscriptionModel'>TranscriptionModel</a>&gt;;</code></pre>
+
+<p>Clients may also transcribe audio directly on the device, using models downloaded from the server.  </p>
+<p>This feature may only be offered to the users indicated by the <a href="/api/config#speech-to-text"><code>speech_to_text</code> &raquo;</a> configuration parameter.  </p>
+<p>Pass the version of the speech recognition library used by the client to <a href="/method/messages.getTranscriptionModels">messages.getTranscriptionModels</a> to obtain the models it supports, returned as a list of <a href="/constructor/transcriptionModel">transcriptionModel</a> constructors, each with the file of the model in <code>document</code> (which may be compressed with gzip) and the languages it can transcribe in <code>languages</code>.  </p>
+<p>Some of the returned models don&#39;t transcribe audio, and are identified by a single special value in <code>languages</code>:</p>
+<ul>
+<li><code>tinylid</code> - Detects the spoken language, used to choose the transcription model.  </li>
+<li><code>silero-vad</code> - Detects which parts of the audio contain speech.  </li>
+<li><code>tinypar</code> - Splits long transcriptions into paragraphs.  </li>
+</ul>
+<p>Clients should cache the list and refresh it once a day, and also after an app update. If the list is empty, on-device transcription is not available.  </p>
+<h3><a class="anchor" name="spoken-languages" href="#spoken-languages"><i class="anchor-icon"></i></a>Spoken languages</h3>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/messages.getTranscriptionLangs'>messages.getTranscriptionLangs</a>#ba6cd9aa flags:<a href='/type/%23'>#</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputPeer'>InputPeer</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt;;</code></pre>
+
+<p>Use <a href="/method/messages.getTranscriptionLangs">messages.getTranscriptionLangs</a> to get the most probable languages of the speech in a voice message, as a list of IETF language tags (i.e. <code>en-US</code>) in descending order of probability, optionally passing to <code>peer</code> the chat where the audio is being recorded.  </p>
+<p>The list can be used to choose among which languages to detect the spoken one when <a href="#on-device-transcription">transcribing on the device &raquo;</a>; if it is empty, clients can use the languages of the user&#39;s keyboard instead.  </p>
 </div>
   
 </div>

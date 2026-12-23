@@ -60,15 +60,16 @@
 
 <p>A <strong>managed bot</strong> is a bot that is fully owned by the user that created it using <a href="/method/bots.createBot">bots.createBot</a>.  </p>
 <p>It can be managed by the user using <a href="https://t.me/BotFather">@BotFather</a> as for all owned bots, but it can also be managed by the <strong>manager bot</strong>, specified in the <code>manager_id</code> parameter of <a href="/method/bots.createBot">bots.createBot</a>.  </p>
-<p>The manager bot must have the <a href="/constructor/user">user</a>.<code>bot_can_manage_bots</code> flag set, which indicates that the bot can manage bots created by users through this flow, and can be toggled through <a href="https://t.me/BotFather">@BotFather</a>.  </p>
+<p>The manager bot must have the <a href="/constructor/user">user</a>.<code>bot_can_manage_bots</code> flag set, which indicates that the bot can manage bots created by users through this flow, and can be toggled through <a href="https://t.me/BotFather">@BotFather</a> or using <a href="/api/bots/info#bot-settings">bots.setBotSettings&nbsp;&raquo;</a>.  </p>
 <p>To create a managed bot, first check if the username chosen by the user is available and can be used for a managed bot, by calling <a href="/method/bots.checkUsername">bots.checkUsername</a>, which will return <a href="/constructor/boolTrue">boolTrue</a> on success, and an RPC error otherwise (see the method page for a list of errors that can be returned, and their meanings).  </p>
-<p>As with all bots, the username <strong>must</strong> end in <code>bot</code>.  </p>
-<p>Clients that implement a live username field should check the username locally before invoking <a href="/method/bots.checkUsername">bots.checkUsername</a>: only letters, digits and underscores are allowed, and the full username including the <code>bot</code> suffix must be 5-32 characters long.  </p>
+<p>The username <strong>must</strong> end in <code>bot</code>.  </p>
+<p>If the user has a <a href="/api/premium">Telegram Premium&nbsp;&raquo;</a> subscription, the username can also end in one of the suffixes contained in the <a href="/api/config#bot-allowed-suffixes"><code>bot_allowed_suffixes</code>&nbsp;&raquo;</a> configuration parameter: in this case, the passed username is assigned as an <a href="/api/bots/info#additional-usernames">additional username&nbsp;&raquo;</a>, and a regular username ending in <code>bot</code> is automatically assigned to the bot.  </p>
+<p>Clients that implement a live username field should check the username locally before invoking <a href="/method/bots.checkUsername">bots.checkUsername</a>: only letters, digits and underscores are allowed, and the full username including the suffix must be 5-32 characters long.  </p>
 <p>Debounce <a href="/method/bots.checkUsername">bots.checkUsername</a> with a 200 millisecond delay.  </p>
 <p>Then, invoke <a href="/method/bots.createBot">bots.createBot</a>, passing the following parameters:</p>
 <ul>
 <li><code>name</code> is the bot display name, 1-64 characters.</li>
-<li><code>username</code> is the checked username, including the <code>bot</code> suffix.</li>
+<li><code>username</code> is the checked username, including the suffix.</li>
 <li><code>manager_id</code> is the manager bot.</li>
 <li>Set <code>via_deeplink</code> only if the creation prompt was opened from a <a href="/api/links#managed-bot-creation-request-links">managed bot deep link &raquo;</a>.</li>
 </ul>

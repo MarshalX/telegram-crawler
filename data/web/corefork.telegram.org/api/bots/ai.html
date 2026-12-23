@@ -89,6 +89,27 @@
 <blockquote>
 <p>Please note that not all Telegram clients currently support rendering multiple live drafts with different <code>random_id</code>s in the same topic concurrently, some clients may treat all drafts sent to the same topic as having the same <code>random_id</code>.  </p>
 </blockquote>
+<h4><a class="anchor" name="streaming-rich-messages" href="#streaming-rich-messages"><i class="anchor-icon"></i></a>Streaming rich messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputSendMessageRichMessageDraftAction'>inputSendMessageRichMessageDraftAction</a>#a937c7be flags:<a href='/type/%23'>#</a> can_stop:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> keep_on_stop:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> random_id:<a href='/type/long'>long</a> rich_message:<a href='/type/InputRichMessage'>InputRichMessage</a> = <a href='/type/SendMessageAction'>SendMessageAction</a>;
+
+<a href='/constructor/sendMessageRichMessageDraftAction'>sendMessageRichMessageDraftAction</a>#52564893 flags:<a href='/type/%23'>#</a> can_stop:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> keep_on_stop:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> random_id:<a href='/type/long'>long</a> rich_message:<a href='/type/RichMessage'>RichMessage</a> = <a href='/type/SendMessageAction'>SendMessageAction</a>;</code></pre>
+
+<p>Bots can also stream <a href="/api/rich-messages">rich messages &raquo;</a>, by passing an <a href="/constructor/inputSendMessageRichMessageDraftAction">inputSendMessageRichMessageDraftAction</a> to <a href="/method/messages.setTyping">messages.setTyping</a>: the user will receive a <a href="/constructor/sendMessageRichMessageDraftAction">sendMessageRichMessageDraftAction</a> inside of an <a href="/constructor/updateUserTyping">updateUserTyping</a> update.</p>
+<p>Rich live drafts work exactly like <a href="#live-response-streaming">text live drafts &raquo;</a>, including <code>random_id</code>, the expiration date and the ratelimits.</p>
+<p>While the bot hasn&#39;t generated any content yet, it can send a rich live draft with a <a href="/constructor/pageBlockThinking">pageBlockThinking</a> block, which is displayed as an <a href="/api/rich-messages#thinking-placeholder">animated placeholder &raquo;</a>.</p>
+<p>New files can&#39;t be uploaded in a live draft: only files already uploaded to Telegram can be used.</p>
+<p>Live drafts are temporary: once the whole response is generated, the bot must send it as a normal <a href="/api/rich-messages#sending-rich-messages">rich message &raquo;</a>.</p>
+<h4><a class="anchor" name="stopping-a-live-response" href="#stopping-a-live-response"><i class="anchor-icon"></i></a>Stopping a live response</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/sendMessageStopDraftAction'>sendMessageStopDraftAction</a>#fbf902b0 random_id:<a href='/type/long'>long</a> = <a href='/type/SendMessageAction'>SendMessageAction</a>;</code></pre>
+
+<p>If the bot sets the <code>can_stop</code> flag of <a href="/constructor/sendMessageTextDraftAction">sendMessageTextDraftAction</a> or <a href="/constructor/inputSendMessageRichMessageDraftAction">inputSendMessageRichMessageDraftAction</a>, clients should show a button that allows the user to stop the generation of the response.</p>
+<p>When the user presses the button, the client must:</p>
+<ol>
+<li>Invoke <a href="/method/messages.setTyping">messages.setTyping</a> with a <a href="/constructor/sendMessageStopDraftAction">sendMessageStopDraftAction</a> containing the <code>random_id</code> of the live draft, passing the same peer and topic of the live draft.</li>
+<li>If the <code>keep_on_stop</code> flag of the live draft is set, hide the button and leave the live draft in the chat until it expires or a new message is received; otherwise, delete the live draft immediately.</li>
+<li>Ignore any further updates of the live draft with the same <code>random_id</code>.</li>
+</ol>
+<p>The bot and the other sessions of the user will receive an <a href="/constructor/updateUserTyping">updateUserTyping</a> with the same <a href="/constructor/sendMessageStopDraftAction">sendMessageStopDraftAction</a>: the other sessions must also follow steps 2 and 3, while the bot must stop generating the response. To permanently keep the part of the response that was already generated, the bot must send it as a normal message.</p>
 <h3><a class="anchor" name="bot-forums" href="#bot-forums"><i class="anchor-icon"></i></a>Bot forums</h3>
 <p>Bots can behave like <a href="/api/forum">forums &raquo;</a> if <strong>Threaded mode</strong> is enabled via <a href="https://t.me/botfather">@botfather</a>.  </p>
 <p>This is especially useful for AI chatbots, see <a href="/api/forum#bot-forums">here &raquo;</a> for a detailed description of bot forums.  </p>

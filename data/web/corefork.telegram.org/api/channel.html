@@ -57,6 +57,7 @@
 <li>Have a non-hyperlinked text signature: to toggle this feature, invoke <a href="/method/channels.toggleSignatures">channels.toggleSignatures</a> with <code>signatures_enabled</code> set.</li>
 <li>Look exactly like group messages, with full information about the sender (and the same UI used for messages in groups): to toggle this feature, invoke <a href="/method/channels.toggleSignatures">channels.toggleSignatures</a> with <code>signatures_enabled</code> and <code>profiles_enabled</code> set.<br>Enabling this mode will allow admins to post messages to the channel as any of the profiles they control (including other channels, and the channel itself for anonymous messages like the default mode) with the <code>send_as</code> flag of <a href="/method/messages.sendMessage">messages.sendMessage</a> and other message sending methods, see <a href="#sending-messages-on-behalf-of-owned-channels-and-groups">here &raquo;</a> for more info.  </li>
 </ul>
+<p>The posts of all joined channels are also available in a <a href="/api/feed#chronological-feed">chronological feed &raquo;</a>: channels may also be followed <a href="/api/feed#channels-included-in-the-feed">only in the feed &raquo;</a>, without showing them in the chat list.  </p>
 <h3><a class="anchor" name="supergroups" href="#supergroups"><i class="anchor-icon"></i></a>Supergroups</h3>
 <p><a href="https://telegram.org/tour/groups">Supergroups</a> are a powerful tool for building communities and can support up to 200,000 members each.<br>Technically, supergroups are actually channels: they are represented by <a href="/constructor/channel">channel</a> constructors, with the <code>megagroup</code> flag set to true.  </p>
 <p>Supergroups can be created using the <a href="/method/channels.createChannel">channels.createChannel</a> method, by setting the <code>megagroup</code> flag.<br>Supergroups can also be assigned a <code>geo_point</code> to become <a href="/api/nearby">geochats&nbsp;&raquo;</a>.  </p>
@@ -157,7 +158,7 @@
 <p>Additionally, when leaving a supergroup, the following messages will be emitted:</p>
 <ul>
 <li>A <a href="/constructor/messageActionNewCreatorPending">messageActionNewCreatorPending</a> will be emitted to the supergroup on behalf of the old owner that left the group (i.e. the <a href="/constructor/messageService">messageService</a>.<code>from_id</code> will be equal to the ID of the old owner), with the ID of the new pending owner specified in <code>new_creator_id</code></li>
-<li>An <a href="/constructor/updateNewMessage">updateNewMessage</a> will be received by the old owner, from the private chat with the service notifications user (ID <code>777000</code>), notifying them that they left the group and the specified admin will become the new owner in 7 days if they don&#39;t rejoin (the group can be rejoined by clicking the deep link contained in the <a href="/constructor/keyboardButtonUrl">button</a> attached to the message)</li>
+<li>An <a href="/constructor/updateNewMessage">updateNewMessage</a> will be received by the old owner, from the private chat with the service notifications user (ID <code>777000</code>), notifying them that they left the group and the specified admin will become the new owner in 7 days if they don&#39;t rejoin (the group can be rejoined by clicking the deep link contained in the <a href="/constructor/inlineButtonTypeUrl">button</a> attached to the message)</li>
 <li>After 7 days, if the old admin doesn&#39;t rejoin the supergroup, ownership will be transferred to the new admin, and a <a href="/constructor/messageActionChangeCreator">messageActionChangeCreator</a> will be emitted to the supergroup on behalf of the old owner that left the group (i.e. the <a href="/constructor/messageService">messageService</a>.<code>from_id</code> will be equal to the ID of the old owner), with the ID of the new owner specified in <code>new_creator_id</code></li>
 </ul>
 </li>
@@ -174,6 +175,11 @@
 <h3><a class="anchor" name="invite-links-and-join-requests" href="#invite-links-and-join-requests"><i class="anchor-icon"></i></a>Invite links and join requests</h3>
 <p>Channels, basic groups and supergroups may have a public username or a private invite link: private invite links may be further enhanced with per-user join requests.</p>
 <p>For more info on how to work with public usernames, invite links and join requests, see <a href="/api/invites">here&nbsp;&raquo;</a>.</p>
+<p>Join requests can also be processed automatically by a <a href="/api/invites#guard-bots">guard bot&nbsp;&raquo;</a>.</p>
+<h3><a class="anchor" name="communities" href="#communities"><i class="anchor-icon"></i></a>Communities</h3>
+<p>Supergroups, channels and bots dedicated to the same topic can be grouped in a <a href="/api/communities">community &raquo;</a>.  </p>
+<h3><a class="anchor" name="welcome-messages" href="#welcome-messages"><i class="anchor-icon"></i></a>Welcome messages</h3>
+<p>Administrators can configure <a href="/api/ephemeral#welcome-messages">welcome messages &raquo;</a>, automatically sent to new members of basic groups, supergroups and channels.  </p>
 <h3><a class="anchor" name="rights" href="#rights"><i class="anchor-icon"></i></a>Rights</h3>
 <p>Channels, basic groups and supergroups allow setting <a href="https://telegram.org/blog/permissions-groups-undo">granular permissions</a> both for admins and specific users; channels, supergroups and basic groups also allow setting global granular permissions for users.</p>
 <p>For more info on how to set and modify rights, see <a href="/api/rights">here&nbsp;&raquo;</a>.</p>

@@ -90,7 +90,10 @@
 <li>Users that are in our contact list</li>
 <li>Users that we have messaged first</li>
 <li>Users we have explicitly exempted from paying using the <a href="/constructor/inputPrivacyKeyNoPaidMessages">inputPrivacyKeyNoPaidMessages</a> <a href="/api/privacy">privacy setting &raquo;</a> with <a href="/constructor/inputPrivacyValueAllowUsers">inputPrivacyValueAllowUsers</a>.<br>Note that we can also exempt from payment all users that contact us for the first time through one of our messages in a chat using <a href="/constructor/inputPrivacyValueAllowChatParticipants">inputPrivacyValueAllowChatParticipants</a> (implemented using <a href="/api/min">min locations &raquo;</a>).  </li>
-<li>Users we have explicitly exempted from paying using <a href="/method/account.toggleNoPaidMessagesException">account.toggleNoPaidMessagesException</a>: this is just another way to edit the <a href="/constructor/inputPrivacyKeyNoPaidMessages">inputPrivacyKeyNoPaidMessages</a> privacy allowlist for individual peers, without fetching the full current list.<br>Note that this method can only add users to the <a href="/constructor/inputPrivacyValueAllowUsers">inputPrivacyValueAllowUsers</a> allowlist, not remove them.  </li>
+<li><p>Users we have explicitly exempted from paying using <a href="/method/account.toggleNoPaidMessagesException">account.toggleNoPaidMessagesException</a>: this is just another way to edit the <a href="/constructor/inputPrivacyKeyNoPaidMessages">inputPrivacyKeyNoPaidMessages</a> privacy allowlist for individual peers, without fetching the full current list.<br>Note that this method can only add users to the <a href="/constructor/inputPrivacyValueAllowUsers">inputPrivacyValueAllowUsers</a> allowlist, not remove them.  </p>
+</li>
+<li><p>Users that have opened one of our <a href="#free-message-links">free message links &raquo;</a>.  </p>
+</li>
 </ul>
 <p>All users that must pay to send us private messages will have the <a href="/constructor/peerSettings">peerSettings</a>.<code>charge_paid_message_stars</code> flag set <em>only for us</em>, containing the amount of required stars.  </p>
 </li>
@@ -146,6 +149,32 @@
 <p>Note that <a href="/method/users.getRequirementsToContact">users.getRequirementsToContact</a> should only be invoked for users whose full info (<a href="/constructor/userFull">userFull</a>/<a href="/constructor/channelFull">channelFull</a>) is not cached yet, as the same info can be computed locally if all the mentioned information is available.<br>Also, it cannot be used for supergroups and monoforums, fetch the full <a href="/constructor/channelFull">channelFull</a> for those, instead (if uncached, alternatively to avoid making too many queries, simply handle the <code>ALLOW_PAYMENT_REQUIRED_%d</code> that will occur when sending messages to a paid monoforum without paying).  </p>
 <p>If paid messages are enabled but the flag isn&#39;t set, or if the amount passed in <code>allow_paid_stars</code> is smaller than the required amount (for example, the required amount was changed and an update notifying the change wasn&#39;t received yet), a <code>ALLOW_PAYMENT_REQUIRED_%d</code> RPC error with code 403 will be emitted when attempting to send a message, with <code>%d</code> indicating the correct required amount of stars.<br>Additionally, if the amount passed in <code>allow_paid_stars</code> is bigger than the actually required amount (again, if the required amount was recently changed), only the actually required amount of stars (or no stars, if paid messages were disabled) will be charged.  </p>
 <p>The amount of stars the <strong>sender has paid</strong> (i.e. not the amount received, the flag will be the same for both sender and receiver regardless of <a href="/api/config#stars-paid-message-commission-permille">stars_paid_message_commission_permille &raquo;</a>) will be specified in the <a href="/constructor/message">message</a>.<code>paid_message_stars</code> flag.  </p>
+<h3><a class="anchor" name="free-message-links" href="#free-message-links"><i class="anchor-icon"></i></a>Free message links</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/exportedNoPaidMessagesToken'>exportedNoPaidMessagesToken</a>#695dd042 flags:<a href='/type/%23'>#</a> token:<a href='/type/string'>string</a> url:<a href='/type/string'>string</a> expires:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> = <a href='/type/ExportedNoPaidMessagesToken'>ExportedNoPaidMessagesToken</a>;
+
+<a href='/constructor/messageActionNoPaidMessagesTokenUsed'>messageActionNoPaidMessagesTokenUsed</a>#c1d2f1c6 = <a href='/type/MessageAction'>MessageAction</a>;
+
+&#45;--functions---
+
+<a href='/method/contacts.exportNoPaidMessagesToken'>contacts.exportNoPaidMessagesToken</a>#83c586ae flags:<a href='/type/%23'>#</a> revoke:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> temporary:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> = <a href='/type/ExportedNoPaidMessagesToken'>ExportedNoPaidMessagesToken</a>;
+<a href='/method/contacts.importNoPaidMessagesToken'>contacts.importNoPaidMessagesToken</a>#35a7c6ca user_id:<a href='/type/InputUser'>InputUser</a> token:<a href='/type/string'>string</a> = <a href='/type/User'>User</a>;</code></pre>
+
+<p>Users that <a href="#toggling-paid-messages">require a payment for private messages &raquo;</a> can share a link (usually as a QR code) that lets anyone who opens it write to them for free.  </p>
+<p>To generate such a link, use <a href="/method/contacts.exportNoPaidMessagesToken">contacts.exportNoPaidMessagesToken</a>, which returns an <a href="/constructor/exportedNoPaidMessagesToken">exportedNoPaidMessagesToken</a> with the <code>token</code> and the full link to share in <code>url</code>:</p>
+<ul>
+<li>If <code>temporary</code> is set, the token is only valid until the returned <code>expires</code> date: while the link is on screen, clients should request and show a new one before it expires.  </li>
+<li>Otherwise, the token doesn&#39;t expire.  </li>
+</ul>
+<p>Set the <code>revoke</code> flag to invalidate the previously generated temporary tokens and generate a new one; if <code>temporary</code> is not set, the previous non-expiring token is invalidated as well.  </p>
+<p>The token is passed in the <code>free</code> parameter of <a href="/api/links#public-username-links">public username links &raquo;</a>, <a href="/api/links#phone-number-links">phone number links &raquo;</a> and <a href="/api/links#temporary-profile-links">temporary profile links &raquo;</a>.  </p>
+<p>When a user opens a link with a <code>free</code> parameter:</p>
+<ol>
+<li>Resolve the user as usual for that link type.  </li>
+<li>If the result is neither the current user nor a bot, pass it to <a href="/method/contacts.importNoPaidMessagesToken">contacts.importNoPaidMessagesToken</a> along with the token.<br>A <code>NO_PAID_MESSAGES_TOKEN_INVALID</code> RPC error is returned if the token is invalid or has expired, and a <code>USER_ID_INVALID</code> error if the user is invalid: in both cases, show the error and open the chat anyway.  </li>
+<li>Store the returned <a href="/constructor/user">user</a>, and fetch its <a href="/constructor/userFull">userFull</a> again, as its <code>send_paid_messages_stars</code> flag <a href="#sending-paid-messages">contains the price of our messages &raquo;</a>.  </li>
+<li>Open the chat.  </li>
+</ol>
+<p>The first message sent to the user after importing a token is preceded by a <a href="/constructor/messageActionNoPaidMessagesTokenUsed">messageActionNoPaidMessagesTokenUsed</a> service message, sent by the user who opened the link.  </p>
 </div>
   
 </div>
