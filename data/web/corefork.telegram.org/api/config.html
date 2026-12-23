@@ -58,12 +58,11 @@
 <ul>
 <li><code>layer</code> – the current <a href="/api/layers">API layer &raquo;</a> number that all the datasets below belong to.</li>
 <li><code>constants</code> – the aggregated <strong>API constants</strong> described in this article, whose shape is documented below.</li>
-<li><code>client_config</code> – the <a href="#client-configuration">client configuration &raquo;</a> returned by <a href="/method/help.getAppConfig">help.getAppConfig</a> to non-<a href="/api/premium">Premium</a> users, merged with the default values used by official clients.</li>
+<li><code>client_config</code> – the full list of default values of the <a href="#client-configuration">client configuration &raquo;</a>, identical to the JSON object shown in that section: each value must be used when the corresponding key is not available at runtime, as described there.</li>
 <li><code>end_to_end_call_schema</code> – the <a href="/api/end-to-end/group-calls">end-to-end encrypted group call schema &raquo;</a>.</li>
 <li><code>file_reference_database_schema</code>, <code>file_reference_map_schema</code>, <code>file_reference_map</code> – the schemas and map of the <a href="/api/file-references">file reference database &raquo;</a>.</li>
 <li><code>message_entities</code> – the <a href="/api/entities">message entity &raquo;</a> limits enforced by the server, whose shape is documented <a href="#message-entity-limits">below &raquo;</a>.</li>
 <li><code>min_constructors</code> – the rules used to merge <a href="/api/min#merging-min-constructors"><code>min</code> constructors &raquo;</a>, whose shape is documented <a href="#min-constructors">below &raquo;</a>.</li>
-<li><code>random_id</code> – the names of the <code>constructors</code> and <code>methods</code> shown in the <a href="/api/updates">updateMessageID schema &raquo;</a>.</li>
 <li><code>push</code>, <code>push_arguments</code> – the schemas of the <a href="/api/push-updates">push notification service messages &raquo;</a>, and their localization arguments.</li>
 </ul>
 <p>Make sure to also consider the following configuration files which are <strong>not</strong> included in <code>config.json</code>, and are instead available as separate files:</p>
@@ -149,28 +148,34 @@
 </ul>
 <p>Field paths may refer to nested fields: <code>results[].chosen</code> is the <code>chosen</code> field of each element of the <code>results</code> array, <code>top_reactors[]</code> is each element of the <code>top_reactors</code> array.<br>All other nested fields use the <code>default</code> action.</p>
 <h5><a class="anchor" name="min-constructor-conditions" href="#min-constructor-conditions"><i class="anchor-icon"></i></a>Min constructor conditions</h5>
-<p>Conditions are an array of arrays of objects: they&#39;re satisfied if <strong>all</strong> conditions of <strong>at least one</strong> of the inner arrays are satisfied.</p>
-<p>Each condition is an object with the following keys:</p>
+<p>Conditions are an array of strings: they&#39;re satisfied if <strong>at least one</strong> of the strings is satisfied.</p>
+<p>Each string is a list of comparisons separated by <code>&amp;&amp;</code>, and is satisfied if <strong>all</strong> of its comparisons are satisfied.</p>
+<p>Each comparison has one of the following forms:</p>
 <ul>
-<li><code>object</code> – the object that contains the field:<ul>
+<li><code>&lt;field&gt;</code> – the field is set.</li>
+<li><code>!&lt;field&gt;</code> – the field is not set.</li>
+<li><code>&lt;field&gt; == &lt;value&gt;</code> – the field is equal to the value.</li>
+<li><code>&lt;field&gt; != &lt;value&gt;</code> – the field is not set, or is not equal to the value.</li>
+<li><code>&lt;field&gt; &lt; &lt;value&gt;</code> – the field is smaller than the value.</li>
+</ul>
+<p><code>&lt;value&gt;</code> is either another <code>&lt;field&gt;</code>, or a JSON-encoded string (i.e. <code>&quot;&quot;</code> is the empty string).</p>
+<p><code>&lt;field&gt;</code> is the name of the object that contains the field, followed by a <code>.</code> and the path of the field:</p>
+<ul>
+<li>Objects:<ul>
 <li><code>cached</code> – the cached constructor.</li>
 <li><code>received</code> – the received constructor.</li>
 <li><code>poll</code> – the <a href="/constructor/poll">poll</a> associated with the <a href="/constructor/pollResults">pollResults</a>.</li>
 <li><code>element</code> – the array element the field path refers to.</li>
 </ul>
 </li>
-<li><code>field</code> – path of the field, <code>_</code> is the constructor name (i.e. <code>status._</code> is the constructor name of the <code>status</code> field).<br><code>min_access_hash</code> is a virtual flag, defined in the description of the <code>access_hash</code> field of <a href="/constructor/user">user</a>.</li>
-<li><code>operator</code> – <code>set</code> (the field is present), <code>unset</code> (the field is absent), <code>eq</code> (equal to <code>value</code>), <code>ne</code> (absent or not equal to <code>value</code>), <code>lt</code> (smaller than <code>value</code>).</li>
-<li><code>value</code> – only for <code>eq</code>, <code>ne</code>, <code>lt</code>: a string, or an object with the <code>object</code> and <code>field</code> to compare with.</li>
+<li>Paths are made of field names separated by <code>.</code>; <code>_</code> is the constructor name (i.e. <code>cached.status._</code> is the constructor name of the <code>status</code> field of the cached constructor).<br><code>min_access_hash</code> is a virtual flag, defined in the description of the <code>access_hash</code> field of <a href="/constructor/user">user</a>.</li>
 </ul>
 <p>For example:</p>
 <pre><code class="lang-json">{
     &quot;min_constructors&quot;: {
         &quot;groupCall&quot;: {
             &quot;if_not_cached&quot;: &quot;discard&quot;,
-            &quot;discard_if&quot;: [
-                [{&quot;object&quot;: &quot;received&quot;, &quot;field&quot;: &quot;version&quot;, &quot;operator&quot;: &quot;lt&quot;, &quot;value&quot;: {&quot;object&quot;: &quot;cached&quot;, &quot;field&quot;: &quot;version&quot;}}]
-            ],
+            &quot;discard_if&quot;: [&quot;received.version &lt; cached.version&quot;],
             &quot;default&quot;: &quot;apply&quot;,
             &quot;fields&quot;: {
                 &quot;title&quot;: {&quot;action&quot;: &quot;apply&quot;},
@@ -182,11 +187,13 @@
             &quot;default&quot;: &quot;apply&quot;,
             &quot;fields&quot;: {
                 &quot;contact&quot;: {&quot;action&quot;: &quot;ignore&quot;},
-                &quot;first_name&quot;: {
+                &quot;status&quot;: {
                     &quot;action&quot;: &quot;ignore&quot;,
-                    &quot;unless&quot;: [
-                        [{&quot;object&quot;: &quot;cached&quot;, &quot;field&quot;: &quot;min&quot;, &quot;operator&quot;: &quot;set&quot;}]
-                    ]
+                    &quot;unless&quot;: [&quot;cached.min&quot;, &quot;cached.status._ == \&quot;userStatusEmpty\&quot;&quot;]
+                },
+                &quot;access_hash&quot;: {
+                    &quot;action&quot;: &quot;apply&quot;,
+                    &quot;unless&quot;: [&quot;received.phone != \&quot;\&quot; &amp;&amp; cached.access_hash &amp;&amp; !cached.min_access_hash&quot;]
                 }
             }
         }
