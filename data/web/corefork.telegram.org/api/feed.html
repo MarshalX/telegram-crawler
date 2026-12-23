@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Channel feeds</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Show posts from multiple channels in a single chronological or recommended feed.">
+    <meta property="og:title" content="Channel feeds">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Show posts from multiple channels in a single chronological or recommended feed.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/feed.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/feed.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/feed" >Channel feeds</a></li></ul></div>
+  <h1 id="dev_page_title">Channel feeds</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Telegram offers two feeds that show channel posts from multiple channels in a single list: a chronological feed with the posts of the channels followed by the user, and a recommended feed with posts picked by the server.  </p>
+<p>In the UI of official clients, both feeds are tabs of the “News” page: the <a href="#chronological-feed">chronological feed &raquo;</a> is the “Added” tab, the <a href="#recommended-feed">recommended feed &raquo;</a> is the “For You” tab.  </p>
+<h3><a class="anchor" name="availability" href="#availability"><i class="anchor-icon"></i></a>Availability</h3>
+<p>The <a href="/api/config#news-feed"><code>news_feed</code> client configuration parameter &raquo;</a> indicates who can use the feeds: </p>
+<ul>
+<li><code>enabled</code>: all users</li>
+<li><code>premium</code>: only <a href="/api/premium">Premium &raquo;</a> users</li>
+<li><code>disabled</code>: nobody</li>
+</ul>
+<p>The feeds and the related UI elements must be hidden if they aren&#39;t available to the current user, and they must be shown or hidden again when the configuration or the Premium status of the user changes.  </p>
+<p>If the feeds aren&#39;t available to the current user, <code>feed.*</code> methods return a <code>PREMIUM_ACCOUNT_REQUIRED</code> (if <code>news_feed</code> is <code>premium</code>) or an <code>ACCESS_DENIED</code> (if <code>news_feed</code> is <code>disabled</code>) RPC error: clients should then close the feed.  </p>
+<h3><a class="anchor" name="chronological-feed" href="#chronological-feed"><i class="anchor-icon"></i></a>Chronological feed</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/feedPosition'>feedPosition</a>#5059dc73 date:<a href='/type/int'>int</a> peer:<a href='/type/Peer'>Peer</a> id:<a href='/type/int'>int</a> = <a href='/type/FeedPosition'>FeedPosition</a>;
+<a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+<a href='/constructor/feed.feedMessagesNotModified'>feed.feedMessagesNotModified</a>#c7a196e2 settings:<a href='/type/FeedSettings'>FeedSettings</a> = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;
+<a href='/constructor/feed.feedMessages'>feed.feedMessages</a>#b5704d14 flags:<a href='/type/%23'>#</a> settings:<a href='/type/FeedSettings'>FeedSettings</a> max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/FeedPosition'>FeedPosition</a> min_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/FeedPosition'>FeedPosition</a> read_max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/FeedPosition'>FeedPosition</a> messages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Message'>Message</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getFeed'>feed.getFeed</a>#9be28f71 flags:<a href='/type/%23'>#</a> offset_to_max_read:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> filter_id:<a href='/type/int'>int</a> settings:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/FeedSourcesSettings'>FeedSourcesSettings</a> offset_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/FeedPosition'>FeedPosition</a> add_offset:<a href='/type/int'>int</a> limit:<a href='/type/int'>int</a> max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/FeedPosition'>FeedPosition</a> min_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/FeedPosition'>FeedPosition</a> hash:<a href='/type/long'>long</a> = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;</code></pre>
+
+<p>Use <a href="/method/feed.getFeed">feed.getFeed</a> to fetch the posts of the <a href="#channels-included-in-the-feed">channels included in the feed &raquo;</a>, in reverse chronological order.  </p>
+<p>Pass <code>0</code> to <code>filter_id</code> to fetch the feed of all included channels, or the ID of a <a href="/api/folders#folders">folder &raquo;</a> to fetch only the posts of the channels in that folder.<br>The feed of each folder has its own <a href="#reading-the-feed">read position &raquo;</a>.  </p>
+<p>Message IDs are unique only within a channel, so posts are identified by a <a href="/constructor/feedPosition">feedPosition</a>, containing the <code>date</code> of the post, the channel that sent it (<code>peer</code>) and its message ID (<code>id</code>).  </p>
+<p>To compare two positions, first compare their <code>date</code>: the position with the bigger <code>date</code> is newer.<br>If the dates are equal and the channels are different, the position with the smaller channel ID is newer; if the channel is also the same, the position with the bigger message <code>id</code> is newer.  </p>
+<p>Pagination works as specified in the <a href="/api/offsets#offset-id-based-pagination">pagination docs &raquo;</a>, using a <a href="/constructor/feedPosition">feedPosition</a> instead of a message ID as offset: </p>
+<ul>
+<li>To fetch the newest posts, do not set <code>offset_position</code>, and set <code>add_offset</code> to <code>0</code>.  </li>
+<li>To fetch older posts, set <code>offset_position</code> to the <a href="/constructor/feed.feedMessages">feed.feedMessages</a>.<code>min_position</code> of the previous page (or to the position of the oldest received post, if that field isn&#39;t set), and set <code>add_offset</code> to <code>0</code>.  </li>
+<li>To fetch newer posts, set <code>offset_position</code> to the position of the newest known post, and set <code>add_offset</code> to <code>-limit</code>.  </li>
+<li>To open the feed from the last read post, set the <code>offset_to_max_read</code> flag instead of <code>offset_position</code>, and set <code>add_offset</code> to <code>-limit/2</code> to receive both read and unread posts.  </li>
+</ul>
+<p>At most 100 posts can be requested at a time with <code>limit</code>.  </p>
+<p>The end of the feed is reached when no new posts are returned.  </p>
+<p>Posts of the same <a href="/api/files#albums-grouped-media">album &raquo;</a> are returned as separate messages with the same <code>grouped_id</code>, and should be displayed as a single post.  </p>
+<p>The returned <a href="/constructor/feed.feedMessages">feed.feedMessages</a> constructor also contains the current <a href="#reading-the-feed">read position &raquo;</a> in <code>read_max_position</code> and the current <a href="#feed-settings">feed settings &raquo;</a> in <code>settings</code>.  </p>
+<h4><a class="anchor" name="reading-the-feed" href="#reading-the-feed"><i class="anchor-icon"></i></a>Reading the feed</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feedPosition'>feedPosition</a>#5059dc73 date:<a href='/type/int'>int</a> peer:<a href='/type/Peer'>Peer</a> id:<a href='/type/int'>int</a> = <a href='/type/FeedPosition'>FeedPosition</a>;
+
+<a href='/constructor/updateReadFeed'>updateReadFeed</a>#74585fb1 flags:<a href='/type/%23'>#</a> filter_id:<a href='/type/int'>int</a> max_position:<a href='/type/FeedPosition'>FeedPosition</a> unread_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> unread_muted_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.readFeed'>feed.readFeed</a>#b436c1ff filter_id:<a href='/type/int'>int</a> max_position:<a href='/type/FeedPosition'>FeedPosition</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>The read position of the feed is the <a href="/constructor/feedPosition">feedPosition</a> of the newest read post: it&#39;s returned in <a href="/constructor/feed.feedMessages">feed.feedMessages</a>.<code>read_max_position</code>.  </p>
+<p>When the user scrolls to a post which is newer than the current read position, invoke <a href="/method/feed.readFeed">feed.readFeed</a>, passing the position of the newest viewed post to <code>max_position</code>, and the same <code>filter_id</code> that was used to fetch the feed.<br>Do not invoke the method for every post: official clients store the new position locally, wait for 500 milliseconds and then send only the newest position.  </p>
+<p>The method returns an <a href="/type/Updates">Updates</a> constructor that must be <a href="/api/updates">processed as usual &raquo;</a>, because it may also contain updates about the read state of the channels that sent the posts.  </p>
+<p>An <a href="/constructor/updateReadFeed">updateReadFeed</a> with the new read position will be received when the feed is read from another session.<br>The read position can only move towards newer posts: ignore updates with a <code>max_position</code> that is older than the locally known one.  </p>
+<p><a href="/method/feed.readFeed">feed.readFeed</a> only changes the read state: <a href="/api/views#view-counters">view counters &raquo;</a> and <a href="/api/views#read-metrics">read metrics &raquo;</a> must be reported separately, as for posts viewed in the channel.  </p>
+<h4><a class="anchor" name="channels-included-in-the-feed" href="#channels-included-in-the-feed"><i class="anchor-icon"></i></a>Channels included in the feed</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/channel'>channel</a>#7ad15240 flags:<a href='/type/%23'>#</a> creator:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> left:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> broadcast:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> verified:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> megagroup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/constructor/true'>true</a> restricted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/constructor/true'>true</a> signatures:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/constructor/true'>true</a> min:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/constructor/true'>true</a> scam:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.19?<a href='/constructor/true'>true</a> has_link:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.20?<a href='/constructor/true'>true</a> has_geo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/constructor/true'>true</a> slowmode_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.22?<a href='/constructor/true'>true</a> call_active:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.23?<a href='/constructor/true'>true</a> call_not_empty:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.24?<a href='/constructor/true'>true</a> fake:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.25?<a href='/constructor/true'>true</a> gigagroup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.26?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.27?<a href='/constructor/true'>true</a> join_to_send:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.28?<a href='/constructor/true'>true</a> join_request:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.29?<a href='/constructor/true'>true</a> forum:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.30?<a href='/constructor/true'>true</a> flags2:<a href='/type/%23'>#</a> stories_hidden:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.1?<a href='/constructor/true'>true</a> stories_hidden_min:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.2?<a href='/constructor/true'>true</a> stories_unavailable:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.3?<a href='/constructor/true'>true</a> signature_profiles:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.12?<a href='/constructor/true'>true</a> autotranslation:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.15?<a href='/constructor/true'>true</a> broadcast_messages_allowed:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.16?<a href='/constructor/true'>true</a> monoforum:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.17?<a href='/constructor/true'>true</a> forum_tabs:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.19?<a href='/constructor/true'>true</a> in_news:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.21?<a href='/constructor/true'>true</a> forum_sidebar:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.23?<a href='/constructor/true'>true</a> id:<a href='/type/long'>long</a> access_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/long'>long</a> title:<a href='/type/string'>string</a> username:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/string'>string</a> photo:<a href='/type/ChatPhoto'>ChatPhoto</a> date:<a href='/type/int'>int</a> restriction_reason:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/RestrictionReason'>RestrictionReason</a>&gt; admin_rights:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/ChatAdminRights'>ChatAdminRights</a> banned_rights:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/type/ChatBannedRights'>ChatBannedRights</a> default_banned_rights:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/ChatBannedRights'>ChatBannedRights</a> participants_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/int'>int</a> usernames:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.0?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Username'>Username</a>&gt; stories_max_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.4?<a href='/type/RecentStory'>RecentStory</a> color:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.7?<a href='/type/PeerColor'>PeerColor</a> profile_color:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.8?<a href='/type/PeerColor'>PeerColor</a> emoji_status:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.9?<a href='/type/EmojiStatus'>EmojiStatus</a> level:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.10?<a href='/type/int'>int</a> subscription_until_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.11?<a href='/type/int'>int</a> bot_verification_icon:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.13?<a href='/type/long'>long</a> send_paid_messages_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.14?<a href='/type/long'>long</a> linked_monoforum_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.18?<a href='/type/long'>long</a> linked_community_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.20?<a href='/type/long'>long</a> pinned_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.22?<a href='/type/int'>int</a> = <a href='/type/Chat'>Chat</a>;
+
+<a href='/constructor/messages.chatInviteJoinResultOk'>messages.chatInviteJoinResultOk</a>#445663a7 updates:<a href='/type/Updates'>Updates</a> = <a href='/type/messages.ChatInviteJoinResult'>messages.ChatInviteJoinResult</a>;
+
+&#45;--functions---
+
+<a href='/method/channels.joinChannel'>channels.joinChannel</a>#416cb50c flags:<a href='/type/%23'>#</a> for_news:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> channel:<a href='/type/InputChannel'>InputChannel</a> = <a href='/type/messages.ChatInviteJoinResult'>messages.ChatInviteJoinResult</a>;
+<a href='/method/channels.editChannelNews'>channels.editChannelNews</a>#d704f985 channel:<a href='/type/InputChannel'>InputChannel</a> news:<a href='/type/Bool'>Bool</a> = <a href='/type/Updates'>Updates</a>;
+<a href='/method/channels.leaveChannel'>channels.leaveChannel</a>#f836aa95 channel:<a href='/type/InputChannel'>InputChannel</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>The chronological feed contains the posts of all <a href="/api/channel#channels">channels &raquo;</a> joined by the user, except for those excluded using the <a href="#feed-sources">feed sources &raquo;</a>.  </p>
+<p>A channel may also be followed <strong>only</strong> in the feed: in this case, its <a href="/constructor/channel">channel</a>.<code>in_news</code> flag is set, and the channel must not be shown in the chat list, only in the feed.<br>The <a href="/constructor/channel">channel</a>.<code>left</code> flag may also be set for these channels: if <code>in_news</code> is set, clients should still offer to unfollow the channel, instead of offering to join it.  </p>
+<p><a href="/api/channel#supergroups">Supergroups &raquo;</a> can&#39;t be shown in the feed: ignore the <code>in_news</code> flag for them.  </p>
+<ul>
+<li>To follow a channel only in the feed, without having joined it, invoke <a href="/method/channels.joinChannel">channels.joinChannel</a> with the <code>for_news</code> flag.  </li>
+<li>To move an already joined channel from the chat list to the feed, invoke <a href="/method/channels.editChannelNews">channels.editChannelNews</a> with <code>news</code> set to <a href="/constructor/boolTrue">boolTrue</a>. Official clients do not offer this action to the creator of the channel.  </li>
+<li>To add a channel followed only in the feed to the chat list, invoke <a href="/method/channels.editChannelNews">channels.editChannelNews</a> with <code>news</code> set to <a href="/constructor/boolFalse">boolFalse</a>: the posts of the channel will still be shown in the feed, like those of all other joined channels.  </li>
+<li>To stop following a channel, invoke <a href="/method/channels.leaveChannel">channels.leaveChannel</a>.  </li>
+</ul>
+<p>The <a href="/constructor/channel">channel</a> constructors contained in the result of these methods may still have the old value of the <code>in_news</code> flag, or may be missing: after a successful call, clients should locally set the flag to the new value.  </p>
+<h4><a class="anchor" name="feed-sources" href="#feed-sources"><i class="anchor-icon"></i></a>Feed sources</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feedSourcesSettings'>feedSourcesSettings</a>#13e71cbc flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> filter_ids:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/FeedSourcesSettings'>FeedSourcesSettings</a>;
+<a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+<a href='/constructor/feed.feedMessagesNotModified'>feed.feedMessagesNotModified</a>#c7a196e2 settings:<a href='/type/FeedSettings'>FeedSettings</a> = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;
+<a href='/constructor/feed.feedMessages'>feed.feedMessages</a>#b5704d14 flags:<a href='/type/%23'>#</a> settings:<a href='/type/FeedSettings'>FeedSettings</a> max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/FeedPosition'>FeedPosition</a> min_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/FeedPosition'>FeedPosition</a> read_max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/FeedPosition'>FeedPosition</a> messages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Message'>Message</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getFeed'>feed.getFeed</a>#9be28f71 flags:<a href='/type/%23'>#</a> offset_to_max_read:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> filter_id:<a href='/type/int'>int</a> settings:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/FeedSourcesSettings'>FeedSourcesSettings</a> offset_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/FeedPosition'>FeedPosition</a> add_offset:<a href='/type/int'>int</a> limit:<a href='/type/int'>int</a> max_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/FeedPosition'>FeedPosition</a> min_position:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/FeedPosition'>FeedPosition</a> hash:<a href='/type/long'>long</a> = <a href='/type/feed.FeedMessages'>feed.FeedMessages</a>;</code></pre>
+
+<p>By default, the chronological feed contains the posts of all joined channels: users may exclude the channels in the <a href="/api/folders#peer-folders">archive &raquo;</a>, or only include the channels of some <a href="/api/folders#folders">folders &raquo;</a>.  </p>
+<p>Channels with the <a href="/constructor/channel">channel</a>.<code>in_news</code> flag are always included, regardless of these settings.  </p>
+<p>The current sources are contained in the <code>exclude_archive</code> and <code>filter_ids</code> fields of <a href="/constructor/feedSettings">feedSettings</a>, see <a href="#feed-settings">here &raquo;</a> for more info on how to fetch it: if <code>filter_ids</code> is empty, the channels of all folders are included.  </p>
+<p>To change the sources, invoke <a href="/method/feed.getFeed">feed.getFeed</a>, passing a <a href="/constructor/feedSourcesSettings">feedSourcesSettings</a> constructor to <code>settings</code>: </p>
+<ul>
+<li><code>exclude_archive</code> always replaces the saved value: when changing only the folders, pass the current value of the flag.  </li>
+<li><code>filter_ids</code> replaces the saved list of folder IDs. If it isn&#39;t set, the saved list isn&#39;t changed; pass an empty list to include all channels.  </li>
+</ul>
+<p>The new sources are saved for all subsequent requests, so <code>settings</code> must <strong>not</strong> be set when simply fetching the feed. Official clients save the sources with a separate request, with <code>filter_id</code> equal to <code>0</code> and <code>limit</code> equal to <code>1</code>.  </p>
+<p>The new settings are returned in the <code>settings</code> field of the result; the posts of the feed must then be fetched again from scratch.  </p>
+<h3><a class="anchor" name="recommended-feed" href="#recommended-feed"><i class="anchor-icon"></i></a>Recommended feed</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/feedItemMessage'>feedItemMessage</a>#7e73b3a5 message:<a href='/type/Message'>Message</a> = <a href='/type/FeedItem'>FeedItem</a>;
+<a href='/constructor/feedItemMessageGroup'>feedItemMessageGroup</a>#652f4c71 messages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Message'>Message</a>&gt; = <a href='/type/FeedItem'>FeedItem</a>;
+<a href='/constructor/feedItemInterestCategories'>feedItemInterestCategories</a>#6be7187b = <a href='/type/FeedItem'>FeedItem</a>;
+
+<a href='/constructor/feed.forYouFeed'>feed.forYouFeed</a>#bea16ebd flags:<a href='/type/%23'>#</a> items:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/FeedItem'>FeedItem</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> = <a href='/type/feed.ForYouFeed'>feed.ForYouFeed</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getForYou'>feed.getForYou</a>#33b8e5eb flags:<a href='/type/%23'>#</a> refresh:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> limit:<a href='/type/int'>int</a> = <a href='/type/feed.ForYouFeed'>feed.ForYouFeed</a>;</code></pre>
+
+<p>Use <a href="/method/feed.getForYou">feed.getForYou</a> to fetch a list of posts recommended to the user, including posts from channels that the user hasn&#39;t joined.  </p>
+<p>Each call returns a new batch of up to <code>limit</code> (at most 200) items, which must be displayed in the order in which they were returned: </p>
+<ul>
+<li><a href="/constructor/feedItemMessage">feedItemMessage</a>: a single post.  </li>
+<li><a href="/constructor/feedItemMessageGroup">feedItemMessageGroup</a>: an <a href="/api/files#albums-grouped-media">album &raquo;</a>, to be displayed as a single post.  </li>
+<li><a href="/constructor/feedItemInterestCategories">feedItemInterestCategories</a>: indicates the position where a block offering to choose the <a href="#interest-categories">interest categories &raquo;</a> should be displayed.  </li>
+</ul>
+<p>There are no offsets: to load more posts when the user reaches the end of the list, invoke the method again and append the new batch.<br>A batch may contain fewer than <code>limit</code> items even if more recommendations are available: the end is reached only when an empty batch is returned.  </p>
+<p>Posts that were already returned are not returned again by subsequent calls, so clients should store the received posts locally.  </p>
+<p>Set the <code>refresh</code> flag only if the user explicitly asked to refresh the feed, for example with a pull-to-refresh gesture; do not set it when loading more posts.  </p>
+<p>The <a href="/constructor/feed.forYouFeed">feed.forYouFeed</a>.<code>recommendation_id</code> field identifies the returned batch: store it along with the rank of each post, to attribute the <a href="#reporting-feed-events">actions &raquo;</a> and the <a href="#recommendation-attribution">views &raquo;</a> of the user to the recommendation.  </p>
+<h4><a class="anchor" name="searching-recommended-posts" href="#searching-recommended-posts"><i class="anchor-icon"></i></a>Searching recommended posts</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feed.forYouFeed'>feed.forYouFeed</a>#bea16ebd flags:<a href='/type/%23'>#</a> items:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/FeedItem'>FeedItem</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> = <a href='/type/feed.ForYouFeed'>feed.ForYouFeed</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getForYou'>feed.getForYou</a>#33b8e5eb flags:<a href='/type/%23'>#</a> refresh:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> limit:<a href='/type/int'>int</a> = <a href='/type/feed.ForYouFeed'>feed.ForYouFeed</a>;</code></pre>
+
+<p>To search for posts in the recommended feed, pass a non-empty search query to the <code>query</code> parameter of <a href="/method/feed.getForYou">feed.getForYou</a>, without setting the <code>refresh</code> flag.  </p>
+<p>The results can&#39;t be paginated: repeating the request may return the same posts, so stop loading results when no new posts are received.  </p>
+<h4><a class="anchor" name="interest-categories" href="#interest-categories"><i class="anchor-icon"></i></a>Interest categories</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feed.interestCategory'>feed.interestCategory</a>#6c4666e3 flags:<a href='/type/%23'>#</a> id:<a href='/type/int'>int</a> title:<a href='/type/string'>string</a> emoji:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> emoji_document_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/long'>long</a> = <a href='/type/feed.InterestCategory'>feed.InterestCategory</a>;
+
+<a href='/constructor/feed.interestCategoriesNotModified'>feed.interestCategoriesNotModified</a>#79cf2195 = <a href='/type/feed.InterestCategories'>feed.InterestCategories</a>;
+<a href='/constructor/feed.interestCategories'>feed.interestCategories</a>#ecb62fa0 categories:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/feed.InterestCategory'>feed.InterestCategory</a>&gt; selected:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/feed.InterestCategories'>feed.InterestCategories</a>;
+
+<a href='/constructor/feedItemInterestCategories'>feedItemInterestCategories</a>#6be7187b = <a href='/type/FeedItem'>FeedItem</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getInterestCategories'>feed.getInterestCategories</a>#ba7a1dba hash:<a href='/type/long'>long</a> = <a href='/type/feed.InterestCategories'>feed.InterestCategories</a>;
+<a href='/method/feed.setInterestCategories'>feed.setInterestCategories</a>#9f2958dc category_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Users may choose the topics they&#39;re interested in, to receive related posts in the recommended feed.  </p>
+<p>Use <a href="/method/feed.getInterestCategories">feed.getInterestCategories</a> to fetch the available categories and the IDs of the categories chosen by the user (<code>selected</code>).  </p>
+<p>Categories should be offered to the user in the feed settings, and at the position of the <a href="/constructor/feedItemInterestCategories">feedItemInterestCategories</a> item in the <a href="#recommended-feed">recommended feed &raquo;</a>.  </p>
+<p>To change the chosen categories, invoke <a href="/method/feed.setInterestCategories">feed.setInterestCategories</a>, passing the full list of chosen category IDs: the previous list is replaced.<br>If a <code>CATEGORY_ID_INVALID</code> RPC error is returned, the list of available categories must be fetched again.  </p>
+<h4><a class="anchor" name="rating-recommended-posts" href="#rating-recommended-posts"><i class="anchor-icon"></i></a>Rating recommended posts</h4>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/feed.likePost'>feed.likePost</a>#1b4b627e peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;
+<a href='/method/feed.dislikePost'>feed.dislikePost</a>#4d70175c peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Clients should offer “Interesting” and “Not interested” options for each recommended post, invoking respectively <a href="/method/feed.likePost">feed.likePost</a> and <a href="/method/feed.dislikePost">feed.dislikePost</a>: the ratings are used to improve the recommendations.  </p>
+<p>These ratings are not related to <a href="/api/reactions">message reactions &raquo;</a>.  </p>
+<p>A new rating of a post replaces the previous one: to undo a “Not interested” rating, official clients invoke <a href="/method/feed.likePost">feed.likePost</a>.  </p>
+<p>After a post is marked as not interesting, clients should hide it, and offer to also <a href="#hidden-channels">hide all posts of the channel &raquo;</a>.  </p>
+<h4><a class="anchor" name="hidden-channels" href="#hidden-channels"><i class="anchor-icon"></i></a>Hidden channels</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feed.hiddenChannel'>feed.hiddenChannel</a>#b1e5b0c4 peer:<a href='/type/Peer'>Peer</a> hidden_at:<a href='/type/int'>int</a> = <a href='/type/feed.HiddenChannel'>feed.HiddenChannel</a>;
+<a href='/constructor/feed.hiddenChannels'>feed.hiddenChannels</a>#0a5c48fa count:<a href='/type/int'>int</a> items:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/feed.HiddenChannel'>feed.HiddenChannel</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; next_offset:<a href='/type/string'>string</a> = <a href='/type/feed.HiddenChannels'>feed.HiddenChannels</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getHiddenChannels'>feed.getHiddenChannels</a>#ed7bf82b flags:<a href='/type/%23'>#</a> query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> offset:<a href='/type/string'>string</a> limit:<a href='/type/int'>int</a> = <a href='/type/feed.HiddenChannels'>feed.HiddenChannels</a>;
+<a href='/method/feed.setChannelHidden'>feed.setChannelHidden</a>#1e9646f1 channel:<a href='/type/InputChannel'>InputChannel</a> hidden:<a href='/type/Bool'>Bool</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Use <a href="/method/feed.setChannelHidden">feed.setChannelHidden</a> to hide the posts of a channel from the recommended feed and from its <a href="#searching-recommended-posts">search results &raquo;</a>, or to show them again.  </p>
+<p>This doesn&#39;t affect the <a href="#chronological-feed">chronological feed &raquo;</a> nor the membership of the user in the channel.  </p>
+<p>After hiding a channel, clients should locally remove its posts from the recommended feed.  </p>
+<p>At most 1000 channels can be hidden: if the limit is reached, a <code>HIDDEN_CHANNELS_LIMIT</code> RPC error is returned, and the user must first unhide another channel.  </p>
+<p>Use <a href="/method/feed.getHiddenChannels">feed.getHiddenChannels</a> to fetch the list of hidden channels, from the most recently hidden one: </p>
+<ul>
+<li>Pass an empty string to <code>offset</code> to fetch the first page, and then the <code>next_offset</code> of the previous page to fetch the next one; the last page has an empty <code>next_offset</code>.  </li>
+<li>Pass a value between 1 and 100 to <code>limit</code>.  </li>
+<li>Set <code>query</code> to search hidden channels by title or username.  </li>
+</ul>
+<h4><a class="anchor" name="translating-recommended-posts" href="#translating-recommended-posts"><i class="anchor-icon"></i></a>Translating recommended posts</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+<a href='/constructor/inputFeedPost'>inputFeedPost</a>#86083459 peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> = <a href='/type/InputFeedPost'>InputFeedPost</a>;
+<a href='/constructor/inputFeedPostText'>inputFeedPostText</a>#ebbccfce text:<a href='/type/TextWithEntities'>TextWithEntities</a> = <a href='/type/InputFeedPost'>InputFeedPost</a>;
+
+<a href='/constructor/textWithEntities'>textWithEntities</a>#751f3146 text:<a href='/type/string'>string</a> entities:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; = <a href='/type/TextWithEntities'>TextWithEntities</a>;
+<a href='/constructor/messages.translateResult'>messages.translateResult</a>#33db32f8 result:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/TextWithEntities'>TextWithEntities</a>&gt; = <a href='/type/messages.TranslatedText'>messages.TranslatedText</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.setForYouSettings'>feed.setForYouSettings</a>#de270467 flags:<a href='/type/%23'>#</a> translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+<a href='/method/feed.translatePosts'>feed.translatePosts</a>#e6d7795e posts:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputFeedPost'>InputFeedPost</a>&gt; to_lang:<a href='/type/string'>string</a> = <a href='/type/messages.TranslatedText'>messages.TranslatedText</a>;</code></pre>
+
+<p>Users may enable automatic translation of the posts in the recommended feed.  </p>
+<p>Use <a href="/method/feed.setForYouSettings">feed.setForYouSettings</a> to change the translation settings: </p>
+<ul>
+<li><code>translate_to_lang</code> contains the code of the language into which posts must be translated. If it isn&#39;t set, translation is <strong>disabled</strong>: pass the current language even when changing only <code>do_not_translate_langs</code>.  </li>
+<li><code>do_not_translate_langs</code> replaces the list of languages that must not be translated. If it isn&#39;t set, the saved list isn&#39;t changed; pass an empty list to clear it.  </li>
+</ul>
+<p>The current values are contained in the <code>for_you_translate_to_lang</code> and <code>for_you_do_not_translate_langs</code> fields of <a href="/constructor/feedSettings">feedSettings</a>, see <a href="#feed-settings">here &raquo;</a> for more info on how to fetch it.  </p>
+<p>The settings do not change the posts returned by <a href="/method/feed.getForYou">feed.getForYou</a>: if translation is enabled, clients must detect the language of each displayed post locally, and translate the posts that are neither in the target language nor in one of the excluded languages using <a href="/method/feed.translatePosts">feed.translatePosts</a>, passing the target language to <code>to_lang</code>.  </p>
+<p>Posts are passed as <a href="/constructor/inputFeedPost">inputFeedPost</a> constructors, containing the channel and the message ID; the <a href="/constructor/inputFeedPostText">inputFeedPostText</a> constructor contains a text to translate instead.  </p>
+<p>Up to 20 posts, with a total length of up to 32000 characters, can be translated with a single request.<br>Message entities are also counted: Telegram Desktop adds the size of their markup to the length of the text.  </p>
+<p>The returned <a href="/constructor/messages.translateResult">messages.translateResult</a> contains the translated texts in the same order as the passed posts: an empty text is returned for posts that couldn&#39;t be translated, which must be displayed untranslated.  </p>
+<p>See <a href="/api/translation">here &raquo;</a> for more info on how to translate messages in chats.  </p>
+<h3><a class="anchor" name="feed-settings" href="#feed-settings"><i class="anchor-icon"></i></a>Feed settings</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+<a href='/constructor/updateForYouSettings'>updateForYouSettings</a>#b61725ae settings:<a href='/type/FeedSettings'>FeedSettings</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getSettings'>feed.getSettings</a>#c840bdc7 = <a href='/type/FeedSettings'>FeedSettings</a>;</code></pre>
+
+<p>The settings of both feeds are stored on the server in a <a href="/constructor/feedSettings">feedSettings</a> constructor, which contains: </p>
+<ul>
+<li>The <a href="#feed-sources">sources &raquo;</a> of the chronological feed, in <code>exclude_archive</code> and <code>filter_ids</code></li>
+<li>The <a href="#translating-recommended-posts">translation settings &raquo;</a> of the recommended feed, in <code>for_you_translate_to_lang</code> and <code>for_you_do_not_translate_langs</code></li>
+<li>The <a href="#selected-feed">last opened feed &raquo;</a>, in <code>open_added</code></li>
+<li>The <a href="#expanded-view">layout of the posts &raquo;</a>, in <code>expanded_view</code></li>
+</ul>
+<p>Use <a href="/method/feed.getSettings">feed.getSettings</a> to fetch the current settings when the user opens the feeds.  </p>
+<p>The full settings are also returned by <a href="/method/feed.getFeed">feed.getFeed</a> and by all methods that change them, and are received in an <a href="/constructor/updateForYouSettings">updateForYouSettings</a> when they&#39;re changed from another session: in all cases, the locally cached settings must be fully replaced with the received ones.  </p>
+<h4><a class="anchor" name="selected-feed" href="#selected-feed"><i class="anchor-icon"></i></a>Selected feed</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.setSelectedTab'>feed.setSelectedTab</a>#fc22dbd8 open_added:<a href='/type/Bool'>Bool</a> = <a href='/type/FeedSettings'>FeedSettings</a>;</code></pre>
+
+<p>When the user switches to another feed, invoke <a href="/method/feed.setSelectedTab">feed.setSelectedTab</a>, setting <code>open_added</code> to <a href="/constructor/boolTrue">boolTrue</a> for the <a href="#chronological-feed">chronological feed &raquo;</a>, or to <a href="/constructor/boolFalse">boolFalse</a> for the <a href="#recommended-feed">recommended feed &raquo;</a>.  </p>
+<p>The next time the user opens the feeds, open the chronological feed if the <a href="/constructor/feedSettings">feedSettings</a>.<code>open_added</code> flag is set, or the recommended feed otherwise.  </p>
+<p>Do not invoke the method if the feed wasn&#39;t switched by the user, for example when restoring the last opened feed.  </p>
+<h4><a class="anchor" name="expanded-view" href="#expanded-view"><i class="anchor-icon"></i></a>Expanded view</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feedSettings'>feedSettings</a>#721251fe flags:<a href='/type/%23'>#</a> exclude_archive:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> open_added:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> expanded_view:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> filter_ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; for_you_translate_to_lang:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> for_you_do_not_translate_langs:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/FeedSettings'>FeedSettings</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.setExpandedView'>feed.setExpandedView</a>#d09bf9b7 expanded_view:<a href='/type/Bool'>Bool</a> = <a href='/type/FeedSettings'>FeedSettings</a>;</code></pre>
+
+<p>If the <a href="/constructor/feedSettings">feedSettings</a>.<code>expanded_view</code> flag is set, posts should be displayed with larger text previews and media in the feeds; otherwise, they should be displayed as compact cards.  </p>
+<p>Use <a href="/method/feed.setExpandedView">feed.setExpandedView</a> to change the layout.  </p>
+<h3><a class="anchor" name="sponsored-messages-in-feeds" href="#sponsored-messages-in-feeds"><i class="anchor-icon"></i></a>Sponsored messages in feeds</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/messages.sponsoredMessagesEmpty'>messages.sponsoredMessagesEmpty</a>#1839490f = <a href='/type/messages.SponsoredMessages'>messages.SponsoredMessages</a>;
+<a href='/constructor/messages.sponsoredMessages'>messages.sponsoredMessages</a>#9aa4ce9f flags:<a href='/type/%23'>#</a> posts_between:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> start_delay:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> between_delay:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/int'>int</a> first_after_posts:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/int'>int</a> messages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/SponsoredMessage'>SponsoredMessage</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; = <a href='/type/messages.SponsoredMessages'>messages.SponsoredMessages</a>;
+
+&#45;--functions---
+
+<a href='/method/feed.getSponsoredMessages'>feed.getSponsoredMessages</a>#87af16d4 flags:<a href='/type/%23'>#</a> for_you:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> = <a href='/type/messages.SponsoredMessages'>messages.SponsoredMessages</a>;</code></pre>
+
+<p>When the user opens or refreshes a feed, invoke <a href="/method/feed.getSponsoredMessages">feed.getSponsoredMessages</a> to fetch the <a href="/api/sponsored-messages">sponsored messages &raquo;</a> to display between its posts, setting the <code>for_you</code> flag only for the <a href="#recommended-feed">recommended feed &raquo;</a>.  </p>
+<p>The sponsored messages must be displayed in the order in which they were returned: </p>
+<ul>
+<li>The first one must be displayed after <a href="/constructor/messages.sponsoredMessages">messages.sponsoredMessages</a>.<code>first_after_posts</code> posts, counting from the top of the feed; if the field isn&#39;t set, use the value of <code>posts_between</code>.  </li>
+<li>The following ones must be displayed after at least <code>posts_between</code> posts from the previous sponsored message, and at least two screens away from it.  </li>
+<li>If the end of the feed is reached before the first sponsored message is displayed, display it after the last post.  </li>
+</ul>
+<p>An album counts as a single post.  </p>
+<p>Once all received sponsored messages were displayed, invoke the method again to fetch more.<br>If no sponsored messages are returned, do not invoke it again until the feed is reopened.  </p>
+<p>Sponsored messages are displayed in feeds also to <a href="/api/premium">Premium &raquo;</a> users.  </p>
+<p>Their contents, views, clicks and reports must be handled as specified in the <a href="/api/sponsored-messages#displaying-sponsored-messages">sponsored messages docs &raquo;</a>.<br>Do not report <a href="#reporting-feed-events">feed events &raquo;</a> nor <a href="/api/views#read-metrics">read metrics &raquo;</a> for sponsored messages.  </p>
+<h3><a class="anchor" name="reporting-feed-events" href="#reporting-feed-events"><i class="anchor-icon"></i></a>Reporting feed events</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/inputFeedEvent'>inputFeedEvent</a>#6f89170e peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> action:<a href='/type/string'>string</a> surface:<a href='/type/string'>string</a> flags:<a href='/type/%23'>#</a> recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> recommendation_rank:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> recommendation_role:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> kind:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> duration_ms:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> event_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/int'>int</a> random_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/long'>long</a> = <a href='/type/InputFeedEvent'>InputFeedEvent</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.reportFeedEvents'>messages.reportFeedEvents</a>#e4a2d5d0 events:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputFeedEvent'>InputFeedEvent</a>&gt; = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Clients should use <a href="/method/messages.reportFeedEvents">messages.reportFeedEvents</a> to report the actions of the user on channel posts that can&#39;t be observed by the server, such as opening a link.  </p>
+<p>Actions that already invoke an API method, such as forwarding a post to a chat, reacting to it, joining a channel, <a href="#rating-recommended-posts">rating a post &raquo;</a> or <a href="#hidden-channels">hiding a channel &raquo;</a>, must not be reported.  </p>
+<p>The <code>action</code> field of <a href="/constructor/inputFeedEvent">inputFeedEvent</a> contains the type of the action, and the <code>kind</code> field may contain additional details: </p>
+<table class="table">
+<thead>
+<tr>
+<th><code>action</code></th>
+<th><code>kind</code></th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open_post</code></td>
+<td>Not set</td>
+<td>The post was opened in the channel</td>
+</tr>
+<tr>
+<td><code>open_channel</code></td>
+<td>Not set</td>
+<td>The channel was opened</td>
+</tr>
+<tr>
+<td><code>open_link</code></td>
+<td><code>external</code> for links opened in a browser, <code>in_app</code> for links opened within the app</td>
+<td>A link in the post was opened</td>
+</tr>
+<tr>
+<td><code>open_iv</code></td>
+<td>Not set</td>
+<td>The <a href="https://instantview.telegram.org">Instant View</a> page of a link in the post was opened</td>
+</tr>
+<tr>
+<td><code>open_media</code></td>
+<td><code>photo</code>, <code>video</code>, <code>gif</code>, <code>voice</code>, <code>round</code> (for round videos) or <code>document</code> (also for music)</td>
+<td>A media file in the post was opened</td>
+</tr>
+<tr>
+<td><code>forward</code></td>
+<td><code>copy_link</code> if the link to the post was copied, <code>external</code> if the post was shared outside of Telegram</td>
+<td>The post was shared without using the API</td>
+</tr>
+<tr>
+<td><code>hide_channel</code></td>
+<td>Not set</td>
+<td>The channel was hidden from the feed; not needed when invoking <a href="/method/feed.setChannelHidden">feed.setChannelHidden</a></td>
+</tr>
+<tr>
+<td><code>expand</code></td>
+<td>Not set</td>
+<td>The full text of a truncated post was displayed in the feed (sent only by the mobile clients)</td>
+</tr>
+<tr>
+<td><code>list_view</code></td>
+<td>Not set</td>
+<td>A channel with an unread post was displayed in the chat list for at least 2 seconds without scrolling: report it once per post, using the <code>chat_list</code> surface</td>
+</tr>
+</tbody>
+</table>
+<p>The other fields must be populated as follows: </p>
+<ul>
+<li><code>peer</code> and <code>msg_id</code> contain the channel and the ID of the post. <code>msg_id</code> may be <code>0</code> only for <code>open_channel</code> and <code>hide_channel</code>, if the action isn&#39;t related to a specific post.<br>For channel posts forwarded to another chat, pass the original channel and message ID, using an <a href="/constructor/inputPeerChannelFromMessage">inputPeerChannelFromMessage</a> if the access hash of the channel isn&#39;t known; do not report actions on other messages of non-channel chats.  </li>
+<li><code>surface</code> contains the place where the action was made, see <a href="#surfaces">here &raquo;</a> for the list of values.  </li>
+<li><code>recommendation_id</code>, <code>recommendation_rank</code> and <code>recommendation_role</code> are described <a href="#recommendation-attribution">here &raquo;</a>.  </li>
+<li><code>duration_ms</code> contains the time in milliseconds between the action and the return of the user to the post, for example the time spent on an opened link or viewing a media file; leave it unset if it isn&#39;t known.  </li>
+<li><code>event_time</code> contains the server time at which the action was made.  </li>
+<li><code>random_id</code> contains a random non-zero 64-bit ID, uniquely identifying the event: use the same ID when resending the event.  </li>
+</ul>
+<p>Batch events locally for a few seconds, sending at most 100 events per request. Events that couldn&#39;t be delivered should be stored and sent again later, until one hour has passed since the end of the action: older events must be dropped.  </p>
+<p>If the method returns an RPC error: </p>
+<ul>
+<li><code>ACCESS_DENIED</code>: drop all events of the request.  </li>
+<li><code>FLOOD_WAIT_%d</code>: send the request again after the specified number of seconds.  </li>
+<li>For other <code>4xx</code> errors, split the events into smaller requests to find the invalid event, and drop it.  </li>
+<li>For all other errors, send the same events again later, increasing the delay after each attempt.  </li>
+</ul>
+<h4><a class="anchor" name="surfaces" href="#surfaces"><i class="anchor-icon"></i></a>Surfaces</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputMessageReadMetric'>inputMessageReadMetric</a>#ea8fc40d msg_id:<a href='/type/int'>int</a> view_id:<a href='/type/long'>long</a> time_in_view_ms:<a href='/type/int'>int</a> active_time_in_view_ms:<a href='/type/int'>int</a> height_to_viewport_ratio_permille:<a href='/type/int'>int</a> seen_range_ratio_permille:<a href='/type/int'>int</a> flags:<a href='/type/%23'>#</a> recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> recommendation_rank:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> recommendation_role:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> surface:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> event_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> = <a href='/type/InputMessageReadMetric'>InputMessageReadMetric</a>;
+<a href='/constructor/inputFeedEvent'>inputFeedEvent</a>#6f89170e peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> action:<a href='/type/string'>string</a> surface:<a href='/type/string'>string</a> flags:<a href='/type/%23'>#</a> recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> recommendation_rank:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> recommendation_role:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> kind:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> duration_ms:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> event_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/int'>int</a> random_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/long'>long</a> = <a href='/type/InputFeedEvent'>InputFeedEvent</a>;</code></pre>
+
+<p>The <code>surface</code> field of <a href="/constructor/inputFeedEvent">inputFeedEvent</a> and <a href="/constructor/inputMessageReadMetric">inputMessageReadMetric</a> contains the place where the post was displayed: </p>
+<table class="table">
+<thead>
+<tr>
+<th>Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feed</code></td>
+<td>The <a href="#recommended-feed">recommended feed &raquo;</a></td>
+</tr>
+<tr>
+<td><code>added</code></td>
+<td>The <a href="#chronological-feed">chronological feed &raquo;</a></td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>Search results, including the <a href="#searching-recommended-posts">search in the recommended feed &raquo;</a></td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>The message history of a <a href="/api/channel#channels">channel &raquo;</a></td>
+</tr>
+<tr>
+<td><code>discussion</code></td>
+<td>The <a href="/api/discussion">comments of a channel post &raquo;</a></td>
+</tr>
+<tr>
+<td><code>chat</code></td>
+<td>A private chat</td>
+</tr>
+<tr>
+<td><code>bot</code></td>
+<td>A private chat with a bot</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>A <a href="/api/channel#supergroups">supergroup &raquo;</a> or <a href="/api/channel#basic-groups">basic group &raquo;</a></td>
+</tr>
+<tr>
+<td><code>saved</code></td>
+<td><a href="/api/saved-messages">Saved messages &raquo;</a></td>
+</tr>
+<tr>
+<td><code>story</code></td>
+<td>A <a href="/api/stories">story &raquo;</a></td>
+</tr>
+<tr>
+<td><code>channel_rec</code></td>
+<td>The list of <a href="/api/recommend#similar-channels">similar channels &raquo;</a></td>
+</tr>
+<tr>
+<td><code>chat_list</code></td>
+<td>The chat list</td>
+</tr>
+</tbody>
+</table>
+<h4><a class="anchor" name="recommendation-attribution" href="#recommendation-attribution"><i class="anchor-icon"></i></a>Recommendation attribution</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/feed.forYouFeed'>feed.forYouFeed</a>#bea16ebd flags:<a href='/type/%23'>#</a> items:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/FeedItem'>FeedItem</a>&gt; chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> = <a href='/type/feed.ForYouFeed'>feed.ForYouFeed</a>;
+
+<a href='/constructor/inputMessageReadMetric'>inputMessageReadMetric</a>#ea8fc40d msg_id:<a href='/type/int'>int</a> view_id:<a href='/type/long'>long</a> time_in_view_ms:<a href='/type/int'>int</a> active_time_in_view_ms:<a href='/type/int'>int</a> height_to_viewport_ratio_permille:<a href='/type/int'>int</a> seen_range_ratio_permille:<a href='/type/int'>int</a> flags:<a href='/type/%23'>#</a> recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> recommendation_rank:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> recommendation_role:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> surface:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> event_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> = <a href='/type/InputMessageReadMetric'>InputMessageReadMetric</a>;
+<a href='/constructor/inputFeedEvent'>inputFeedEvent</a>#6f89170e peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> action:<a href='/type/string'>string</a> surface:<a href='/type/string'>string</a> flags:<a href='/type/%23'>#</a> recommendation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> recommendation_rank:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> recommendation_role:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> kind:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> duration_ms:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> event_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/int'>int</a> random_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/long'>long</a> = <a href='/type/InputFeedEvent'>InputFeedEvent</a>;</code></pre>
+
+<p>If the user views or interacts with a post because it was recommended by the server, the following fields of <a href="/constructor/inputFeedEvent">inputFeedEvent</a> and <a href="/constructor/inputMessageReadMetric">inputMessageReadMetric</a> must be populated: </p>
+<ul>
+<li><code>recommendation_id</code>: the <code>recommendation_id</code> of the <a href="/constructor/feed.forYouFeed">feed.forYouFeed</a> that contained the post.  </li>
+<li><code>recommendation_rank</code>: the 1-based position of the post among the items of the same <a href="/constructor/feed.forYouFeed">feed.forYouFeed</a>. An album counts as one item, so all its messages have the same rank; <a href="/constructor/feedItemInterestCategories">feedItemInterestCategories</a> items are not counted.  </li>
+<li><code>recommendation_role</code>: the relation between the post and the recommendation, one of the values listed below.  </li>
+</ul>
+<p><code>recommendation_id</code> and <code>recommendation_rank</code> must be either both set or both unset.  </p>
+<table class="table">
+<thead>
+<tr>
+<th><code>recommendation_role</code></th>
+<th>Used in</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>preview</code></td>
+<td><a href="/constructor/inputFeedEvent">inputFeedEvent</a></td>
+<td>The action was made on a post displayed in the feed</td>
+</tr>
+<tr>
+<td><code>card</code></td>
+<td><a href="/constructor/inputMessageReadMetric">inputMessageReadMetric</a></td>
+<td>The post was viewed in the feed as a compact card</td>
+</tr>
+<tr>
+<td><code>cut</code></td>
+<td><a href="/constructor/inputMessageReadMetric">inputMessageReadMetric</a></td>
+<td>The post was viewed in the feed in the <a href="#expanded-view">expanded view &raquo;</a>, with truncated text</td>
+</tr>
+<tr>
+<td><code>whole</code></td>
+<td><a href="/constructor/inputMessageReadMetric">inputMessageReadMetric</a></td>
+<td>The post was viewed in full in the feed</td>
+</tr>
+<tr>
+<td><code>opened</code></td>
+<td>Both</td>
+<td>The user opened the channel from the recommended post, and viewed or interacted with that post there</td>
+</tr>
+<tr>
+<td><code>neighbour</code></td>
+<td>Both</td>
+<td>The user opened the channel from the recommended post, and viewed or interacted with another post of the channel</td>
+</tr>
+</tbody>
+</table>
+<p>After the user opens a channel from a recommended post, use the <code>opened</code> and <code>neighbour</code> roles with the <code>channel</code> surface, until the user opens another chat or recommendation, or returns to the app after more than 5 minutes in the background.  </p>
+<p>For posts viewed in the <a href="#chronological-feed">chronological feed &raquo;</a>, <code>recommendation_id</code> and <code>recommendation_rank</code> must not be set; <code>card</code>, <code>cut</code> and <code>whole</code> may still be passed to <code>recommendation_role</code>.  </p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

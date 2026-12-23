@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Built-in wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Telegram apps have a built-in TON wallet, that can be used to store, send and receive Grams and NFTs.">
+    <meta property="og:title" content="Built-in wallet">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Telegram apps have a built-in TON wallet, that can be used to store, send and receive Grams and NFTs.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/wallet.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/wallet.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/wallet" >Built-in wallet</a></li></ul></div>
+  <h1 id="dev_page_title">Built-in wallet</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Telegram apps have a built-in <a href="https://ton.org">TON</a> wallet, that can be used to store, send and receive <a href="/api/stars#gram">Grams &raquo;</a> and NFTs.  </p>
+<p>The keys of the wallet are derived from a <a href="#secret-phrase-and-keys">secret phrase &raquo;</a>, and all transactions are <a href="#signing-a-transfer">signed by the client &raquo;</a>: the server provides the state and the history of the wallet, relays signed transactions to the blockchain, and may store an <a href="#secret-phrase-backup">encrypted backup &raquo;</a> of the secret phrase, split across multiple datacenters.  </p>
+<p>The wallet is available only if the <a href="/api/config#wallet-available">wallet_available &raquo;</a> client configuration parameter is true.  </p>
+<p>All amounts used by the methods and constructors described in this page are in <em>nanograms</em>, <code>1/1_000_000_000</code>th (a billionth) of a Gram.  </p>
+<p>Other features based on the wallet are described in separate pages:</p>
+<ul>
+<li><a href="/api/gifts#on-chain-sales-of-collectible-gifts">On-chain sales, purchases and transfers of collectible gifts &raquo;</a></li>
+<li><a href="/api/ton-connect">TON Connect, used to connect the wallet to external apps &raquo;</a></li>
+<li><a href="/api/onramp">Buying Grams using an external provider &raquo;</a></li>
+</ul>
+<h3><a class="anchor" name="wallet-state" href="#wallet-state"><i class="anchor-icon"></i></a>Wallet state</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/walletStateEmpty'>walletStateEmpty</a>#9cb9b2ec flags:<a href='/type/%23'>#</a> creating:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> = <a href='/type/WalletState'>WalletState</a>;
+<a href='/constructor/walletState'>walletState</a>#95c5346b flags:<a href='/type/%23'>#</a> backup_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_export_phrase:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> can_enable_backup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> address:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> balance:<a href='/type/long'>long</a> = <a href='/type/WalletState'>WalletState</a>;
+
+<a href='/constructor/updateWalletState'>updateWalletState</a>#6ac3f2aa state:<a href='/type/WalletState'>WalletState</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getState'>wallet.getState</a>#ab83b33a = <a href='/type/WalletState'>WalletState</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.getState">wallet.getState</a> to fetch the state of the wallet of the current user:</p>
+<ul>
+<li><a href="/constructor/walletStateEmpty">walletStateEmpty</a>: the user has no wallet; if the <code>creating</code> flag is set, the wallet is currently being created.  </li>
+<li><a href="/constructor/walletState">walletState</a>: the user has a wallet, with the specified <code>address</code> and <code>balance</code>.<br><code>public_key</code> is the public key currently used to <a href="#secret-phrase-and-keys">sign transactions &raquo;</a>.<br>The <code>backup_enabled</code>, <code>can_export_phrase</code> and <code>can_enable_backup</code> flags describe the state of the <a href="#secret-phrase-backup">secret phrase backup &raquo;</a>.  </li>
+</ul>
+<p>Every time the state changes, an <a href="/constructor/updateWalletState">updateWalletState</a> with the new state is received:</p>
+<ul>
+<li>If <code>address</code> changed, the wallet was <a href="#importing-or-replacing-the-wallet">replaced &raquo;</a>: the cached transaction history and NFTs of the previous wallet must be dropped.  </li>
+<li>If only <code>public_key</code> changed, the <a href="#changing-the-signing-key">signing key was changed &raquo;</a>: a secret phrase stored by the client which doesn&#39;t match the new key can&#39;t be used to sign transactions anymore.  </li>
+<li>In all other cases, the <a href="#transaction-history">transaction history &raquo;</a> should be refreshed, as new transactions may be available.  </li>
+</ul>
+<h3><a class="anchor" name="secret-phrase-and-keys" href="#secret-phrase-and-keys"><i class="anchor-icon"></i></a>Secret phrase and keys</h3>
+<p>The secret phrase consists of 12 or 24 words, from which two Ed25519 keys are derived:</p>
+<ul>
+<li>The <strong>anchor key</strong>, derived from words 1-12: it determines the <a href="#wallet-address">address &raquo;</a> of the wallet, and never changes.  </li>
+<li>The <strong>signing key</strong>, derived from words 13-24: it signs all transactions and <a href="#proving-ownership-of-a-wallet">ownership proofs &raquo;</a>, and may be <a href="#changing-the-signing-key">changed &raquo;</a> without changing the address of the wallet.  </li>
+</ul>
+<p>If the phrase only has 12 words, the signing key was never changed, and is equal to the anchor key.  </p>
+<p>Each group of 12 words is an independent <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP-39</a> mnemonic (English word list, 128 bits of entropy and a 4-bit checksum), converted to a key as follows:</p>
+<pre><code>seed = PBKDF2-HMAC-SHA512(password = lowercase words joined by a single space, salt = &quot;mnemonic&quot;, iterations = 2048, size = 64)
+key  = SLIP-0010 Ed25519 private key for path m/44&#39;/607&#39;/0&#39;, derived from seed</code></pre>
+<p>This format is described in <a href="https://github.com/ton-blockchain/TEPs/blob/master/text/0003-wallets.md#33-rotation-mnemonic">TEP-3</a>; see here for the specification of <a href="https://github.com/satoshilabs/slips/blob/master/slip-0010.md">SLIP-0010</a>.  </p>
+<p>Note that 24-word phrases generated by other TON wallets, as well as normal 24-word BIP-39 phrases, use a different format, and are not supported.  </p>
+<p>Clients must always check that the keys derived from a phrase match the <code>address</code> and <code>public_key</code> contained in the <a href="/constructor/walletState">walletState</a> before using it.  </p>
+<h4><a class="anchor" name="wallet-address" href="#wallet-address"><i class="anchor-icon"></i></a>Wallet address</h4>
+<p>The address of the wallet is derived as usual for TON, by hashing the <code>StateInit</code> of the wallet&#39;s smart contract, deployed in workchain <code>0</code>. The initial data of the contract contains the following fields:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Field</th>
+<th align="center">Size (bits)</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>revision</code></td>
+<td align="center">8</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>seqno</code></td>
+<td align="center">32</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>wallet_id</code></td>
+<td align="center">32</td>
+<td><code>0x7FFF7F11</code> (<code>0x7FFF7FFD</code> on the TON testnet)</td>
+</tr>
+<tr>
+<td><code>public_key</code></td>
+<td align="center">256</td>
+<td>The public key of the anchor key</td>
+</tr>
+</tbody>
+</table>
+<h3><a class="anchor" name="importing-or-replacing-the-wallet" href="#importing-or-replacing-the-wallet"><i class="anchor-icon"></i></a>Importing or replacing the wallet</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/inputWalletNew'>inputWalletNew</a>#63a440dc = <a href='/type/InputWalletReplacement'>InputWalletReplacement</a>;
+<a href='/constructor/inputWalletImported'>inputWalletImported</a>#66a66a3b flags:<a href='/type/%23'>#</a> public_key:<a href='/type/bytes'>bytes</a> anchor_public_key:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> proof:<a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a> = <a href='/type/InputWalletReplacement'>InputWalletReplacement</a>;
+
+<a href='/constructor/walletOwnershipProof'>walletOwnershipProof</a>#60bccb0d timestamp:<a href='/type/int'>int</a> signature:<a href='/type/bytes'>bytes</a> = <a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a>;
+
+<a href='/constructor/walletState'>walletState</a>#95c5346b flags:<a href='/type/%23'>#</a> backup_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_export_phrase:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> can_enable_backup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> address:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> balance:<a href='/type/long'>long</a> = <a href='/type/WalletState'>WalletState</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.replaceWallet'>wallet.replaceWallet</a>#d8c72eec flags:<a href='/type/%23'>#</a> wallet:<a href='/type/InputWalletReplacement'>InputWalletReplacement</a> password:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputCheckPasswordSRP'>InputCheckPasswordSRP</a> = <a href='/type/WalletState'>WalletState</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.replaceWallet">wallet.replaceWallet</a> to replace the current wallet with one of the following wallets:</p>
+<ul>
+<li><a href="/constructor/inputWalletNew">inputWalletNew</a>: a new wallet, created by the server. Its secret phrase can then be obtained by <a href="#exporting-the-secret-phrase">exporting it &raquo;</a>.  </li>
+<li><a href="/constructor/inputWalletImported">inputWalletImported</a>: an existing wallet, for which the client has the <a href="#secret-phrase-and-keys">secret phrase &raquo;</a>:  <ul>
+<li><code>public_key</code> must contain the public key of the signing key (32 bytes)</li>
+<li><code>anchor_public_key</code> must contain the public key of the anchor key, only if it&#39;s different from <code>public_key</code></li>
+<li><code>proof</code> must contain a <a href="#proving-ownership-of-a-wallet">proof of ownership &raquo;</a>, signed by the signing key</li>
+</ul>
+</li>
+</ul>
+<p>The account will no longer be associated to the previous wallet: clients should warn the user to save its secret phrase before replacing it.  </p>
+<p>The method should be first invoked without a <code>password</code>: if a <code>PASSWORD_MISSING</code> error is returned, repeat the call passing the user&#39;s <a href="/api/srp">2FA password &raquo;</a> (and a new proof, when importing a wallet).  </p>
+<p>The method returns the state of the new wallet. When importing a wallet, clients must check that the returned <code>address</code> is equal to the locally derived one.  </p>
+<p>If no response is received when importing a wallet (for example due to a network error), clients should not resend the same query, as each proof is accepted only once: use <a href="/method/wallet.getState">wallet.getState</a> to check whether the wallet was replaced.  </p>
+<h3><a class="anchor" name="proving-ownership-of-a-wallet" href="#proving-ownership-of-a-wallet"><i class="anchor-icon"></i></a>Proving ownership of a wallet</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/wallet.proofChallenge'>wallet.proofChallenge</a>#99e41707 payload:<a href='/type/string'>string</a> expires:<a href='/type/int'>int</a> domain:<a href='/type/string'>string</a> = <a href='/type/wallet.ProofChallenge'>wallet.ProofChallenge</a>;
+
+<a href='/constructor/walletOwnershipProof'>walletOwnershipProof</a>#60bccb0d timestamp:<a href='/type/int'>int</a> signature:<a href='/type/bytes'>bytes</a> = <a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getProofChallenge'>wallet.getProofChallenge</a>#2025e697 = <a href='/type/wallet.ProofChallenge'>wallet.ProofChallenge</a>;</code></pre>
+
+<p>Some methods require a <a href="/constructor/walletOwnershipProof">walletOwnershipProof</a>, a signature that proves that the client has the <a href="#secret-phrase-and-keys">signing key &raquo;</a> of a wallet.  </p>
+<p>To generate it, invoke <a href="/method/wallet.getProofChallenge">wallet.getProofChallenge</a>, and use the returned <code>payload</code> and <code>domain</code> to generate a signature with the format used by the <code>ton_proof</code> item of the <a href="https://docs.ton.org/v3/guidelines/ton-connect/verifying-signed-in-users">TON Connect protocol</a>:</p>
+<pre><code>message   = &quot;ton-proof-item-v2/&quot; || workchain || address_hash || domain_length || domain || timestamp || payload
+hash      = SHA256(0xffff || &quot;ton-connect&quot; || SHA256(message))
+signature = Ed25519_sign(signing_key, hash)</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>workchain</code> is the workchain of the wallet, as a 32-bit big-endian integer</li>
+<li><code>address_hash</code> is the 32-byte hash part of the address of the wallet</li>
+<li><code>domain_length</code> is the length in bytes of <code>domain</code>, as a 32-bit little-endian integer</li>
+<li><code>timestamp</code> is the current unixtime, as a 64-bit little-endian integer; the same value must be passed in <a href="/constructor/walletOwnershipProof">walletOwnershipProof</a>.<code>timestamp</code></li>
+</ul>
+<p>Each challenge can be used only once, and only before the time specified in <code>expires</code>: a new one must be requested for every proof.  </p>
+<h3><a class="anchor" name="secret-phrase-backup" href="#secret-phrase-backup"><i class="anchor-icon"></i></a>Secret phrase backup</h3>
+<p>If the <a href="/constructor/walletState">walletState</a>.<code>backup_enabled</code> flag is set, a backup of the secret phrase is stored by Telegram, allowing the user to access the wallet from all logged-in devices.  </p>
+<p>The phrase is split into multiple parts, all of which are required to reconstruct it. Each part is held by a different datacenter, and is always transferred in encrypted form.  </p>
+<h4><a class="anchor" name="backup-format" href="#backup-format"><i class="anchor-icon"></i></a>Backup format</h4>
+<p>The words of the phrase are converted to lowercase, joined by a single space, and padded on the right with spaces to 215 bytes.  </p>
+<p>The resulting <code>text</code> is split into <code>N</code> parts of 215 bytes each, where <code>N</code> is the number of datacenters holding the parts (currently 3): all parts except the last one are random, and the last one is the XOR of <code>text</code> and all the other parts.  </p>
+<p>Each part is serialized as follows (220 bytes):</p>
+<pre><code>payload = 0x08dd908b || 0xd7 || part</code></pre>
+<p>I.e. the constructor ID <code>0x8b90dd08</code> in little-endian form, followed by the part, serialized as a <a href="/mtproto/serialize#base-types">TL string &raquo;</a>.  </p>
+<p>Each payload is then encrypted using an ephemeral Ed25519 keypair and the Ed25519 public key of the recipient, using the same <a href="/api/end-to-end/group-calls#core-primitives"><code>encrypt_data</code> &raquo;</a> primitive used by end-to-end encrypted conference calls, with an empty <code>extra_data</code>:</p>
+<pre><code>shared_secret  = HMAC-SHA512(key = &quot;tde2e_shared_secret&quot;, data = X25519(ephemeral_private_key, recipient_public_key))[0:32]
+encrypted_part = ephemeral_public_key || encrypt_data(payload, shared_secret)</code></pre>
+<p>The Ed25519 keys are converted to X25519 keys to compute the shared secret. The resulting <code>encrypted_part</code> is 288 bytes long.  </p>
+<h4><a class="anchor" name="enabling-the-backup" href="#enabling-the-backup"><i class="anchor-icon"></i></a>Enabling the backup</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/wallet.holderDc'>wallet.holderDc</a>#f9d612ef dc:<a href='/type/int'>int</a> public_key:<a href='/type/bytes'>bytes</a> = <a href='/type/wallet.HolderDc'>wallet.HolderDc</a>;
+
+<a href='/constructor/walletOwnershipProof'>walletOwnershipProof</a>#60bccb0d timestamp:<a href='/type/int'>int</a> signature:<a href='/type/bytes'>bytes</a> = <a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a>;
+
+<a href='/constructor/walletState'>walletState</a>#95c5346b flags:<a href='/type/%23'>#</a> backup_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_export_phrase:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> can_enable_backup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> address:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> balance:<a href='/type/long'>long</a> = <a href='/type/WalletState'>WalletState</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getBackupHolderDcs'>wallet.getBackupHolderDcs</a>#d179d494 = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/wallet.HolderDc'>wallet.HolderDc</a>&gt;;
+<a href='/method/wallet.enableBackup'>wallet.enableBackup</a>#4500c525 flags:<a href='/type/%23'>#</a> parts:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/bytes'>bytes</a>&gt; new_public_key:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/bytes'>bytes</a> proof:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a> = <a href='/type/WalletState'>WalletState</a>;</code></pre>
+
+<p>The backup can be enabled only if the <a href="/constructor/walletState">walletState</a>.<code>can_enable_backup</code> flag is set, and only by a client which already has the secret phrase:</p>
+<ol>
+<li>Check that the keys derived from the phrase match the current <a href="/constructor/walletState">walletState</a>.  </li>
+<li>Invoke <a href="/method/wallet.getBackupHolderDcs">wallet.getBackupHolderDcs</a> to get the list of datacenters that will hold the parts, and their public keys.  </li>
+<li>Split the phrase in as many parts as the returned datacenters, and encrypt each part for the <code>public_key</code> of the respective datacenter, <a href="#backup-format">as described above &raquo;</a>.  </li>
+<li>Generate an <a href="#proving-ownership-of-a-wallet">ownership proof &raquo;</a>.  </li>
+<li>Invoke <a href="/method/wallet.enableBackup">wallet.enableBackup</a>, passing the encrypted <code>parts</code> in the same order as the datacenters returned by <a href="/method/wallet.getBackupHolderDcs">wallet.getBackupHolderDcs</a>, the public key of the current signing key in <code>new_public_key</code>, and the <code>proof</code>.  </li>
+</ol>
+<p>The method returns the updated state of the wallet.  </p>
+<p>If a <code>WALLET_ROTATION_NOT_FOUND</code> error is returned after <a href="#changing-the-signing-key">changing the signing key &raquo;</a>, the server hasn&#39;t processed the change yet: the call should be repeated with a new proof after a few seconds.  </p>
+<h4><a class="anchor" name="exporting-the-secret-phrase" href="#exporting-the-secret-phrase"><i class="anchor-icon"></i></a>Exporting the secret phrase</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/wallet.secretPhraseParts'>wallet.secretPhraseParts</a>#e6d0ef01 token:<a href='/type/string'>string</a> dcs:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/wallet.SecretPhraseParts'>wallet.SecretPhraseParts</a>;
+
+<a href='/constructor/wallet.encryptedSecretPhrasePart'>wallet.encryptedSecretPhrasePart</a>#18e82537 data:<a href='/type/bytes'>bytes</a> = <a href='/type/wallet.EncryptedSecretPhrasePart'>wallet.EncryptedSecretPhrasePart</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.exportSecretPhrase'>wallet.exportSecretPhrase</a>#9077c9ac flags:<a href='/type/%23'>#</a> password:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputCheckPasswordSRP'>InputCheckPasswordSRP</a> = <a href='/type/wallet.SecretPhraseParts'>wallet.SecretPhraseParts</a>;
+<a href='/method/wallet.fetchEncryptedSecretPhrasePart'>wallet.fetchEncryptedSecretPhrasePart</a>#f53925cf token:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> = <a href='/type/wallet.EncryptedSecretPhrasePart'>wallet.EncryptedSecretPhrasePart</a>;</code></pre>
+
+<p>The secret phrase can be fetched from the backup only if the <a href="/constructor/walletState">walletState</a>.<code>can_export_phrase</code> flag is set:</p>
+<ol>
+<li>Invoke <a href="/method/wallet.exportSecretPhrase">wallet.exportSecretPhrase</a> without a <code>password</code>: if a <code>PASSWORD_MISSING</code> error is returned, repeat the call passing the user&#39;s <a href="/api/srp">2FA password &raquo;</a>.  </li>
+<li>Generate an ephemeral Ed25519 keypair.  </li>
+<li>For each of the returned <code>dcs</code>, invoke <a href="/method/wallet.fetchEncryptedSecretPhrasePart">wallet.fetchEncryptedSecretPhrasePart</a>, passing the returned <code>token</code> and the ephemeral public key.<br>Each query must be sent to the respective datacenter, <a href="/api/datacenter#authorization-transfer">exporting the authorization &raquo;</a> if needed.  </li>
+<li>Decrypt the returned parts: the first 32 bytes of <code>data</code> are the ephemeral public key generated by the server, to be used to compute the shared secret; the rest is the output of <code>encrypt_data</code>, see <a href="#backup-format">here &raquo;</a> for the full format.  </li>
+<li>Check the constructor ID and length of each decrypted payload, XOR all parts together, and remove the trailing spaces to obtain the secret phrase.  </li>
+<li>Check that the keys derived from the phrase match the current <a href="/constructor/walletState">walletState</a>.  </li>
+</ol>
+<h4><a class="anchor" name="disabling-the-backup" href="#disabling-the-backup"><i class="anchor-icon"></i></a>Disabling the backup</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/walletOwnershipProof'>walletOwnershipProof</a>#60bccb0d timestamp:<a href='/type/int'>int</a> signature:<a href='/type/bytes'>bytes</a> = <a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a>;
+
+<a href='/constructor/walletState'>walletState</a>#95c5346b flags:<a href='/type/%23'>#</a> backup_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_export_phrase:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> can_enable_backup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> address:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> balance:<a href='/type/long'>long</a> = <a href='/type/WalletState'>WalletState</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.disableBackup'>wallet.disableBackup</a>#b0bf0da flags:<a href='/type/%23'>#</a> password:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputCheckPasswordSRP'>InputCheckPasswordSRP</a> new_public_key:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/bytes'>bytes</a> proof:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/WalletOwnershipProof'>WalletOwnershipProof</a> = <a href='/type/WalletState'>WalletState</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.disableBackup">wallet.disableBackup</a> to disable the backup. After disabling it, the secret phrase can&#39;t be <a href="#exporting-the-secret-phrase">exported &raquo;</a> anymore, so clients should make sure that the user has saved it first.  </p>
+<p>The request can be authorized in two ways:</p>
+<ul>
+<li>Using the account: invoke the method without parameters. If a <code>PASSWORD_MISSING</code> error is returned, repeat the call passing the user&#39;s <a href="/api/srp">2FA password &raquo;</a> in <code>password</code>.  </li>
+<li>Using the secret phrase: pass the public key of the current signing key in <code>new_public_key</code>, and an <a href="#proving-ownership-of-a-wallet">ownership proof &raquo;</a> in <code>proof</code>.  </li>
+</ul>
+<p>The method returns the updated state of the wallet.  </p>
+<h3><a class="anchor" name="changing-the-signing-key" href="#changing-the-signing-key"><i class="anchor-icon"></i></a>Changing the signing key</h3>
+<p>The <a href="#secret-phrase-and-keys">signing key &raquo;</a> of a wallet can be changed without changing its address: the client generates 12 new random words, that replace words 13-24 of the secret phrase (or are appended to it, if it only has 12 words). The previous phrase can&#39;t be used to sign transactions anymore.  </p>
+<p>The key is changed by a request to the wallet&#39;s smart contract, sent as an external message:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Field</th>
+<th align="center">Size (bits)</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>opcode</code></td>
+<td align="center">32</td>
+<td><code>0xfbba99c8</code></td>
+</tr>
+<tr>
+<td><code>wallet_id</code></td>
+<td align="center">32</td>
+<td>The <a href="#wallet-address">wallet ID &raquo;</a></td>
+</tr>
+<tr>
+<td><code>valid_until</code></td>
+<td align="center">32</td>
+<td>Unixtime until which the request is valid</td>
+</tr>
+<tr>
+<td><code>seqno</code></td>
+<td align="center">32</td>
+<td>Current sequence number of the wallet</td>
+</tr>
+<tr>
+<td><code>new_public_key</code></td>
+<td align="center">256</td>
+<td>The new public key</td>
+</tr>
+<tr>
+<td><code>proof</code></td>
+<td align="center">reference</td>
+<td>Cell with a 512-bit signature, see below</td>
+</tr>
+<tr>
+<td><code>encrypted_old_key</code></td>
+<td align="center">reference</td>
+<td>Cell with the 256-bit encrypted previous private key, see below</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>proof</code> is a signature made with the <strong>new</strong> key, over the hash of a cell containing the 12 bytes <code>KEY_ROTATION</code>, the workchain (8 bits) and the hash part (256 bits) of the address of the wallet.  </li>
+<li><code>encrypted_old_key</code> is equal to <code>SHA256(new_private_key || &quot;keyChangeSaltV1&quot;) XOR old_private_key</code>, where the private keys are 32-byte Ed25519 seeds. It can be used by the owner of the new phrase to recover the previous keys, needed to decrypt old <a href="#transfer-comments">encrypted comments &raquo;</a>.  </li>
+</ul>
+<p>The request is signed with the <strong>previous</strong> signing key, in the same way as <a href="#signing-a-transfer">transfers &raquo;</a>, and can be sent to the blockchain using the <a href="/api/ton-connect#ton-center-api">TON Center API &raquo;</a>.  </p>
+<p>The change appears in the <a href="#transaction-history">transaction history &raquo;</a> as a <a href="/constructor/walletTransaction">walletTransaction</a> with the <code>key_change</code> flag set.  </p>
+<p>An existing backup contains the previous phrase, so after changing the key clients should offer to either <a href="#enabling-the-backup">store the new phrase in the backup &raquo;</a> or <a href="#disabling-the-backup">disable the backup &raquo;</a>.  </p>
+<h3><a class="anchor" name="wallet-addresses-of-other-users" href="#wallet-addresses-of-other-users"><i class="anchor-icon"></i></a>Wallet addresses of other users</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/walletUserAddress'>walletUserAddress</a>#fe78eecc flags:<a href='/type/%23'>#</a> user_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> address:<a href='/type/string'>string</a> public_key:<a href='/type/bytes'>bytes</a> = <a href='/type/WalletUserAddress'>WalletUserAddress</a>;
+
+<a href='/constructor/wallet.userAddresses'>wallet.userAddresses</a>#928e7b55 addresses:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WalletUserAddress'>WalletUserAddress</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; = <a href='/type/wallet.UserAddresses'>wallet.UserAddresses</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getUserAddresses'>wallet.getUserAddresses</a>#5275dfdd flags:<a href='/type/%23'>#</a> force:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> id:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputUser'>InputUser</a>&gt; addresses:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/wallet.UserAddresses'>wallet.UserAddresses</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.getUserAddresses">wallet.getUserAddresses</a> to get the wallet address and public key of one or more users, passed in <code>id</code>; users without a wallet are not present in the result.  </p>
+<p>If the user doesn&#39;t have a wallet, set the <code>force</code> flag to create one for them, to be able to send Grams to any user: this is allowed only if the balance of the current user&#39;s wallet is positive.  </p>
+<p>The same method can also be used to find out the owner of one or more TON addresses, passed in <code>addresses</code>: if the owner isn&#39;t known, the <code>user_id</code> field of the returned <a href="/constructor/walletUserAddress">walletUserAddress</a> is not set.  </p>
+<p>The returned <code>public_key</code> is used to <a href="#transfer-comments">encrypt transfer comments &raquo;</a>.  </p>
+<h3><a class="anchor" name="transaction-history" href="#transaction-history"><i class="anchor-icon"></i></a>Transaction history</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/walletTransactionPeerUser'>walletTransactionPeerUser</a>#d4ea706d flags:<a href='/type/%23'>#</a> user_id:<a href='/type/long'>long</a> address:<a href='/type/string'>string</a> domain:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerChannel'>walletTransactionPeerChannel</a>#54e70c31 flags:<a href='/type/%23'>#</a> channel_id:<a href='/type/long'>long</a> address:<a href='/type/string'>string</a> domain:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerAddress'>walletTransactionPeerAddress</a>#62cc1bc flags:<a href='/type/%23'>#</a> address:<a href='/type/string'>string</a> domain:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerOnramp'>walletTransactionPeerOnramp</a>#e595186e flags:<a href='/type/%23'>#</a> address:<a href='/type/string'>string</a> domain:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> provider_name:<a href='/type/string'>string</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerTelegramGift'>walletTransactionPeerTelegramGift</a>#f4729499 flags:<a href='/type/%23'>#</a> own_profile:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerOnchainGift'>walletTransactionPeerOnchainGift</a>#4af4aff8 action:<a href='/type/WalletOnchainGiftAction'>WalletOnchainGiftAction</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerStaking'>walletTransactionPeerStaking</a>#9f7783f7 action:<a href='/type/WalletStakingAction'>WalletStakingAction</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/walletTransactionPeerUnsupported'>walletTransactionPeerUnsupported</a>#728bed5a = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+
+<a href='/constructor/walletTransaction'>walletTransaction</a>#952dc143 flags:<a href='/type/%23'>#</a> incoming:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> gasless:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> failed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> key_change:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> comment_encrypted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> suspected_spam:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/constructor/true'>true</a> id:<a href='/type/string'>string</a> amount:<a href='/type/long'>long</a> fee:<a href='/type/long'>long</a> date:<a href='/type/int'>int</a> peer:<a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a> comment:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> tx_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/string'>string</a> nft:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/wallet.NftItem'>wallet.NftItem</a> = <a href='/type/WalletTransaction'>WalletTransaction</a>;
+
+<a href='/constructor/wallet.transactions'>wallet.transactions</a>#4322d5a5 flags:<a href='/type/%23'>#</a> balance:<a href='/type/long'>long</a> transactions:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WalletTransaction'>WalletTransaction</a>&gt; next_offset:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> chats:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/Chat'>Chat</a>&gt; users:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/User'>User</a>&gt; = <a href='/type/wallet.Transactions'>wallet.Transactions</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getTransactions'>wallet.getTransactions</a>#a8830a83 flags:<a href='/type/%23'>#</a> inbound:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> outbound:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> offset:<a href='/type/string'>string</a> limit:<a href='/type/int'>int</a> = <a href='/type/wallet.Transactions'>wallet.Transactions</a>;
+<a href='/method/wallet.getTransactionsByIDs'>wallet.getTransactionsByIDs</a>#811ceab6 id:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/wallet.Transactions'>wallet.Transactions</a>;
+<a href='/method/wallet.getTransactionsByMsgHash'>wallet.getTransactionsByMsgHash</a>#a6bb795d msg_hash:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/wallet.Transactions'>wallet.Transactions</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.getTransactions">wallet.getTransactions</a> to fetch the transaction history of the wallet, optionally returning only incoming (<code>inbound</code>) or outgoing (<code>outbound</code>) transactions.  </p>
+<p>Pass an empty string to <code>offset</code> to fetch the first page of results, and the returned <code>next_offset</code> to fetch the next pages; there are no more results if <code>next_offset</code> is not set.  </p>
+<p>Specific transactions can be fetched by ID using <a href="/method/wallet.getTransactionsByIDs">wallet.getTransactionsByIDs</a>, or by the hash of the message that caused them using <a href="/method/wallet.getTransactionsByMsgHash">wallet.getTransactionsByMsgHash</a>, see <a href="#sending-a-transfer">here &raquo;</a> for more info.  </p>
+<p>The <code>amount</code> of a <a href="/constructor/walletTransaction">walletTransaction</a> is positive for received Grams, and negative for sent Grams. The <code>peer</code> field describes the other side of the transaction:</p>
+<ul>
+<li><a href="/constructor/walletTransactionPeerUser">walletTransactionPeerUser</a>: a Telegram user</li>
+<li><a href="/constructor/walletTransactionPeerChannel">walletTransactionPeerChannel</a>: a Telegram channel</li>
+<li><a href="/constructor/walletTransactionPeerAddress">walletTransactionPeerAddress</a>: a TON address that isn&#39;t associated to a known Telegram user or channel</li>
+<li><a href="/constructor/walletTransactionPeerOnramp">walletTransactionPeerOnramp</a>: Grams <a href="/api/onramp">bought using an external provider &raquo;</a></li>
+<li><a href="/constructor/walletTransactionPeerTelegramGift">walletTransactionPeerTelegramGift</a>, <a href="/constructor/walletTransactionPeerOnchainGift">walletTransactionPeerOnchainGift</a>: an operation on a <a href="/api/gifts#gifts-in-the-wallet-transaction-history">collectible gift, see here &raquo;</a> for more info</li>
+<li><a href="/constructor/walletTransactionPeerStaking">walletTransactionPeerStaking</a>: a <a href="#staking">staking operation &raquo;</a></li>
+<li><a href="/constructor/walletTransactionPeerUnsupported">walletTransactionPeerUnsupported</a>: another transaction, that should be displayed as a generic deposit or withdrawal, according to the sign of <code>amount</code></li>
+</ul>
+<p>If the <code>nft</code> field is set, the transaction transferred the specified <a href="#nfts">NFT &raquo;</a>.  </p>
+<p>If the <code>key_change</code> flag is set, the transaction <a href="#changing-the-signing-key">changed the signing key &raquo;</a> of the wallet: <code>peer</code> must be ignored.  </p>
+<p>If the <code>suspected_spam</code> flag is set, the transaction is suspected to be spam.  </p>
+<h3><a class="anchor" name="transfers" href="#transfers"><i class="anchor-icon"></i></a>Transfers</h3>
+<h4><a class="anchor" name="signing-a-transfer" href="#signing-a-transfer"><i class="anchor-icon"></i></a>Signing a transfer</h4>
+<p>To send Grams, the client first generates the internal message to the recipient, containing the amount and an optional <a href="#transfer-comments">comment &raquo;</a>, and wraps it in a request to the <a href="#wallet-address">wallet&#39;s smart contract &raquo;</a>:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Field</th>
+<th align="center">Size (bits)</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>opcode</code></td>
+<td align="center">32</td>
+<td><code>0x63896e75</code></td>
+</tr>
+<tr>
+<td><code>wallet_id</code></td>
+<td align="center">32</td>
+<td>The <a href="#wallet-address">wallet ID &raquo;</a></td>
+</tr>
+<tr>
+<td><code>valid_until</code></td>
+<td align="center">32</td>
+<td>Unixtime until which the request is valid</td>
+</tr>
+<tr>
+<td><code>seqno</code></td>
+<td align="center">32</td>
+<td>Current sequence number of the wallet</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td align="center">8</td>
+<td>Send mode of the message</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td align="center">reference</td>
+<td>The internal message to the recipient</td>
+</tr>
+</tbody>
+</table>
+<p>The send mode is <code>3</code> for normal transfers, and <code>130</code> to send the whole balance of the wallet (in this case, the amount in the message is <code>0</code>).  </p>
+<p>The request is signed with the <a href="#secret-phrase-and-keys">signing key &raquo;</a>: the 512-bit Ed25519 signature of the hash of the request cell is prepended to the request, and the result is used as the body of an external message to the wallet. If the wallet&#39;s smart contract isn&#39;t deployed yet, the message must also contain its <code>StateInit</code>.  </p>
+<p>The current sequence number of the wallet can be fetched from the blockchain, for example using the <a href="/api/ton-connect#ton-center-api">TON Center API &raquo;</a>.  </p>
+<p>The amount of the transfer must be bigger than or equal to <a href="/api/config#wallet-transfer-min-nanos">wallet_transfer_min_nanos &raquo;</a>.  </p>
+<h4><a class="anchor" name="transfer-comments" href="#transfer-comments"><i class="anchor-icon"></i></a>Transfer comments</h4>
+<p>Transfers may contain a comment, stored in the body of the internal message.  </p>
+<p>The body of a public comment is composed of 32 zero bits, followed by the UTF-8 text of the comment.  </p>
+<p>Comments can also be encrypted, so that only the sender and the recipient can read them. The maximum length of an encrypted comment is 960 bytes. The body of an encrypted comment is composed of the 32-bit opcode <code>0x2167da4b</code>, followed by <code>payload</code>:</p>
+<pre><code>prefix     = random bytes, 16 to 31, so that the length of data is divisible by 16; prefix[0] = length of prefix
+data       = prefix || comment
+shared     = X25519(sender_private_key, recipient_public_key)
+msg_key    = HMAC-SHA512(key = sender_address, data = data)[0:16]
+x          = HMAC-SHA512(key = shared, data = msg_key)
+ciphertext = AES-256-CBC_encrypt(key = x[0:32], iv = x[32:48], data)
+payload    = (sender_public_key XOR recipient_public_key) || msg_key || ciphertext</code></pre>
+<p>Where:</p>
+<ul>
+<li>The sender&#39;s keys are the <a href="#secret-phrase-and-keys">signing key &raquo;</a> of the wallet, and the <code>recipient_public_key</code> is obtained using <a href="/method/wallet.getUserAddresses">wallet.getUserAddresses</a>. The Ed25519 keys are converted to X25519 keys to compute the shared secret.  </li>
+<li><code>sender_address</code> is the address of the sender&#39;s wallet, in the user-friendly, bounceable, URL-safe base64 form.  </li>
+</ul>
+<p>The payload is split into a chain of cells: the root cell contains the opcode and the first 35 bytes, and each of the following cells contains up to 127 bytes.  </p>
+<p>When receiving a <a href="/constructor/walletTransaction">walletTransaction</a> with the <code>comment_encrypted</code> flag set, <code>comment</code> contains the base64-encoded <code>payload</code> (without the opcode). To decrypt it, repeat the same steps using the user&#39;s private key and the public key of the other party (obtained by XORing the first 32 bytes of the payload with the user&#39;s own public key), and check that <code>msg_key</code> is correct after decrypting the data.  </p>
+<p>If the signing key <a href="#changing-the-signing-key">was changed &raquo;</a>, older comments may be encrypted for one of the previous keys.  </p>
+<h4><a class="anchor" name="sending-a-transfer" href="#sending-a-transfer"><i class="anchor-icon"></i></a>Sending a transfer</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateSentWalletTransaction'>updateSentWalletTransaction</a>#b1434d4a flags:<a href='/type/%23'>#</a> gasless:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> msg_hash:<a href='/type/string'>string</a> transaction:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/WalletTransaction'>WalletTransaction</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.sendTransfer'>wallet.sendTransfer</a>#d9e5d9e2 flags:<a href='/type/%23'>#</a> data_normal:<a href='/type/bytes'>bytes</a> data_gasless:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> user_id:<a href='/type/InputUser'>InputUser</a> random_id:<a href='/type/long'>long</a> = <a href='/type/Updates'>Updates</a>;
+<a href='/method/wallet.getTransactionsByMsgHash'>wallet.getTransactionsByMsgHash</a>#a6bb795d msg_hash:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/wallet.Transactions'>wallet.Transactions</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.sendTransfer">wallet.sendTransfer</a> to send a <a href="#signing-a-transfer">signed &raquo;</a> transfer:</p>
+<ul>
+<li><code>data_normal</code>: the signed external message, as a serialized bag of cells</li>
+<li><code>data_gasless</code>: optionally, an alternative version of the same transfer, that allows Telegram to <a href="#gasless-transfers">pay the network fee &raquo;</a></li>
+<li><code>user_id</code>: the recipient, if the Grams are being sent to a Telegram user: a <a href="#transfer-messages">service message &raquo;</a> will be sent to the private chat with the user.<br>Otherwise, pass an <a href="/constructor/inputUserEmpty">inputUserEmpty</a>.  </li>
+</ul>
+<p>The returned <a href="/type/Updates">Updates</a> constructor contains an <a href="/constructor/updateSentWalletTransaction">updateSentWalletTransaction</a>:</p>
+<ul>
+<li>The <code>gasless</code> flag indicates which of the two versions of the transfer was sent.  </li>
+<li>If the transaction was already executed on the blockchain, it&#39;s contained in <code>transaction</code>.  </li>
+<li>Otherwise, <code>msg_hash</code> must be passed to <a href="/method/wallet.getTransactionsByMsgHash">wallet.getTransactionsByMsgHash</a> until the transaction is returned.  </li>
+</ul>
+<p>The following errors indicate that the transfer was not sent:</p>
+<ul>
+<li><code>WALLET_TRANSFER_DATA_INVALID</code>: the passed data is invalid</li>
+<li><code>WALLET_KEY_MISMATCH</code>: the transfer wasn&#39;t signed with the current signing key of the wallet; the client should <a href="#wallet-state">refresh the state of the wallet &raquo;</a></li>
+<li><code>WALLET_TRANSFER_SEND_FAILED</code>: the transfer couldn&#39;t be sent to the blockchain</li>
+</ul>
+<p>If no response is received, or if a server error is returned, the transfer may have been sent anyway: to avoid sending the Grams twice, clients must not sign a new transfer until the previous one is found in the transaction history, or its <code>valid_until</code> time has passed.  </p>
+<p>The same method is also used to send all other transactions signed by the client, such as <a href="#staking">staking operations &raquo;</a> and <a href="/api/gifts#sending-a-prepared-on-chain-transaction">operations on collectible gifts &raquo;</a>: in this case, <code>user_id</code> must always be an <a href="/constructor/inputUserEmpty">inputUserEmpty</a>.  </p>
+<h4><a class="anchor" name="transfer-messages" href="#transfer-messages"><i class="anchor-icon"></i></a>Transfer messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/messageActionGramTransfer'>messageActionGramTransfer</a>#34f87469 flags:<a href='/type/%23'>#</a> comment_encrypted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> amount:<a href='/type/long'>long</a> peer_address:<a href='/type/string'>string</a> transaction_id:<a href='/type/string'>string</a> comment:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> onramp_provider_name:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> = <a href='/type/MessageAction'>MessageAction</a>;</code></pre>
+
+<p>When Grams are sent to a Telegram user by passing their ID to <a href="/method/wallet.sendTransfer">wallet.sendTransfer</a>, a <a href="/constructor/messageActionGramTransfer">messageActionGramTransfer</a> service message is sent to the private chat with the user, on behalf of the sender.  </p>
+<p><code>amount</code> is always positive: outgoing transfers can be recognized using the <code>out</code> flag of the <a href="/constructor/messageService">messageService</a>.  </p>
+<p>The full info about the transfer can be fetched by passing <code>transaction_id</code> to <a href="/method/wallet.getTransactionsByIDs">wallet.getTransactionsByIDs</a>.  </p>
+<p>If the <code>comment_encrypted</code> flag is set, <code>comment</code> is encrypted, and must be decrypted <a href="#transfer-comments">as described here &raquo;</a>.  </p>
+<p>If <code>onramp_provider_name</code> is set, the Grams weren&#39;t sent by a user, but <a href="/api/onramp">bought using the specified external provider &raquo;</a>.  </p>
+<p>After the user receives their first transfer, the <a href="/api/config#wallet-first-incoming-transfer">WALLET_FIRST_INCOMING_TRANSFER &raquo;</a> suggestion becomes available: no update is emitted when this happens, so clients should refetch the <a href="/api/config#suggestions">suggestions &raquo;</a> using <a href="/method/help.getPromoData">help.getPromoData</a> when receiving a <a href="/constructor/messageActionGramTransfer">messageActionGramTransfer</a>.  </p>
+<h4><a class="anchor" name="gasless-transfers" href="#gasless-transfers"><i class="anchor-icon"></i></a>Gasless transfers</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateWalletGaslessInfo'>updateWalletGaslessInfo</a>#a8ae1cac flags:<a href='/type/%23'>#</a> available:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> left:<a href='/type/int'>int</a> reset_at:<a href='/type/int'>int</a> min_amount:<a href='/type/long'>long</a> relayer_address:<a href='/type/string'>string</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getGaslessInfo'>wallet.getGaslessInfo</a>#742df0a1 = <a href='/type/Updates'>Updates</a>;
+<a href='/method/wallet.sendTransfer'>wallet.sendTransfer</a>#d9e5d9e2 flags:<a href='/type/%23'>#</a> data_normal:<a href='/type/bytes'>bytes</a> data_gasless:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> user_id:<a href='/type/InputUser'>InputUser</a> random_id:<a href='/type/long'>long</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>Telegram can pay the network fee of a limited number of transfers per day (<a href="/api/config#wallet-gasless-daily-transfers">wallet_gasless_daily_transfers &raquo;</a>).  </p>
+<p>Use <a href="/method/wallet.getGaslessInfo">wallet.getGaslessInfo</a> to check whether gasless transfers are available: the returned <a href="/type/Updates">Updates</a> constructor contains an <a href="/constructor/updateWalletGaslessInfo">updateWalletGaslessInfo</a>. The same update is also returned by <a href="/method/wallet.sendTransfer">wallet.sendTransfer</a>.  </p>
+<p>A gasless transfer can be sent only if all of the following conditions are true:</p>
+<ul>
+<li>The <code>available</code> flag is set, and <code>left</code> is bigger than <code>0</code></li>
+<li>The amount is bigger than or equal to both <code>min_amount</code> and <a href="/api/config#wallet-gasless-min-nanos">wallet_gasless_min_nanos &raquo;</a></li>
+<li>The recipient is not the user&#39;s own wallet</li>
+</ul>
+<p>To send it, pass to <a href="/method/wallet.sendTransfer">wallet.sendTransfer</a> both the normal transfer in <code>data_normal</code>, and the gasless version in <code>data_gasless</code>. The gasless version contains the same request (with the same <code>seqno</code> and <code>valid_until</code>), with the following differences:</p>
+<ul>
+<li>The <code>opcode</code> is <code>0x63896e74</code></li>
+<li>The signed request is the body of an <strong>internal</strong> message to the wallet, that will be sent by Telegram</li>
+</ul>
+<p>As both versions have the same <code>seqno</code>, only one of them can be executed.  </p>
+<p><code>relayer_address</code> contains the address of the wallet used by Telegram to send gasless transfers.  </p>
+<h3><a class="anchor" name="nfts" href="#nfts"><i class="anchor-icon"></i></a>NFTs</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/wallet.nftAttribute'>wallet.nftAttribute</a>#4c1ef10e trait_type:<a href='/type/string'>string</a> value:<a href='/type/string'>string</a> = <a href='/type/wallet.NftAttribute'>wallet.NftAttribute</a>;
+<a href='/constructor/wallet.nftItem'>wallet.nftItem</a>#173dfaf3 flags:<a href='/type/%23'>#</a> collection_address:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> address:<a href='/type/string'>string</a> owner_address:<a href='/type/string'>string</a> index:<a href='/type/string'>string</a> name:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> description:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> image:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/WebDocument'>WebDocument</a> image_small:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/WebDocument'>WebDocument</a> content_url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/WebDocument'>WebDocument</a> lottie:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/WebDocument'>WebDocument</a> attributes:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/wallet.NftAttribute'>wallet.NftAttribute</a>&gt; extra:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/DataJSON'>DataJSON</a> gift:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/StarGift'>StarGift</a> = <a href='/type/wallet.NftItem'>wallet.NftItem</a>;
+<a href='/constructor/wallet.nftItems'>wallet.nftItems</a>#794d486f flags:<a href='/type/%23'>#</a> items:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/wallet.NftItem'>wallet.NftItem</a>&gt; next_offset:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/wallet.NftItems'>wallet.NftItems</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getNfts'>wallet.getNfts</a>#8c12f3a4 offset:<a href='/type/string'>string</a> limit:<a href='/type/int'>int</a> = <a href='/type/wallet.NftItems'>wallet.NftItems</a>;</code></pre>
+
+<p>Use <a href="/method/wallet.getNfts">wallet.getNfts</a> to get the NFTs owned by the wallet, including the ones currently on sale at a fixed price. At most 20 NFTs can be returned by a single call: pass the returned <code>next_offset</code> to <code>offset</code> to fetch the next page.  </p>
+<p>If <code>gift</code> is set, the NFT is a <a href="/api/gifts#collectible-gifts">collectible gift &raquo;</a>, and should be displayed as such, without downloading the media of the NFT.  </p>
+<p>The media files of the NFT are contained in <a href="/constructor/webDocument">webDocument</a> constructors, and must be downloaded <a href="/api/files#downloading-webfiles">as described here &raquo;</a>. Clients should not download files contained in <a href="/constructor/webDocumentNoProxy">webDocumentNoProxy</a> constructors, to avoid disclosing the user&#39;s IP address to the owner of the NFT collection.  </p>
+<h3><a class="anchor" name="wallet-cards" href="#wallet-cards"><i class="anchor-icon"></i></a>Wallet cards</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/mediaAreaCoordinates'>mediaAreaCoordinates</a>#cfc9e002 flags:<a href='/type/%23'>#</a> x:<a href='/type/double'>double</a> y:<a href='/type/double'>double</a> w:<a href='/type/double'>double</a> h:<a href='/type/double'>double</a> rotation:<a href='/type/double'>double</a> radius:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/double'>double</a> = <a href='/type/MediaAreaCoordinates'>MediaAreaCoordinates</a>;
+
+<a href='/constructor/inputWalletCardSticker'>inputWalletCardSticker</a>#57df45a7 coordinates:<a href='/type/MediaAreaCoordinates'>MediaAreaCoordinates</a> nft_address:<a href='/type/string'>string</a> = <a href='/type/InputWalletCardSticker'>InputWalletCardSticker</a>;
+
+<a href='/constructor/wallet.cardSticker'>wallet.cardSticker</a>#f3010cba coordinates:<a href='/type/MediaAreaCoordinates'>MediaAreaCoordinates</a> nft:<a href='/type/wallet.NftItem'>wallet.NftItem</a> = <a href='/type/wallet.CardSticker'>wallet.CardSticker</a>;
+<a href='/constructor/wallet.card'>wallet.card</a>#8ed043b1 flags:<a href='/type/%23'>#</a> stickers:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/wallet.CardSticker'>wallet.CardSticker</a>&gt; bg_nft_item:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/wallet.NftItem'>wallet.NftItem</a> address:<a href='/type/string'>string</a> balance:<a href='/type/long'>long</a> = <a href='/type/wallet.Card'>wallet.Card</a>;
+
+<a href='/constructor/userFull'>userFull</a>#12c774ad flags:<a href='/type/%23'>#</a> blocked:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> phone_calls_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> phone_calls_private:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> can_pin_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> has_scheduled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/constructor/true'>true</a> video_calls_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/constructor/true'>true</a> voice_messages_forbidden:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.20?<a href='/constructor/true'>true</a> translations_disabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.23?<a href='/constructor/true'>true</a> stories_pinned_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.26?<a href='/constructor/true'>true</a> blocked_my_stories_from:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.27?<a href='/constructor/true'>true</a> wallpaper_overridden:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.28?<a href='/constructor/true'>true</a> contact_require_premium:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.29?<a href='/constructor/true'>true</a> read_dates_private:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.30?<a href='/constructor/true'>true</a> flags2:<a href='/type/%23'>#</a> sponsored_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.7?<a href='/constructor/true'>true</a> can_view_revenue:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.9?<a href='/constructor/true'>true</a> bot_can_manage_emoji_status:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.10?<a href='/constructor/true'>true</a> display_gifts_button:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.16?<a href='/constructor/true'>true</a> noforwards_my_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.23?<a href='/constructor/true'>true</a> noforwards_peer_enabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.24?<a href='/constructor/true'>true</a> unofficial_security_risk:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.26?<a href='/constructor/true'>true</a> id:<a href='/type/long'>long</a> about:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> settings:<a href='/type/PeerSettings'>PeerSettings</a> personal_photo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/type/Photo'>Photo</a> profile_photo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/Photo'>Photo</a> fallback_photo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.22?<a href='/type/Photo'>Photo</a> notify_settings:<a href='/type/PeerNotifySettings'>PeerNotifySettings</a> bot_info:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/BotInfo'>BotInfo</a> pinned_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/int'>int</a> common_chats_count:<a href='/type/int'>int</a> folder_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/type/int'>int</a> ttl_period:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/int'>int</a> theme:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/type/ChatTheme'>ChatTheme</a> private_forward_name:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.16?<a href='/type/string'>string</a> bot_group_admin_rights:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/ChatAdminRights'>ChatAdminRights</a> bot_broadcast_admin_rights:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/ChatAdminRights'>ChatAdminRights</a> wallpaper:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.24?<a href='/type/WallPaper'>WallPaper</a> stories:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.25?<a href='/type/PeerStories'>PeerStories</a> business_work_hours:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.0?<a href='/type/BusinessWorkHours'>BusinessWorkHours</a> business_location:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.1?<a href='/type/BusinessLocation'>BusinessLocation</a> business_greeting_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.2?<a href='/type/BusinessGreetingMessage'>BusinessGreetingMessage</a> business_away_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.3?<a href='/type/BusinessAwayMessage'>BusinessAwayMessage</a> business_intro:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.4?<a href='/type/BusinessIntro'>BusinessIntro</a> birthday:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.5?<a href='/type/Birthday'>Birthday</a> personal_channel_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.6?<a href='/type/long'>long</a> personal_channel_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.6?<a href='/type/int'>int</a> stargifts_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.8?<a href='/type/int'>int</a> starref_program:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.11?<a href='/type/StarRefProgram'>StarRefProgram</a> bot_verification:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.12?<a href='/type/BotVerification'>BotVerification</a> send_paid_messages_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.14?<a href='/type/long'>long</a> disallowed_gifts:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.15?<a href='/type/DisallowedGiftsSettings'>DisallowedGiftsSettings</a> stars_rating:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.17?<a href='/type/StarsRating'>StarsRating</a> stars_my_pending_rating:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.18?<a href='/type/StarsRating'>StarsRating</a> stars_my_pending_rating_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.18?<a href='/type/int'>int</a> main_tab:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.20?<a href='/type/ProfileTab'>ProfileTab</a> saved_music:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.21?<a href='/type/Document'>Document</a> note:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.22?<a href='/type/TextWithEntities'>TextWithEntities</a> bot_manager_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.25?<a href='/type/long'>long</a> wallet_card:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.19?<a href='/type/wallet.Card'>wallet.Card</a> share_theme:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.27?<a href='/type/ShareTheme'>ShareTheme</a> bot_profile_widget:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.28?<a href='/type/BotProfileWidget'>BotProfileWidget</a> = <a href='/type/UserFull'>UserFull</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.setCardStickers'>wallet.setCardStickers</a>#68509ac flags:<a href='/type/%23'>#</a> stickers:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputWalletCardSticker'>InputWalletCardSticker</a>&gt; bg_nft_address:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/wallet.Card'>wallet.Card</a>;</code></pre>
+
+<p>The wallet of a user is shown on their profile page as a card, contained in <a href="/constructor/userFull">userFull</a>.<code>wallet_card</code>: it contains the address and the balance of the wallet (which may be slightly outdated), and is visible to all users.  </p>
+<p>The user can decorate the card with stickers, chosen among the <a href="/api/gifts#collectible-gifts">collectible gifts &raquo;</a> stored in the wallet as <a href="#nfts">NFTs &raquo;</a>, using <a href="/method/wallet.setCardStickers">wallet.setCardStickers</a>:</p>
+<ul>
+<li><code>stickers</code> replaces the full list of stickers: up to 10 stickers can be passed, and each NFT can be used only once. Pass an empty list to remove all stickers.  </li>
+<li><code>bg_nft_address</code> can be set to the address of one of the NFTs in <code>stickers</code>, to use the colors of the gift for the background of the card.<br>Only gifts from the collections listed in <a href="/api/config#wallet-card-bg-gifts">wallet_card_bg_gifts &raquo;</a> can be used: the name of the collection is the part of <a href="/constructor/starGiftUnique">starGiftUnique</a>.<code>slug</code> before the last <code>-</code>.  </li>
+</ul>
+<p>The method may take up to 20 seconds to complete, and returns the updated card.  </p>
+<p>Stickers are removed automatically when the NFT is transferred out of the wallet, or when the wallet is <a href="#importing-or-replacing-the-wallet">replaced &raquo;</a>.  </p>
+<h3><a class="anchor" name="staking" href="#staking"><i class="anchor-icon"></i></a>Staking</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/walletStakingInfo'>walletStakingInfo</a>#d90a0d4a flags:<a href='/type/%23'>#</a> halted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> deposits_closed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> apr:<a href='/type/double'>double</a> staked:<a href='/type/long'>long</a> available:<a href='/type/long'>long</a> pending_ton:<a href='/type/long'>long</a> round_closes_at:<a href='/type/int'>int</a> daily_profit:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/long'>long</a> monthly_profit:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/long'>long</a> earned_total:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/long'>long</a> = <a href='/type/wallet.StakingInfo'>wallet.StakingInfo</a>;
+
+<a href='/constructor/walletStakingPrepared'>walletStakingPrepared</a>#3ea23faf destination:<a href='/type/string'>string</a> value:<a href='/type/long'>long</a> body:<a href='/type/bytes'>bytes</a> = <a href='/type/wallet.StakingPrepared'>wallet.StakingPrepared</a>;
+
+<a href='/constructor/walletStakingActionDeposit'>walletStakingActionDeposit</a>#55b9ed3b = <a href='/type/WalletStakingAction'>WalletStakingAction</a>;
+<a href='/constructor/walletStakingActionWithdraw'>walletStakingActionWithdraw</a>#f18bd73 = <a href='/type/WalletStakingAction'>WalletStakingAction</a>;
+<a href='/constructor/walletStakingActionWithdrawPending'>walletStakingActionWithdrawPending</a>#34e46ca8 = <a href='/type/WalletStakingAction'>WalletStakingAction</a>;
+<a href='/constructor/walletTransactionPeerStaking'>walletTransactionPeerStaking</a>#9f7783f7 action:<a href='/type/WalletStakingAction'>WalletStakingAction</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getStakingInfo'>wallet.getStakingInfo</a>#a75d90fb = <a href='/type/wallet.StakingInfo'>wallet.StakingInfo</a>;
+<a href='/method/wallet.stake'>wallet.stake</a>#321d6b4f flags:<a href='/type/%23'>#</a> stake_all:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> amount:<a href='/type/long'>long</a> = <a href='/type/wallet.StakingPrepared'>wallet.StakingPrepared</a>;
+<a href='/method/wallet.unstake'>wallet.unstake</a>#f46f432c flags:<a href='/type/%23'>#</a> withdraw_all:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> amount:<a href='/type/long'>long</a> = <a href='/type/wallet.StakingPrepared'>wallet.StakingPrepared</a>;
+<a href='/method/wallet.sendTransfer'>wallet.sendTransfer</a>#d9e5d9e2 flags:<a href='/type/%23'>#</a> data_normal:<a href='/type/bytes'>bytes</a> data_gasless:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> user_id:<a href='/type/InputUser'>InputUser</a> random_id:<a href='/type/long'>long</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>If the <a href="/api/config#wallet-staking">wallet_staking &raquo;</a> client configuration parameter is true, Grams stored in the wallet can be staked to receive rewards.  </p>
+<p>Use <a href="/method/wallet.getStakingInfo">wallet.getStakingInfo</a> to get info about the staked Grams and the rate of return. The returned info may be up to 2 minutes old.  </p>
+<p>To stake some Grams, invoke <a href="/method/wallet.stake">wallet.stake</a>, passing the <code>amount</code>, or setting the <code>stake_all</code> flag to stake the whole balance, except for a reserve kept in the wallet.<br>In the latter case, <code>amount</code> is ignored.<br><code>amount</code> must be bigger than 1 Gram: 1 Gram of the attached amount is not staked, and is used to pay for the operation; the unused part is returned to the wallet.  </p>
+<p>To withdraw staked Grams, invoke <a href="/method/wallet.unstake">wallet.unstake</a>, passing the <code>amount</code>, or setting the <code>withdraw_all</code> flag. If the staking pool can&#39;t pay out the full amount immediately (see <a href="/constructor/walletStakingInfo">walletStakingInfo</a>.<code>available</code>), the Grams will be received automatically after the end of the current staking round.  </p>
+<p>Both methods only prepare a transaction: the client must <a href="#signing-a-transfer">sign &raquo;</a> an internal message to <code>destination</code>, with exactly <code>value</code> nanograms attached and <code>body</code> (a serialized bag of cells) as the body, and <a href="#sending-a-transfer">send it &raquo;</a> using <a href="/method/wallet.sendTransfer">wallet.sendTransfer</a>, passing an <a href="/constructor/inputUserEmpty">inputUserEmpty</a> in <code>user_id</code>.  </p>
+<p>The staking info should be refetched 3-5 seconds after sending the transaction.  </p>
+<p>Staking operations appear in the <a href="#transaction-history">transaction history &raquo;</a> with a <a href="/constructor/walletTransactionPeerStaking">walletTransactionPeerStaking</a> peer, with one of the following actions:</p>
+<ul>
+<li><a href="/constructor/walletStakingActionDeposit">walletStakingActionDeposit</a>: Grams were staked</li>
+<li><a href="/constructor/walletStakingActionWithdraw">walletStakingActionWithdraw</a>: staked Grams were received, including the rewards</li>
+<li><a href="/constructor/walletStakingActionWithdrawPending">walletStakingActionWithdrawPending</a>: a withdrawal was requested, and will be completed by a separate transaction after the end of the current staking round</li>
+</ul>
+<p>The following errors may be returned:</p>
+<ul>
+<li><code>WALLET_UNAVAILABLE</code>, <code>WALLET_CREATING</code>: the user has no wallet, or it&#39;s still being created</li>
+<li><code>WALLET_STAKE_AMOUNT_TOO_SMALL</code>, <code>WALLET_UNSTAKE_AMOUNT_TOO_SMALL</code>: the specified amount is too small</li>
+<li><code>WALLET_STAKING_NOTHING</code>: there is nothing to withdraw</li>
+<li><code>WALLET_STAKING_DEPOSITS_CLOSED</code>: new deposits are not accepted</li>
+<li><code>WALLET_STAKING_DISABLED</code>, <code>WALLET_STAKING_POOL_HALTED</code>, <code>WALLET_STAKING_POOL_UNREACHABLE</code>: staking is currently unavailable</li>
+</ul>
+<h3><a class="anchor" name="withdrawing-revenue-to-the-wallet" href="#withdrawing-revenue-to-the-wallet"><i class="anchor-icon"></i></a>Withdrawing revenue to the wallet</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/account.tmpPassword'>account.tmpPassword</a>#db64fd34 tmp_password:<a href='/type/bytes'>bytes</a> valid_until:<a href='/type/int'>int</a> = <a href='/type/account.TmpPassword'>account.TmpPassword</a>;
+
+&#45;--functions---
+
+<a href='/method/account.getTmpPassword'>account.getTmpPassword</a>#449e0b51 password:<a href='/type/InputCheckPasswordSRP'>InputCheckPasswordSRP</a> period:<a href='/type/int'>int</a> = <a href='/type/account.TmpPassword'>account.TmpPassword</a>;
+<a href='/method/payments.withdrawStarsRevenueToWallet'>payments.withdrawStarsRevenueToWallet</a>#5717e709 flags:<a href='/type/%23'>#</a> ton:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> peer:<a href='/type/InputPeer'>InputPeer</a> amount:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/long'>long</a> tmp_password:<a href='/type/bytes'>bytes</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>The <a href="/api/stars#revenue-statistics">Grams earned &raquo;</a> by the current user can be withdrawn directly to their wallet, without using <a href="/api/stars#withdrawing-revenue">Fragment &raquo;</a>:</p>
+<ol>
+<li>Invoke <a href="/method/payments.getStarsRevenueStats">payments.getStarsRevenueStats</a> with the <code>ton</code> flag set and <a href="/constructor/inputPeerSelf">inputPeerSelf</a> in <code>peer</code>, and check that the <code>status.withdrawal_enabled</code> flag is set and that <code>status.available_balance</code> is bigger than <code>0</code>.  </li>
+<li>Invoke <a href="/method/account.getTmpPassword">account.getTmpPassword</a>, passing the user&#39;s <a href="/api/srp">2FA password &raquo;</a>, to obtain a temporary password.  </li>
+<li>Invoke <a href="/method/payments.withdrawStarsRevenueToWallet">payments.withdrawStarsRevenueToWallet</a> with the <code>ton</code> flag set and <a href="/constructor/inputPeerSelf">inputPeerSelf</a> in <code>peer</code>, passing the <code>tmp_password</code> returned by the previous call, and no <code>amount</code>, to withdraw the whole available balance.  </li>
+</ol>
+<p>If the user doesn&#39;t have a wallet, it is created automatically: a <code>WALLET_CREATING</code> error is returned while the wallet is being created, in which case the call must be repeated later.  </p>
+<p>If a <code>FEATURE_DISABLED</code> or <code>API_WITHDRAWAL_FEATURE_DISABLED</code> error is returned, direct withdrawals are not available for the user, and clients should fall back to the <a href="/api/stars#withdrawing-revenue">withdrawal using Fragment &raquo;</a>.  </p>
+<p>A successful method call only means that the withdrawal was started: the Grams are received when the transaction is executed on the blockchain.  </p>
+<h3><a class="anchor" name="balance-in-the-wallet-bot" href="#balance-in-the-wallet-bot"><i class="anchor-icon"></i></a>Balance in the wallet bot</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/wallet.existingBalance'>wallet.existingBalance</a>#bde90a8d flags:<a href='/type/%23'>#</a> has_balance:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> url:<a href='/type/string'>string</a> = <a href='/type/wallet.ExistingBalance'>wallet.ExistingBalance</a>;
+
+&#45;--functions---
+
+<a href='/method/wallet.getExistingWaltBalance'>wallet.getExistingWaltBalance</a>#691f4360 = <a href='/type/wallet.ExistingBalance'>wallet.ExistingBalance</a>;</code></pre>
+
+<p>Before the introduction of the built-in wallet, Grams could be stored in the balance of the <a href="https://t.me/walt">@walt</a> bot.  </p>
+<p>Use <a href="/method/wallet.getExistingWaltBalance">wallet.getExistingWaltBalance</a> to check whether the user has a positive balance in the bot: if the <code>has_balance</code> flag is set, clients should show a button to open the <code>url</code>, which leads to the bot.  </p>
+<h3><a class="anchor" name="sharing-wallet-information-with-bots" href="#sharing-wallet-information-with-bots"><i class="anchor-icon"></i></a>Sharing wallet information with bots</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/userWallet'>userWallet</a>#454d2737 flags:<a href='/type/%23'>#</a> address:<a href='/type/string'>string</a> balance:<a href='/type/long'>long</a> public_key:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> state_init:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> = <a href='/type/UserWallet'>UserWallet</a>;</code></pre>
+
+<p><a href="/constructor/userWallet">userWallet</a> is used to share info about the user&#39;s wallet with a bot, when the user signs data or sends a transaction from a <a href="/api/bots/widgets#wallet-queries">widget &raquo;</a>.  </p>
+<h3><a class="anchor" name="transfer-links" href="#transfer-links"><i class="anchor-icon"></i></a>Transfer links</h3>
+<p><a href="/api/links#gram-transfer-links">Gram transfer links &raquo;</a> can be used to open the wallet, optionally choosing the recipient and the amount of a transfer.  </p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

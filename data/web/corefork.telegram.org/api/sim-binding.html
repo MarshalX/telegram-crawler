@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>SIM binding</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Telegram may bind an account to the SIM card of one of its devices.">
+    <meta property="og:title" content="SIM binding">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Telegram may bind an account to the SIM card of one of its devices.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/sim-binding.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/sim-binding.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/sim-binding" >SIM binding</a></li></ul></div>
+  <h1 id="dev_page_title">SIM binding</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Telegram may bind an account to the SIM card of one of its devices.</p>
+<p>This article describes how clients receive the state of the binding, and how they report diagnostic information about it.</p>
+<h3><a class="anchor" name="sim-binding-state" href="#sim-binding-state"><i class="anchor-icon"></i></a>SIM binding state</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/account.simBindState'>account.simBindState</a>#ea80490 flags:<a href='/type/%23'>#</a> bound:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> primary:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> weak:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> required:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> restricted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> until_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/int'>int</a> = <a href='/type/account.SimBindState'>account.SimBindState</a>;
+
+<a href='/constructor/updateSimBindState'>updateSimBindState</a>#c5adbac5 state:<a href='/type/account.SimBindState'>account.SimBindState</a> = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>The SIM binding state of the current account and session is contained in an <a href="/constructor/account.simBindState">account.simBindState</a> constructor, received in an <a href="/constructor/updateSimBindState">updateSimBindState</a> update, with the following fields:</p>
+<ul>
+<li><code>bound</code> - Set if the account is bound to a SIM card.</li>
+<li><code>primary</code> - Set if the current session is the main device of the account, i.e. the one that confirms the SIM card. If <code>bound</code> is set and <code>primary</code> isn&#39;t, another session is the main device.</li>
+<li><code>weak</code> - Set if the binding is weak.</li>
+<li><code>required</code> - Set if SIM binding is required for the account.</li>
+<li><code>restricted</code> - Set if the current session is frozen: until the binding is confirmed, all methods except those listed below will return a <code>401 SIM_BIND_REQUIRED</code> RPC error.</li>
+<li><code>until_date</code> - End date associated with the state (unixtime).</li>
+</ul>
+<p>A frozen session can still use the following methods:</p>
+<ul>
+<li><a href="/method/account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a></li>
+<li><a href="/method/account.getAuthorizations">account.getAuthorizations</a>, <a href="/method/account.resetAuthorization">account.resetAuthorization</a>, <a href="/method/auth.resetAuthorizations">auth.resetAuthorizations</a>, <a href="/method/auth.logOut">auth.logOut</a></li>
+<li><a href="/method/account.registerDevice">account.registerDevice</a>, <a href="/method/account.unregisterDevice">account.unregisterDevice</a></li>
+<li><a href="/method/help.getConfig">help.getConfig</a>, <a href="/method/help.getAppConfig">help.getAppConfig</a></li>
+<li><a href="/method/langpack.getLangPack">langpack.getLangPack</a>, <a href="/method/langpack.getDifference">langpack.getDifference</a>, <a href="/method/langpack.getStrings">langpack.getStrings</a></li>
+</ul>
+<p>A <code>401 SIM_BIND_REQUIRED</code> RPC error does not mean that the session was terminated: clients must not log out the user when receiving it.</p>
+<p>Clients should cache the last received state, along with the time when it was received, as both are used when <a href="#reporting-diagnostics">reporting diagnostics &raquo;</a>.</p>
+<h3><a class="anchor" name="reporting-diagnostics" href="#reporting-diagnostics"><i class="anchor-icon"></i></a>Reporting diagnostics</h3>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/account.reportSimBindDiagnostics'>account.reportSimBindDiagnostics</a>#12573e2 events:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputSimBindDiagnosticEvent'>InputSimBindDiagnosticEvent</a>&gt; = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>If the <a href="/api/config#sim-bind-diagnostics">sim_bind_diagnostics client configuration key &raquo;</a> is equal to true, clients should report events related to the SIM cards of the device using <a href="/method/account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a>.</p>
+<p>The configuration key must be checked separately for each account: if it is absent or equal to false, no event must be recorded, and all events that weren&#39;t sent yet must be deleted.</p>
+<h4><a class="anchor" name="recording-events" href="#recording-events"><i class="anchor-icon"></i></a>Recording events</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputSimInfo'>inputSimInfo</a>#aa73cfff flags:<a href='/type/%23'>#</a> ambiguous:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> subscription_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> carrier:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> ios_token:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> = <a href='/type/InputSimInfo'>InputSimInfo</a>;
+
+<a href='/constructor/inputSimBindDiagnosticSubscription'>inputSimBindDiagnosticSubscription</a>#24ece61c flags:<a href='/type/%23'>#</a> subscription_id:<a href='/type/int'>int</a> slot_index:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> sim_state:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> home_mcc_mnc:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> = <a href='/type/InputSimBindDiagnosticSubscription'>InputSimBindDiagnosticSubscription</a>;
+
+<a href='/constructor/inputSimBindDiagnosticEvent'>inputSimBindDiagnosticEvent</a>#ca57b6f6 flags:<a href='/type/%23'>#</a> sim_present:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/constructor/true'>true</a> sim_changed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/constructor/true'>true</a> event_id:<a href='/type/string'>string</a> correlation_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/string'>string</a> trigger:<a href='/type/string'>string</a> network:<a href='/type/string'>string</a> client_date:<a href='/type/int'>int</a> subscriptions:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputSimBindDiagnosticSubscription'>InputSimBindDiagnosticSubscription</a>&gt; active_subscription_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> background_seconds:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/int'>int</a> check_duration_ms:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/int'>int</a> reason:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/string'>string</a> ui_event:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/string'>string</a> local_bound_subscription_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/int'>int</a> code_entry:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/string'>string</a> retriever_result:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/string'>string</a> retriever_error:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/type/string'>string</a> cached_state_age_seconds:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/int'>int</a> last_server_outcome:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/string'>string</a> sim:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/InputSimInfo'>InputSimInfo</a> = <a href='/type/InputSimBindDiagnosticEvent'>InputSimBindDiagnosticEvent</a>;</code></pre>
+
+<p>Each <a href="/constructor/inputSimBindDiagnosticEvent">inputSimBindDiagnosticEvent</a> is a full snapshot of the local state, generated when one of the following events occurs (<code>trigger</code>):</p>
+<ul>
+<li>The app is opened, or returns to the foreground</li>
+<li>The app goes to the background</li>
+<li>The SIM cards of the device change (as the system may notify multiple changes in a row, generate a single event 5 seconds after the last one)</li>
+<li>The user binds a SIM card, or recovers a session frozen by SIM binding</li>
+<li>The user logs in</li>
+<li>The user logs out</li>
+</ul>
+<p>Generate a random <code>event_id</code> for each event, and store the event locally before sending it: <code>event_id</code> must not change if the event is sent again.</p>
+<p>Information that is not known must be omitted, instead of passing zeroes or empty values. In particular, <code>subscriptions</code> must be omitted if the list of SIM cards can&#39;t be fully obtained: in this case, only <code>active_subscription_count</code> is passed.</p>
+<p>iOS does not expose the list of SIM cards: there, <code>subscriptions</code> is always empty and <code>active_subscription_count</code> is always <code>0</code>.</p>
+<p>If exactly one SIM card is ready, its identifier is passed to <a href="/constructor/inputSimInfo">inputSimInfo</a>.<code>subscription_id</code>; if there is more than one, <code>ambiguous</code> is set, instead.</p>
+<h4><a class="anchor" name="sending-events" href="#sending-events"><i class="anchor-icon"></i></a>Sending events</h4>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/account.reportSimBindDiagnostics'>account.reportSimBindDiagnostics</a>#12573e2 events:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputSimBindDiagnosticEvent'>InputSimBindDiagnosticEvent</a>&gt; = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>Events are stored in a separate queue for each account, containing at most 20 events (the oldest event is removed when a new one is added to a full queue), none older than 30 days.</p>
+<p>Events generated when the app is opened, resumed or sent to the background don&#39;t have to be sent immediately. Send the entire queue, from the oldest to the newest event, when any other event is added, when the queue is full, or when its oldest event is more than 24 hours old.</p>
+<p>The result of <a href="/method/account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a> must be handled as follows:</p>
+<ul>
+<li>On success, remove the sent events from the queue, and process the returned <a href="/type/Updates">Updates</a>, which may contain an <a href="/constructor/updateSimBindState">updateSimBindState</a>.</li>
+<li>If a <code>SIM_BIND_DIAGNOSTICS_INVALID</code> RPC error is returned, remove the sent events from the queue without sending them again.</li>
+<li>If a <code>FLOOD_WAIT_%d</code> RPC error is returned, wait for the specified number of seconds before sending any other event.</li>
+<li>For all other errors, keep the events and try again later.</li>
+</ul>
+<p>Before invoking <a href="/method/auth.logOut">auth.logOut</a>, add a logout event and send the queue once, waiting at most 5 seconds for the result, then log out regardless of the outcome and delete the queue.</p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

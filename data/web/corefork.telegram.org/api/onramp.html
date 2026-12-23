@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Buying cryptocurrency</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Users can top up the built-in wallet through third-party on-ramp providers.">
+    <meta property="og:title" content="Buying cryptocurrency">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Users can top up the built-in wallet through third-party on-ramp providers.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/onramp.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/onramp.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/onramp" >Buying cryptocurrency</a></li></ul></div>
+  <h1 id="dev_page_title">Buying cryptocurrency</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Users can top up the built-in <a href="/api/wallet">wallet &raquo;</a> by buying cryptocurrency with fiat money through an <em>on-ramp provider</em>, a third-party service that accepts the payment and sends the purchased cryptocurrency to the address of the wallet.  </p>
+<h3><a class="anchor" name="providers" href="#providers"><i class="anchor-icon"></i></a>Providers</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/onrampProviderInfo'>onrampProviderInfo</a>#0dc27582 flags:<a href='/type/%23'>#</a> supports_base_currencies:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> supports_limits:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> supports_quote:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> id:<a href='/type/string'>string</a> name:<a href='/type/string'>string</a> crypto_currencies:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; = <a href='/type/OnrampProviderInfo'>OnrampProviderInfo</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.getOnrampProviders'>payments.getOnrampProviders</a>#3f3e00dc flags:<a href='/type/%23'>#</a> crypto_currency:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/OnrampProviderInfo'>OnrampProviderInfo</a>&gt;;
+<a href='/method/payments.getOnrampBaseCurrencies'>payments.getOnrampBaseCurrencies</a>#1c8bedf3 provider:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt;;</code></pre>
+
+<p>Use <a href="/method/payments.getOnrampProviders">payments.getOnrampProviders</a> to fetch the list of available providers, optionally passing a cryptocurrency (i.e. <code>gram</code>) to <code>crypto_currency</code> to only return the providers that support it.  </p>
+<p>The flags of the returned <a href="/constructor/onrampProviderInfo">onrampProviderInfo</a> constructors indicate which of the other methods can be used with the provider:  </p>
+<ul>
+<li><code>supports_base_currencies</code> - <a href="/method/payments.getOnrampBaseCurrencies">payments.getOnrampBaseCurrencies</a> can be used to fetch the ISO 4217 codes of the fiat currencies that can be used to buy the specified cryptocurrency</li>
+<li><code>supports_limits</code> - <a href="#purchase-limits">Purchase limits &raquo;</a> can be fetched</li>
+<li><code>supports_quote</code> - <a href="#quotes">Quotes &raquo;</a> can be fetched</li>
+</ul>
+<h3><a class="anchor" name="availability" href="#availability"><i class="anchor-icon"></i></a>Availability</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/onrampMethodAvailability'>onrampMethodAvailability</a>#9ec8c6a8 flags:<a href='/type/%23'>#</a> available:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> payment_method:<a href='/type/string'>string</a> = <a href='/type/OnrampMethodAvailability'>OnrampMethodAvailability</a>;
+<a href='/constructor/onrampAvailability'>onrampAvailability</a>#f9c84973 flags:<a href='/type/%23'>#</a> allowed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> buy_allowed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> country_code:<a href='/type/string'>string</a> state:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> methods:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/OnrampMethodAvailability'>OnrampMethodAvailability</a>&gt; = <a href='/type/OnrampAvailability'>OnrampAvailability</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.getOnrampAvailability'>payments.getOnrampAvailability</a>#2ec29951 flags:<a href='/type/%23'>#</a> provider:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> base_currency:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/OnrampAvailability'>OnrampAvailability</a>;</code></pre>
+
+<p>Use <a href="/method/payments.getOnrampAvailability">payments.getOnrampAvailability</a> to check whether a provider can be used in the current location of the user, and with which payment methods.  </p>
+<p>In the returned <a href="/constructor/onrampAvailability">onrampAvailability</a>, <code>allowed</code> is set if the user can use the provider, <code>buy_allowed</code> is set if the user can buy cryptocurrency through the provider, and <code>methods</code> contains the payment methods of the provider: only those with the <code>available</code> flag can be used.  </p>
+<h3><a class="anchor" name="purchase-limits" href="#purchase-limits"><i class="anchor-icon"></i></a>Purchase limits</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/onrampLimits'>onrampLimits</a>#7be2677e base_currency:<a href='/type/string'>string</a> base_min_amount:<a href='/type/string'>string</a> base_max_amount:<a href='/type/string'>string</a> crypto_min_amount:<a href='/type/string'>string</a> crypto_max_amount:<a href='/type/string'>string</a> payment_method:<a href='/type/string'>string</a> = <a href='/type/OnrampLimits'>OnrampLimits</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.getOnrampLimits'>payments.getOnrampLimits</a>#80e851fd flags:<a href='/type/%23'>#</a> provider:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> base_currency:<a href='/type/string'>string</a> payment_method:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/OnrampLimits'>OnrampLimits</a>;</code></pre>
+
+<p>If the <code>supports_limits</code> flag of the <a href="#providers">provider &raquo;</a> is set, use <a href="/method/payments.getOnrampLimits">payments.getOnrampLimits</a> to fetch the minimum and maximum amounts that can be bought, expressed both in the fiat currency (<code>base_*</code>) and in the cryptocurrency (<code>crypto_*</code>), optionally for a specific payment method; otherwise, an <code>ONRAMP_CAPABILITY_UNSUPPORTED</code> RPC error is returned.  </p>
+<h3><a class="anchor" name="quotes" href="#quotes"><i class="anchor-icon"></i></a>Quotes</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/onrampQuote'>onrampQuote</a>#7a8011e9 base_currency:<a href='/type/string'>string</a> base_amount:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> crypto_amount:<a href='/type/string'>string</a> crypto_price:<a href='/type/string'>string</a> fee_amount:<a href='/type/string'>string</a> extra_fee_amount:<a href='/type/string'>string</a> network_fee_amount:<a href='/type/string'>string</a> total_amount:<a href='/type/string'>string</a> payment_method:<a href='/type/string'>string</a> expires_date:<a href='/type/int'>int</a> = <a href='/type/OnrampQuote'>OnrampQuote</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.getOnrampQuote'>payments.getOnrampQuote</a>#e06645fa flags:<a href='/type/%23'>#</a> provider:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> base_currency:<a href='/type/string'>string</a> base_amount:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> crypto_amount:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> payment_method:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> = <a href='/type/OnrampQuote'>OnrampQuote</a>;</code></pre>
+
+<p>If the <code>supports_quote</code> flag of the <a href="#providers">provider &raquo;</a> is set, use <a href="/method/payments.getOnrampQuote">payments.getOnrampQuote</a> to fetch the price and the fees of a purchase; otherwise, an <code>ONRAMP_CAPABILITY_UNSUPPORTED</code> RPC error is returned.  </p>
+<p>Pass either the amount of fiat currency to spend to <code>base_amount</code>, or the amount of cryptocurrency to buy to <code>crypto_amount</code>.  </p>
+<p>The returned <a href="/constructor/onrampQuote">onrampQuote</a> is only valid until <code>expires_date</code>: fetch a new one if the user hasn&#39;t started the purchase by then.  </p>
+<h3><a class="anchor" name="starting-a-purchase" href="#starting-a-purchase"><i class="anchor-icon"></i></a>Starting a purchase</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/onrampSession'>onrampSession</a>#d1e42e24 provider:<a href='/type/string'>string</a> session_id:<a href='/type/string'>string</a> url:<a href='/type/string'>string</a> expires_date:<a href='/type/int'>int</a> = <a href='/type/OnrampSession'>OnrampSession</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.createOnrampSession'>payments.createOnrampSession</a>#a2197cf6 flags:<a href='/type/%23'>#</a> provider:<a href='/type/string'>string</a> crypto_currency:<a href='/type/string'>string</a> address:<a href='/type/string'>string</a> payment_method:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> base_currency:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> base_amount:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> memo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> theme:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/string'>string</a> success_return_url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/string'>string</a> fail_return_url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/string'>string</a> crypto_amount:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/string'>string</a> = <a href='/type/OnrampSession'>OnrampSession</a>;</code></pre>
+
+<p>To start a purchase, invoke <a href="/method/payments.createOnrampSession">payments.createOnrampSession</a>, passing the address of the <a href="/api/wallet">wallet &raquo;</a> to <code>address</code>, then open the returned <code>url</code>, where the user can complete the payment on the website of the provider.  </p>
+<p>If the user already chose a currency, an amount or a payment method, pass them to <code>base_currency</code>, <code>base_amount</code> or <code>crypto_amount</code> (depending on which of the two amounts was specified by the user), and <code>payment_method</code>.  </p>
+<h3><a class="anchor" name="received-funds" href="#received-funds"><i class="anchor-icon"></i></a>Received funds</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/walletTransactionPeerOnramp'>walletTransactionPeerOnramp</a>#e595186e flags:<a href='/type/%23'>#</a> address:<a href='/type/string'>string</a> domain:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> provider_name:<a href='/type/string'>string</a> = <a href='/type/WalletTransactionPeer'>WalletTransactionPeer</a>;
+<a href='/constructor/messageActionGramTransfer'>messageActionGramTransfer</a>#34f87469 flags:<a href='/type/%23'>#</a> comment_encrypted:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> amount:<a href='/type/long'>long</a> peer_address:<a href='/type/string'>string</a> transaction_id:<a href='/type/string'>string</a> comment:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> onramp_provider_name:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> = <a href='/type/MessageAction'>MessageAction</a>;</code></pre>
+
+<p>Funds bought through an on-ramp provider appear in the <a href="/api/wallet">transaction history of the wallet &raquo;</a> with a <a href="/constructor/walletTransactionPeerOnramp">walletTransactionPeerOnramp</a> peer.  </p>
+<p>The name of the provider is also contained in the <code>onramp_provider_name</code> field of the <a href="/constructor/messageActionGramTransfer">messageActionGramTransfer</a> service message.  </p>
+<h3><a class="anchor" name="currency-rates" href="#currency-rates"><i class="anchor-icon"></i></a>Currency rates</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/currencyRate'>currencyRate</a>#30d9743c currency:<a href='/type/string'>string</a> rate:<a href='/type/double'>double</a> = <a href='/type/CurrencyRate'>CurrencyRate</a>;
+<a href='/constructor/payments.currencyRates'>payments.currencyRates</a>#bbcce4c2 rates:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/CurrencyRate'>CurrencyRate</a>&gt; = <a href='/type/payments.CurrencyRates'>payments.CurrencyRates</a>;
+
+&#45;--functions---
+
+<a href='/method/payments.getCurrencyRates'>payments.getCurrencyRates</a>#d35983e8 = <a href='/type/payments.CurrencyRates'>payments.CurrencyRates</a>;</code></pre>
+
+<p>Use <a href="/method/payments.getCurrencyRates">payments.getCurrencyRates</a> to fetch the exchange rates of fiat currencies, to display the balance of the <a href="/api/wallet">wallet &raquo;</a> in the currency preferred by the user.  </p>
+<p>The <code>rate</code> of each <a href="/constructor/currencyRate">currencyRate</a> is the price of one US dollar in the specified currency: to obtain the price of one Gram, multiply it by the value of the <a href="/api/config#ton-usd-rate"><code>ton_usd_rate</code> &raquo;</a> client configuration parameter.  </p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>In-app browser settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="The settings of the in-app browser are synchronized between all sessions of the account.">
+    <meta property="og:title" content="In-app browser settings">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="The settings of the in-app browser are synchronized between all sessions of the account.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/web-browser.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/web-browser.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/web-browser" >In-app browser settings</a></li></ul></div>
+  <h1 id="dev_page_title">In-app browser settings</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Clients may open links in a browser embedded in the app (<strong>in-app browser</strong>) instead of the default browser of the device (<strong>external browser</strong>): the settings of the in-app browser are synchronized between all sessions of the account.  </p>
+<h3><a class="anchor" name="browser-settings" href="#browser-settings"><i class="anchor-icon"></i></a>Browser settings</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/account.webBrowserSettingsNotModified'>account.webBrowserSettingsNotModified</a>#c31c8f4e = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;
+<a href='/constructor/account.webBrowserSettings'>account.webBrowserSettings</a>#79eb8cb3 flags:<a href='/type/%23'>#</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> display_close_button:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> external_exceptions:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WebDomainException'>WebDomainException</a>&gt; inapp_exceptions:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WebDomainException'>WebDomainException</a>&gt; hash:<a href='/type/long'>long</a> = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;
+
+<a href='/constructor/updateWebBrowserSettings'>updateWebBrowserSettings</a>#c39a2ade flags:<a href='/type/%23'>#</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> display_close_button:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/account.getWebBrowserSettings'>account.getWebBrowserSettings</a>#56655768 hash:<a href='/type/long'>long</a> = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;
+<a href='/method/account.updateWebBrowserSettings'>account.updateWebBrowserSettings</a>#9adf82fe flags:<a href='/type/%23'>#</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> display_close_button:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;</code></pre>
+
+<p>Use <a href="/method/account.getWebBrowserSettings">account.getWebBrowserSettings</a> to fetch the current settings, passing to <code>hash</code> the <code>hash</code> of the last received <a href="/constructor/account.webBrowserSettings">account.webBrowserSettings</a>, or <code>0</code> if none is cached: if the settings did not change, <a href="/constructor/account.webBrowserSettingsNotModified">account.webBrowserSettingsNotModified</a> is returned.  </p>
+<p>The following settings are available:</p>
+<ul>
+<li><code>open_external_browser</code> - If set, links are opened in the external browser; otherwise, they are opened in the in-app browser.<br>Websites in the <a href="#website-exceptions">exception lists&nbsp;&raquo;</a> override this setting.  </li>
+<li><code>display_close_button</code> - If set, the in-app browser shows a close button.  </li>
+</ul>
+<p>Use <a href="/method/account.updateWebBrowserSettings">account.updateWebBrowserSettings</a> to change the settings: a flag that is not set is disabled, so always pass both the changed flag and the current value of the other flag.  </p>
+<p>If the settings are changed, the other sessions receive an <a href="/constructor/updateWebBrowserSettings">updateWebBrowserSettings</a> update with the new value of both flags.  </p>
+<h3><a class="anchor" name="website-exceptions" href="#website-exceptions"><i class="anchor-icon"></i></a>Website exceptions</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/webDomainException'>webDomainException</a>#933ca597 flags:<a href='/type/%23'>#</a> domain:<a href='/type/string'>string</a> url:<a href='/type/string'>string</a> title:<a href='/type/string'>string</a> favicon:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> = <a href='/type/WebDomainException'>WebDomainException</a>;
+
+<a href='/constructor/account.webBrowserSettings'>account.webBrowserSettings</a>#79eb8cb3 flags:<a href='/type/%23'>#</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> display_close_button:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> external_exceptions:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WebDomainException'>WebDomainException</a>&gt; inapp_exceptions:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/WebDomainException'>WebDomainException</a>&gt; hash:<a href='/type/long'>long</a> = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;
+
+<a href='/constructor/updateWebBrowserException'>updateWebBrowserException</a>#140502d1 flags:<a href='/type/%23'>#</a> delete:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Bool'>Bool</a> exception:<a href='/type/WebDomainException'>WebDomainException</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/account.toggleWebBrowserSettingsException'>account.toggleWebBrowserSettingsException</a>#60ed4229 flags:<a href='/type/%23'>#</a> delete:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> open_external_browser:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Bool'>Bool</a> url:<a href='/type/string'>string</a> = <a href='/type/Updates'>Updates</a>;
+<a href='/method/account.deleteWebBrowserSettingsExceptions'>account.deleteWebBrowserSettingsExceptions</a>#86a0765d = <a href='/type/account.WebBrowserSettings'>account.WebBrowserSettings</a>;</code></pre>
+
+<p>Users can choose to always open specific websites in the external or in-app browser, using the following lists contained in <a href="/constructor/account.webBrowserSettings">account.webBrowserSettings</a>:</p>
+<ul>
+<li><code>external_exceptions</code> - Websites that are always opened in the external browser: applies if the <code>open_external_browser</code> flag is <strong>not</strong> set.  </li>
+<li><code>inapp_exceptions</code> - Websites that are always opened in the in-app browser: applies if the <code>open_external_browser</code> flag is set.  </li>
+</ul>
+<p>An exception matches all links to its <code>domain</code> and to all subdomains of <code>domain</code>, case-insensitively.<br>Exceptions cannot be limited to a subdomain: for example, when adding an exception for <code>https://sub.example.com/path</code>, the <code>domain</code> of the exception will be <code>example.com</code>.  </p>
+<p>Use <a href="/method/account.toggleWebBrowserSettingsException">account.toggleWebBrowserSettingsException</a> to add, change or remove the exception for the website of the passed <code>url</code>:</p>
+<ul>
+<li>To always open the website in the external browser, set <code>open_external_browser</code> to <a href="/constructor/boolTrue">boolTrue</a>.  </li>
+<li>To always open the website in the in-app browser, set <code>open_external_browser</code> to <a href="/constructor/boolFalse">boolFalse</a>.  </li>
+<li>To remove the exception, set only the <code>delete</code> flag.  </li>
+</ul>
+<p>Each list can contain at most <code>100</code> websites.  </p>
+<p>The method returns an <a href="/constructor/updateWebBrowserException">updateWebBrowserException</a> update, which must be handled as follows:</p>
+<ul>
+<li>If the <code>delete</code> flag is set, remove the <code>domain</code> of the passed <code>exception</code> from both lists.  </li>
+<li>Otherwise, add the <code>exception</code> to <code>external_exceptions</code> if <code>open_external_browser</code> is equal to <a href="/constructor/boolTrue">boolTrue</a>, or to <code>inapp_exceptions</code> if it is equal to <a href="/constructor/boolFalse">boolFalse</a>, and remove it from the other list.  </li>
+</ul>
+<p>Use <a href="/method/account.deleteWebBrowserSettingsExceptions">account.deleteWebBrowserSettingsExceptions</a> to remove all exceptions from both lists: the method returns the new settings.  </p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Bot widgets</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Bots can send small interactive HTML documents rendered directly inside of a message, or in place of their profile.">
+    <meta property="og:title" content="Bot widgets">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Bots can send small interactive HTML documents rendered directly inside of a message, or in place of their profile.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/bots/widgets.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/bots/widgets.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/bots%2Fwidgets" >Bot widgets</a></li></ul></div>
+  <h1 id="dev_page_title">Bot widgets</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Bots can send <strong>widgets</strong>: small interactive HTML documents rendered directly inside of a message, or in place of the bot&#39;s profile.  </p>
+<p>This article describes how widgets are sent, rendered and updated using the MTProto API: see <a href="/bots/widgets">here &raquo;</a> for the bot-side guide on how to design widgets, and for the reference of the <code>TelegramWidget</code> JavaScript object available to widgets.  </p>
+<p>A widget is composed of:</p>
+<ul>
+<li>Its <strong>code</strong>, a self-contained HTML document with inline CSS and JavaScript, which cannot be changed after the widget is sent.</li>
+<li>Its <strong>state</strong>, two optional strings of up to 1024 bytes, which can only be changed by the bot and are read by the widget:<ul>
+<li>The <a href="#public-and-chat-data">public data &raquo;</a> (<em>shared state</em> in the bot-side guide), visible wherever the widget is shown, including forwards.</li>
+<li>The <a href="#public-and-chat-data">chat data &raquo;</a> (<em>chat state</em> in the bot-side guide), tied to a single message and never forwarded.</li>
+</ul>
+</li>
+</ul>
+<p>Widgets have no network access: they can only communicate with the bot, using <a href="#widget-queries">queries &raquo;</a> sent by the client.  </p>
+<p>Currently, in the production environment, bots can only send widgets to private chats with users, and the sent widgets <a href="/api/content-protection#for-bots">cannot be forwarded &raquo;</a>; groups, <a href="#widgets-in-inline-results">inline results &raquo;</a> and forwards are only available in the <a href="/bots/widgets#availability">test environment &raquo;</a>.  </p>
+<h3><a class="anchor" name="sending-widgets" href="#sending-widgets"><i class="anchor-icon"></i></a>Sending widgets</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/inputMediaWidget'>inputMediaWidget</a>#44f6c04e flags:<a href='/type/%23'>#</a> allow_queries:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> shared_widget:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> width:<a href='/type/int'>int</a> height:<a href='/type/int'>int</a> html:<a href='/type/string'>string</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> = <a href='/type/InputMedia'>InputMedia</a>;
+<a href='/constructor/messageMediaWidget'>messageMediaWidget</a>#2238f214 flags:<a href='/type/%23'>#</a> is_copy:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> background_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> width:<a href='/type/int'>int</a> height:<a href='/type/int'>int</a> payload:<a href='/type/bytes'>bytes</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> public_data_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/string'>string</a> widget_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/long'>long</a> = <a href='/type/MessageMedia'>MessageMedia</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.sendMedia'>messages.sendMedia</a>#330e77f flags:<a href='/type/%23'>#</a> silent:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> background:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> clear_draft:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/constructor/true'>true</a> update_stickersets_order:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/constructor/true'>true</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.16?<a href='/constructor/true'>true</a> allow_paid_floodskip:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.19?<a href='/constructor/true'>true</a> peer:<a href='/type/InputPeer'>InputPeer</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputReplyTo'>InputReplyTo</a> media:<a href='/type/InputMedia'>InputMedia</a> message:<a href='/type/string'>string</a> random_id:<a href='/type/long'>long</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/ReplyMarkup'>ReplyMarkup</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; schedule_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/int'>int</a> schedule_repeat_period:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.24?<a href='/type/int'>int</a> send_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/InputPeer'>InputPeer</a> quick_reply_shortcut:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/InputQuickReplyShortcut'>InputQuickReplyShortcut</a> effect:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/long'>long</a> allow_paid_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/type/long'>long</a> suggested_post:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.22?<a href='/type/SuggestedPost'>SuggestedPost</a> = <a href='/type/Updates'>Updates</a>;
+<a href='/method/messages.uploadMedia'>messages.uploadMedia</a>#14967978 flags:<a href='/type/%23'>#</a> business_connection_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> peer:<a href='/type/InputPeer'>InputPeer</a> media:<a href='/type/InputMedia'>InputMedia</a> = <a href='/type/MessageMedia'>MessageMedia</a>;</code></pre>
+
+<p>To send a widget, bots must pass an <a href="/constructor/inputMediaWidget">inputMediaWidget</a> to <a href="/method/messages.sendMedia">messages.sendMedia</a>, with the following fields:</p>
+<ul>
+<li><code>html</code> - The source code of the widget, 1-32768 bytes of UTF-8 text without NUL characters; it must be passed uncompressed, but it must not exceed 4096 bytes once compressed by the server with zlib at level 9.  </li>
+<li><code>width</code>, <code>height</code> - Size of the widget in logical pixels, <code>0</code> to choose it automatically, see <a href="#widget-size">here &raquo;</a> for more info.</li>
+<li><code>public_data</code>, <code>chat_data</code> - Initial <a href="#public-and-chat-data">state &raquo;</a> of the widget.</li>
+<li><code>allow_queries</code> - Whether the widget can send <a href="#widget-queries">queries &raquo;</a> to the bot.</li>
+<li><code>shared_widget</code> - Whether to create a <a href="#shared-widgets">shared widget &raquo;</a>.</li>
+</ul>
+<p>The caption is passed to <code>message</code> and <code>entities</code>, as for any other media; set <code>invert_media</code> to show it above the widget.<br>Bots should always specify a caption, as it is shown in the chat list, in notifications and by clients that do not support widgets.  </p>
+<p>Widgets can be sent to private chats with users, and to the <a href="/api/channel">basic groups and supergroups &raquo;</a> the bot is a member of, if the bot is allowed to use inline bots there (i.e. if <a href="/constructor/chatBannedRights">chatBannedRights</a>.<code>send_inline</code> is not set, see <a href="/api/rights#banned-rights">here &raquo;</a> for more info on banned rights). Widgets cannot be sent to channels.  </p>
+<p>The following RPC errors may be returned when sending a widget:</p>
+<ul>
+<li><code>INPUT_MEDIA_WIDGET_TOO_LARGE</code> - The HTML exceeds one of the two size limits.</li>
+<li><code>INPUT_MEDIA_WIDGET_HTML_INVALID</code> - The HTML is not valid UTF-8, or contains NUL characters.</li>
+<li><code>INPUT_MEDIA_WIDGET_DATA_TOO_LARGE</code> - The public or chat data exceeds 1024 bytes.</li>
+<li><code>INPUT_MEDIA_WIDGET_DATA_INVALID</code> - The public or chat data is not valid UTF-8, or contains NUL characters.</li>
+</ul>
+<p>The sent <a href="/constructor/message">message</a> will contain a <a href="/constructor/messageMediaWidget">messageMediaWidget</a>, see <a href="#rendering-widgets">here &raquo;</a> for more info on how to render it.  </p>
+<p>The caption can be edited as usual with <a href="/method/messages.editMessage">messages.editMessage</a>, the HTML cannot be changed: to change the state, use the <a href="#editing-the-data">appropriate methods &raquo;</a>.  </p>
+<h4><a class="anchor" name="shared-widgets" href="#shared-widgets"><i class="anchor-icon"></i></a>Shared widgets</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputMediaWidgetId'>inputMediaWidgetId</a>#7c855cb5 flags:<a href='/type/%23'>#</a> widget_id:<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/InputMedia'>InputMedia</a>;</code></pre>
+
+<p>By default widgets are <strong>static</strong>: the HTML and the state are stored in the message, and each forward contains a copy of the HTML and of the public data as of the moment of forwarding.  </p>
+<p>If the <code>shared_widget</code> flag of <a href="/constructor/inputMediaWidget">inputMediaWidget</a> is set, the server creates a <strong>shared widget</strong>: a standalone object that contains the HTML, the size, the public data and the <code>allow_queries</code> flag, and can be shown by any number of messages.  </p>
+<p>The identifier of the shared widget is returned in <a href="/constructor/messageMediaWidget">messageMediaWidget</a>.<code>widget_id</code>, and can be passed by the bot that created it to an <a href="/constructor/inputMediaWidgetId">inputMediaWidgetId</a>, to send the same widget again: only the <code>chat_data</code> and the caption are specific to the new message.  </p>
+<p>All messages and forwards with the same <code>widget_id</code> have the same public data, and <a href="#editing-the-data">changing it &raquo;</a> affects all of them; the shared widget can still be edited by its identifier after all messages that contain it are deleted.  </p>
+<h4><a class="anchor" name="widgets-in-inline-results" href="#widgets-in-inline-results"><i class="anchor-icon"></i></a>Widgets in inline results</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputBotInlineMessageWidget'>inputBotInlineMessageWidget</a>#f597a3f0 flags:<a href='/type/%23'>#</a> allow_queries:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> shared_widget:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> width:<a href='/type/int'>int</a> height:<a href='/type/int'>int</a> html:<a href='/type/string'>string</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/ReplyMarkup'>ReplyMarkup</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; = <a href='/type/InputBotInlineMessage'>InputBotInlineMessage</a>;
+<a href='/constructor/inputBotInlineMessageWidgetId'>inputBotInlineMessageWidgetId</a>#fe8b792b flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> widget_id:<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/ReplyMarkup'>ReplyMarkup</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; = <a href='/type/InputBotInlineMessage'>InputBotInlineMessage</a>;
+<a href='/constructor/botInlineMessageWidget'>botInlineMessageWidget</a>#baa17834 flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> width:<a href='/type/int'>int</a> height:<a href='/type/int'>int</a> payload:<a href='/type/bytes'>bytes</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> public_data_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/ReplyMarkup'>ReplyMarkup</a> widget_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/long'>long</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; = <a href='/type/BotInlineMessage'>BotInlineMessage</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.setInlineBotResults'>messages.setInlineBotResults</a>#bb12a419 flags:<a href='/type/%23'>#</a> gallery:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> private:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> query_id:<a href='/type/long'>long</a> results:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/InputBotInlineResult'>InputBotInlineResult</a>&gt; cache_time:<a href='/type/int'>int</a> next_offset:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> switch_pm:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/InlineBotSwitchPM'>InlineBotSwitchPM</a> switch_webview:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/InlineBotWebView'>InlineBotWebView</a> = <a href='/type/Bool'>Bool</a>;
+<a href='/method/messages.sendInlineBotResult'>messages.sendInlineBotResult</a>#c0cf7646 flags:<a href='/type/%23'>#</a> silent:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> background:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> clear_draft:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> hide_via:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/constructor/true'>true</a> peer:<a href='/type/InputPeer'>InputPeer</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputReplyTo'>InputReplyTo</a> random_id:<a href='/type/long'>long</a> query_id:<a href='/type/long'>long</a> id:<a href='/type/string'>string</a> schedule_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/int'>int</a> send_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/InputPeer'>InputPeer</a> quick_reply_shortcut:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/InputQuickReplyShortcut'>InputQuickReplyShortcut</a> allow_paid_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/type/long'>long</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>Bots can also offer widgets as <a href="/api/bots/inline#2-answering-to-an-inline-query">inline results &raquo;</a>, by passing to the <code>send_message</code> field of an <a href="/constructor/inputBotInlineResult">inputBotInlineResult</a> either:</p>
+<ul>
+<li>An <a href="/constructor/inputBotInlineMessageWidget">inputBotInlineMessageWidget</a>, to send a new widget: if the <code>shared_widget</code> flag is set, a new <a href="#shared-widgets">shared widget &raquo;</a> is created every time the result is sent.</li>
+<li>An <a href="/constructor/inputBotInlineMessageWidgetId">inputBotInlineMessageWidgetId</a>, to send an existing <a href="#shared-widgets">shared widget &raquo;</a>.</li>
+</ul>
+<p>The caption is passed to <code>message</code> and <code>entities</code>.  </p>
+<p>Users will receive a <a href="/constructor/botInlineMessageWidget">botInlineMessageWidget</a> in the inline results, which should be rendered as a <strong>preview</strong> of the widget, using the <code>payload</code>, size and state it contains.<br>Previews must not receive any input (tapping on one must <a href="/api/bots/inline#3-sending-the-inline-query-result">send the result &raquo;</a>), must not send <a href="#widget-queries">queries &raquo;</a> or poll the <a href="#polling-the-public-data">public data &raquo;</a>, and must not receive any information about the user.  </p>
+<p>Once sent, the message contains an ordinary <a href="/constructor/messageMediaWidget">messageMediaWidget</a> with its own chat data. Widget results cannot be sent to channels.  </p>
+<h3><a class="anchor" name="rendering-widgets" href="#rendering-widgets"><i class="anchor-icon"></i></a>Rendering widgets</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/messageMediaWidget'>messageMediaWidget</a>#2238f214 flags:<a href='/type/%23'>#</a> is_copy:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> can_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> background_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> width:<a href='/type/int'>int</a> height:<a href='/type/int'>int</a> payload:<a href='/type/bytes'>bytes</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> public_data_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/string'>string</a> widget_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/long'>long</a> = <a href='/type/MessageMedia'>MessageMedia</a>;</code></pre>
+
+<p>The <code>payload</code> of a <a href="/constructor/messageMediaWidget">messageMediaWidget</a> contains the HTML code of the widget, compressed with <strong>zlib</strong> (<a href="https://datatracker.ietf.org/doc/html/rfc1950">RFC 1950 &raquo;</a>, not gzip or raw deflate).<br>Clients should not enforce their own limits on the size of the decompressed HTML, as they are already enforced by the server.  </p>
+<p>If the payload cannot be decompressed, or if the client does not support widgets, the message should be shown as an unsupported message, along with its caption.  </p>
+<p>In the chat list, in notifications and in pinned message bars, clients should display the caption, or a generic “Widget” label if there is no caption.  </p>
+<h4><a class="anchor" name="sandboxing" href="#sandboxing"><i class="anchor-icon"></i></a>Sandboxing</h4>
+<p>The HTML and JavaScript code of widgets is untrusted, and is executed automatically as soon as the message is shown, without any user interaction: clients must run it in an isolated sandbox, with <strong>no network access</strong>, no navigation and no access to other widgets or to the client itself.  </p>
+<p>Official clients do not run the code in a WebView: the JavaScript is executed by the <a href="https://bellard.org/quickjs/">QuickJS &raquo;</a> engine, and each change made by the widget to its page is validated by the client against the <a href="/bots/widgets#what-widgets-support">list of supported HTML, CSS and JavaScript features &raquo;</a> before being drawn. Anything outside of that list must be removed, without failing the entire widget.  </p>
+<p>Clients must also enforce the <a href="/bots/widgets#limits">resource limits listed here &raquo;</a>: a widget that exceeds them is stopped, leaving its last frame on the screen, with a badge indicating that it was stopped; after two crashes in a row the widget should not be started again until the app is restarted.  </p>
+<p>Widgets that are off screen should be paused, and may be destroyed and re-created at any time: only the state and the <code>localStorage</code> survive.<br>The <code>localStorage</code> (4 KB) must be stored on the device separately for each message (or, for <a href="#profile-widgets">profile widgets &raquo;</a>, for each bot), and deleted along with the message; a forwarded message starts with an empty storage.  </p>
+<h4><a class="anchor" name="widget-size" href="#widget-size"><i class="anchor-icon"></i></a>Widget size</h4>
+<p>The <code>width</code> and <code>height</code> fields contain the size requested by the bot, in logical pixels:</p>
+<ul>
+<li><code>width</code> - If <code>0</code>, the widget takes the full width of the message bubble, otherwise the value must be clamped between <code>200</code> and the maximum width of the bubble.</li>
+<li><code>height</code> - If <code>0</code>, the widget takes the height of its content, otherwise the height is fixed. In both cases, the value must be clamped between <code>50</code> and <code>600</code>; overflowing content is clipped and cannot be scrolled.</li>
+</ul>
+<p>Clients should cache the content height of widgets with an automatic height, to avoid layout shifts the next time the message is shown.  </p>
+<h4><a class="anchor" name="widget-flags" href="#widget-flags"><i class="anchor-icon"></i></a>Widget flags</h4>
+<p>Clients must use the following <a href="/constructor/messageMediaWidget">messageMediaWidget</a> flags to choose what the widget is allowed to do, without trying to infer them from the message:</p>
+<ul>
+<li><code>is_copy</code> - The message is a forward: the widget has no chat data, and must not be given any information about the chat it is in.</li>
+<li><code>can_query</code> - The widget can send <a href="#widget-queries">queries &raquo;</a> to the bot when the user taps on it. If this flag is not set, the widget must also not be given any information about the current user.</li>
+<li><code>background_query</code> - The widget can also send queries without user interaction.</li>
+</ul>
+<p>The flags are set by the server as follows, only for widgets sent with the <code>allow_queries</code> flag (<code>can_query</code> and <code>background_query</code> are never set for other widgets):</p>
+<table class="table">
+<thead>
+<tr>
+<th>Message</th>
+<th align="center"><code>is_copy</code></th>
+<th align="center"><code>can_query</code></th>
+<th align="center"><code>background_query</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sent by the bot to a private chat with the user</td>
+<td align="center">No</td>
+<td align="center">Yes</td>
+<td align="center">Yes</td>
+</tr>
+<tr>
+<td>Sent by the bot to a group</td>
+<td align="center">No</td>
+<td align="center">Yes</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Sent <a href="#widgets-in-inline-results">via the bot &raquo;</a></td>
+<td align="center">No</td>
+<td align="center">Yes</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Forward of a <a href="#shared-widgets">shared widget &raquo;</a></td>
+<td align="center">Yes</td>
+<td align="center">Yes</td>
+<td align="center">No</td>
+</tr>
+<tr>
+<td>Forward of a static widget</td>
+<td align="center">Yes</td>
+<td align="center">No</td>
+<td align="center">No</td>
+</tr>
+</tbody>
+</table>
+<p>Widgets are always forwarded along with their author: the forward header is present even if the <code>drop_author</code> flag of <a href="/method/messages.forwardMessages">messages.forwardMessages</a> is set.  </p>
+<h4><a class="anchor" name="events" href="#events"><i class="anchor-icon"></i></a>Events</h4>
+<p>Widgets interact with the client using the <a href="/bots/widgets#telegramwidget"><code>TelegramWidget</code> &raquo;</a> object, which must be exposed by the client before the first script of the widget is executed.<br>Unlike <a href="/api/bots/webapps">Mini Apps &raquo;</a>, widgets do not use <a href="/api/web-events">web events &raquo;</a>.  </p>
+<p>Clients must handle the following calls made by the widget:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Call</th>
+<th>Client action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request</code></td>
+<td>Send a <a href="#widget-queries">query &raquo;</a> to the bot, and resolve the promise with its answer.</td>
+</tr>
+<tr>
+<td><code>watchPublicData</code>, <code>unwatchPublicData</code></td>
+<td>Start or stop <a href="#polling-the-public-data">polling the public data &raquo;</a>.</td>
+</tr>
+<tr>
+<td><code>wallet.sendTransaction</code>, <code>wallet.signData</code></td>
+<td>Show a wallet confirmation window, and <a href="#wallet-queries">send the outcome to the bot &raquo;</a>.</td>
+</tr>
+<tr>
+<td><code>openLink</code></td>
+<td>Open an external <code>https</code> link, after showing the full URL to the user and asking for confirmation.</td>
+</tr>
+<tr>
+<td><code>openTelegramLink</code></td>
+<td>Handle a <code>https://t.me</code> <a href="/api/links">deep link &raquo;</a>, as if the user clicked on it in a message.</td>
+</tr>
+<tr>
+<td><code>copyText</code></td>
+<td>Copy the text to the clipboard, and display a toast containing the copied text.</td>
+</tr>
+<tr>
+<td><code>HapticFeedback</code></td>
+<td>Play haptic feedback, if supported by the device.</td>
+</tr>
+<tr>
+<td><code>setResizeAnchor</code></td>
+<td>Choose which edge of the bubble stays in place when the height of the widget changes.</td>
+</tr>
+<tr>
+<td><code>ready</code></td>
+<td>The widget has drawn its first state.</td>
+</tr>
+</tbody>
+</table>
+<p><code>request</code> (unless <code>background_query</code> is set), <code>openLink</code>, <code>openTelegramLink</code> and <code>copyText</code> must be allowed only while handling a real tap of the user on the widget, and only once per tap.  </p>
+<p>Clients must emit the following events to the widget, after updating the related properties of the <code>TelegramWidget</code> object:</p>
+<table class="table">
+<thead>
+<tr>
+<th>Event</th>
+<th>Emitted when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chatDataChanged</code></td>
+<td>The <a href="#public-and-chat-data">chat data &raquo;</a> has changed.</td>
+</tr>
+<tr>
+<td><code>publicDataChanged</code></td>
+<td>The <a href="#public-and-chat-data">public data &raquo;</a> has changed.</td>
+</tr>
+<tr>
+<td><code>themeChanged</code></td>
+<td>The <a href="/api/themes">theme &raquo;</a> of the chat has changed.</td>
+</tr>
+<tr>
+<td><code>activated</code>, <code>deactivated</code></td>
+<td>The widget became visible, or is no longer visible.</td>
+</tr>
+<tr>
+<td><code>contentSafeAreaChanged</code></td>
+<td>The area of the widget covered by interface elements of the client, such as the message date, has changed.</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/bots/widgets#initializing-widgets">here &raquo;</a> for the full list of properties, methods and events.  </p>
+<h3><a class="anchor" name="public-and-chat-data" href="#public-and-chat-data"><i class="anchor-icon"></i></a>Public and chat data</h3>
+<p>The state of a widget is composed of two separate strings, both containing up to 1024 bytes of UTF-8 text in a format chosen by the bot, passed by clients to the widget in the <a href="/bots/widgets#the-widgets-state"><code>publicData</code> and <code>chatData</code> properties &raquo;</a>.  </p>
+<table class="table">
+<thead>
+<tr>
+<th>Public data</th>
+<th>Chat data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stored in</td>
+<td>The message, or the <a href="#shared-widgets">shared widget &raquo;</a></td>
+<td>The message</td>
+</tr>
+<tr>
+<td>Visible</td>
+<td>Wherever the widget is shown</td>
+<td>Only in the chat of the original message, to all of its members</td>
+</tr>
+<tr>
+<td>In forwards of static widgets</td>
+<td>A copy as of the moment of forwarding, never updated</td>
+<td>Never present</td>
+</tr>
+<tr>
+<td>In forwards of shared widgets</td>
+<td>The current public data of the shared widget</td>
+<td>Never present</td>
+</tr>
+<tr>
+<td>Changes to static widgets are received</td>
+<td>Through <a href="#receiving-data-changes">updates &raquo;</a></td>
+<td>Through <a href="#receiving-data-changes">updates &raquo;</a></td>
+</tr>
+<tr>
+<td>Changes to shared widgets are received</td>
+<td>By <a href="#polling-the-public-data">polling &raquo;</a></td>
+<td>Through <a href="#receiving-data-changes">updates &raquo;</a></td>
+</tr>
+</tbody>
+</table>
+<p>An empty string is equivalent to no data: in both cases the widget must see a <code>null</code> value.  </p>
+<h4><a class="anchor" name="editing-the-data" href="#editing-the-data"><i class="anchor-icon"></i></a>Editing the data</h4>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/messages.editMessageWidgetData'>messages.editMessageWidgetData</a>#f624bc1e flags:<a href='/type/%23'>#</a> peer:<a href='/type/InputPeer'>InputPeer</a> id:<a href='/type/int'>int</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> = <a href='/type/Updates'>Updates</a>;
+<a href='/method/messages.editInlineBotMessageWidgetData'>messages.editInlineBotMessageWidgetData</a>#6396ce2b flags:<a href='/type/%23'>#</a> id:<a href='/type/InputBotInlineMessageID'>InputBotInlineMessageID</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> = <a href='/type/Bool'>Bool</a>;
+<a href='/method/messages.editWidgetData'>messages.editWidgetData</a>#eac343c0 flags:<a href='/type/%23'>#</a> widget_id:<a href='/type/long'>long</a> public_data:<a href='/type/string'>string</a> cache_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Only the bot that sent a widget can change its data, using the following methods:</p>
+<ul>
+<li><a href="/method/messages.editMessageWidgetData">messages.editMessageWidgetData</a> - Edits the <code>public_data</code> and/or the <code>chat_data</code> of a widget in a message sent by the bot; if the widget is <a href="#shared-widgets">shared &raquo;</a>, the <code>public_data</code> is changed for all messages that show it.</li>
+<li><a href="/method/messages.editInlineBotMessageWidgetData">messages.editInlineBotMessageWidgetData</a> - Does the same for a message sent <a href="#widgets-in-inline-results">via the bot &raquo;</a>; the query must be sent to the <a href="/api/datacenter">datacenter &raquo;</a> specified in the <code>dc_id</code> of the inline message ID.</li>
+<li><a href="/method/messages.editWidgetData">messages.editWidgetData</a> - Edits the <code>public_data</code> of a <a href="#shared-widgets">shared widget &raquo;</a>, given its <code>widget_id</code>.<br>The optional <code>cache_time</code> changes the <a href="#polling-the-public-data">polling period &raquo;</a> of the widget: 5-3600 seconds, 30 by default; if not set, the current value is kept.</li>
+</ul>
+<p>When editing a message, a field that is not set is left unchanged, and an empty string removes the data.  </p>
+<p>Edits are silent: the message is not marked as edited, and no notification is sent.  </p>
+<p>Message edits are subject to the same flood limits as sending a message, and each shared widget can be edited at most once per second.  </p>
+<p>If the data exceeds 1024 bytes a <code>WIDGET_DATA_TOO_LARGE</code> RPC error is returned; if it is not valid UTF-8 or contains NUL characters, a <code>WIDGET_DATA_INVALID</code> RPC error is returned.  </p>
+<h4><a class="anchor" name="receiving-data-changes" href="#receiving-data-changes"><i class="anchor-icon"></i></a>Receiving data changes</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateMessageWidgetData'>updateMessageWidgetData</a>#bbb078dd flags:<a href='/type/%23'>#</a> peer:<a href='/type/Peer'>Peer</a> msg_id:<a href='/type/int'>int</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> public_data_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> pts:<a href='/type/int'>int</a> pts_count:<a href='/type/int'>int</a> = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>When the bot edits the data of a widget in a private chat or <a href="/api/channel#basic-groups">basic group &raquo;</a>, an <a href="/constructor/updateMessageWidgetData">updateMessageWidgetData</a> is received, which belongs to the <a href="/api/updates#message-related-event-sequences">common message box sequence &raquo;</a>, and must be applied according to its <code>pts</code> and <code>pts_count</code>.<br>In <a href="/api/channel#supergroups">supergroups &raquo;</a>, an <a href="/constructor/updateEditChannelMessage">updateEditChannelMessage</a> containing the full message is received, instead.  </p>
+<p>Clients must store the received <code>public_data</code> (along with its <code>public_data_hash</code>) and <code>chat_data</code> in the message, and pass them to the widget if it&#39;s currently running, emitting the <a href="#events"><code>chatDataChanged</code> and/or <code>publicDataChanged</code> events &raquo;</a> without restarting it.  </p>
+<h4><a class="anchor" name="polling-the-public-data" href="#polling-the-public-data"><i class="anchor-icon"></i></a>Polling the public data</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/messages.widgetPublicDataNotModified'>messages.widgetPublicDataNotModified</a>#b9196e57 period:<a href='/type/int'>int</a> = <a href='/type/messages.WidgetPublicData'>messages.WidgetPublicData</a>;
+<a href='/constructor/messages.widgetPublicData'>messages.widgetPublicData</a>#4493bff hash:<a href='/type/long'>long</a> data:<a href='/type/string'>string</a> period:<a href='/type/int'>int</a> = <a href='/type/messages.WidgetPublicData'>messages.WidgetPublicData</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.getWidgetPublicData'>messages.getWidgetPublicData</a>#6fc53181 peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> hash:<a href='/type/long'>long</a> = <a href='/type/messages.WidgetPublicData'>messages.WidgetPublicData</a>;</code></pre>
+
+<p>Changes to the public data of a <a href="#shared-widgets">shared widget &raquo;</a> must be polled by clients, using <a href="/method/messages.getWidgetPublicData">messages.getWidgetPublicData</a>.  </p>
+<p>The method must be invoked only for widgets with a <code>widget_id</code> that are currently visible on the screen, and that requested live updates by calling <a href="/bots/widgets#telegramwidget"><code>TelegramWidget.watchPublicData()</code> &raquo;</a>.<br>If multiple messages with the same <code>widget_id</code> are visible, only one of them should be polled, applying the result to all of them.  </p>
+<p>Pass to <code>hash</code> the last known hash of the public data, taken from <a href="/constructor/messageMediaWidget">messageMediaWidget</a>.<code>public_data_hash</code> or from the previous result, or <code>0</code> if there is none. The method returns either:</p>
+<ul>
+<li><a href="/constructor/messages.widgetPublicDataNotModified">messages.widgetPublicDataNotModified</a>, if the public data has not changed.</li>
+<li><a href="/constructor/messages.widgetPublicData">messages.widgetPublicData</a>, with the new public data and its <code>hash</code>: store both and emit a <a href="#events"><code>publicDataChanged</code> event &raquo;</a> to all widgets with the same <code>widget_id</code>.</li>
+</ul>
+<p>Both contain a <code>period</code>, the number of seconds to wait before polling the same widget again: clamp it between 5 and 3600 seconds, and use 30 seconds if the request fails.  </p>
+<h3><a class="anchor" name="widget-queries" href="#widget-queries"><i class="anchor-icon"></i></a>Widget queries</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/messages.botWidgetQueryAnswer'>messages.botWidgetQueryAnswer</a>#95b73023 flags:<a href='/type/%23'>#</a> result:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/messages.BotWidgetQueryAnswer'>messages.BotWidgetQueryAnswer</a>;
+<a href='/constructor/widgetQueryTypeData'>widgetQueryTypeData</a>#16d8cf0b flags:<a href='/type/%23'>#</a> with_wallet:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> = <a href='/type/WidgetQueryType'>WidgetQueryType</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.getBotWidgetQueryAnswer'>messages.getBotWidgetQueryAnswer</a>#5c550579 peer:<a href='/type/InputPeer'>InputPeer</a> msg_id:<a href='/type/int'>int</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> data:<a href='/type/bytes'>bytes</a> = <a href='/type/messages.BotWidgetQueryAnswer'>messages.BotWidgetQueryAnswer</a>;</code></pre>
+
+<p>Widgets sent with the <code>allow_queries</code> flag can send queries to the bot by calling <a href="/bots/widgets#requests-to-the-bot"><code>TelegramWidget.request()</code> &raquo;</a>: they work like the <a href="/api/bots/buttons#callback-queries">callback queries &raquo;</a> of inline buttons.  </p>
+<p>If the <a href="#widget-flags"><code>can_query</code> flag &raquo;</a> of the widget is set, and the user has tapped on it, clients should invoke <a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a>, passing:</p>
+<ul>
+<li><code>peer</code> and <code>msg_id</code> - The message with the widget.</li>
+<li><code>query_type</code> - A <a href="/constructor/widgetQueryTypeData">widgetQueryTypeData</a>, see <a href="#wallet-queries">here &raquo;</a> for the other query types.</li>
+<li><code>data</code> - The 1-64 bytes passed by the widget.</li>
+</ul>
+<p>If the <code>background_query</code> flag is also set, the widget can send queries without a tap, but only while it&#39;s visible: one as soon as it appears on the screen, and then at most one every 5 seconds.  </p>
+<p>Each widget can have only one pending query at a time, and each user can send at most 5 queries every 5 seconds to the same bot.  </p>
+<p>Clients should mark widgets with the <code>can_query</code> flag, to inform the user that tapping on them may send data to the bot.  </p>
+<p>The method returns a <a href="/constructor/messages.botWidgetQueryAnswer">messages.botWidgetQueryAnswer</a> with the <code>result</code> that must be passed to the widget (<code>null</code> if not set). Clients must not display anything on their own: the answer is handled by the widget.  </p>
+<p>RPC errors must be passed to the widget using the following <a href="/bots/widgets#widgetrequesterror">error codes &raquo;</a>:</p>
+<ul>
+<li><code>WIDGET_RESPONSE_TIMEOUT</code> - The bot did not answer within 15 seconds: <code>TIMEOUT</code>.</li>
+<li><code>FLOOD_WAIT_%d</code> - Too many queries: <code>RATE_LIMITED</code>; the query must not be automatically repeated.</li>
+<li>Any other error: <code>FAILED</code>.</li>
+</ul>
+<h4><a class="anchor" name="answering-widget-queries" href="#answering-widget-queries"><i class="anchor-icon"></i></a>Answering widget queries</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateBotWidgetQuery'>updateBotWidgetQuery</a>#b373fe68 flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> user_id:<a href='/type/long'>long</a> peer:<a href='/type/Peer'>Peer</a> msg_id:<a href='/type/int'>int</a> chat_instance:<a href='/type/long'>long</a> chat_type:<a href='/type/string'>string</a> data:<a href='/type/bytes'>bytes</a> widget_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> wallet_card:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/wallet.Card'>wallet.Card</a> = <a href='/type/Update'>Update</a>;
+<a href='/constructor/updateInlineBotWidgetQuery'>updateInlineBotWidgetQuery</a>#a5f07e08 flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> user_id:<a href='/type/long'>long</a> inline_message_id:<a href='/type/InputBotInlineMessageID'>InputBotInlineMessageID</a> chat_instance:<a href='/type/long'>long</a> chat_type:<a href='/type/string'>string</a> data:<a href='/type/bytes'>bytes</a> widget_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> wallet_card:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/wallet.Card'>wallet.Card</a> = <a href='/type/Update'>Update</a>;
+<a href='/constructor/updateBotWidgetCopyQuery'>updateBotWidgetCopyQuery</a>#fa89bef7 flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> user_id:<a href='/type/long'>long</a> data:<a href='/type/bytes'>bytes</a> widget_id:<a href='/type/long'>long</a> wallet_card:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/wallet.Card'>wallet.Card</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/messages.setBotWidgetQueryAnswer'>messages.setBotWidgetQueryAnswer</a>#f8cdec6a flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> result:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>The bot will receive one of the following updates, depending on the message with the widget:</p>
+<ul>
+<li><a href="/constructor/updateBotWidgetQuery">updateBotWidgetQuery</a> - The message was sent by the bot: contains its <code>peer</code> and <code>msg_id</code>.</li>
+<li><a href="/constructor/updateInlineBotWidgetQuery">updateInlineBotWidgetQuery</a> - The message was sent <a href="#widgets-in-inline-results">via the bot &raquo;</a>: contains its <code>inline_message_id</code>, that can be used to <a href="#editing-the-data">edit the data &raquo;</a>.</li>
+<li><a href="/constructor/updateBotWidgetCopyQuery">updateBotWidgetCopyQuery</a> - The message is a forward of a <a href="#shared-widgets">shared widget &raquo;</a>: only contains the <code>widget_id</code>, without any information about the chat it was forwarded to.</li>
+<li><a href="/constructor/updateBotProfileWidgetQuery">updateBotProfileWidgetQuery</a> - The query was sent by the <a href="#profile-widget-queries">profile widget of the bot &raquo;</a>.</li>
+</ul>
+<p>All updates contain the <code>query_id</code>, the <code>user_id</code> of the user that sent the query, the <code>query_type</code> and the <code>data</code> passed by the widget, which should be treated as untrusted input, as a modified client can send arbitrary data.  </p>
+<p>The bot must answer all queries within 15 seconds using <a href="/method/messages.setBotWidgetQueryAnswer">messages.setBotWidgetQueryAnswer</a>, passing the <code>query_id</code> and an optional <code>result</code> of up to 1024 bytes, that will only be received by the widget that sent the query.<br>If the <code>result</code> is too long, a <code>WIDGET_RESULT_TOO_LARGE</code> RPC error is returned.  </p>
+<p>Answering a query does not change the state of the widget: to change it, use the <a href="#editing-the-data">appropriate methods &raquo;</a>.  </p>
+<h4><a class="anchor" name="wallet-queries" href="#wallet-queries"><i class="anchor-icon"></i></a>Wallet queries</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/userWallet'>userWallet</a>#454d2737 flags:<a href='/type/%23'>#</a> address:<a href='/type/string'>string</a> balance:<a href='/type/long'>long</a> public_key:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> state_init:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> = <a href='/type/UserWallet'>UserWallet</a>;
+<a href='/constructor/widgetQueryTypeData'>widgetQueryTypeData</a>#16d8cf0b flags:<a href='/type/%23'>#</a> with_wallet:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> = <a href='/type/WidgetQueryType'>WidgetQueryType</a>;
+<a href='/constructor/widgetQueryTypeSignData'>widgetQueryTypeSignData</a>#192047dc wallet:<a href='/type/UserWallet'>UserWallet</a> sign_data:<a href='/type/DataJSON'>DataJSON</a> = <a href='/type/WidgetQueryType'>WidgetQueryType</a>;
+<a href='/constructor/widgetQueryTypeSentTransaction'>widgetQueryTypeSentTransaction</a>#ff3b33b4 wallet:<a href='/type/UserWallet'>UserWallet</a> msg_hash:<a href='/type/string'>string</a> = <a href='/type/WidgetQueryType'>WidgetQueryType</a>;</code></pre>
+
+<p>Widgets that can send queries can also ask the user to send a transaction or to sign data with the TON wallet built into Telegram, see <a href="/bots/widgets#payments-with-the-wallet">here &raquo;</a> for the full flow from the point of view of the bot.  </p>
+<p>Clients must expose the <code>TelegramWidget.wallet</code> object only if the <a href="#widget-flags"><code>can_query</code> flag &raquo;</a> is set and the wallet is available to the user, according to the <a href="/api/config#wallet-available">wallet_available &raquo;</a> client configuration parameter.  </p>
+<ul>
+<li>If the widget calls <code>request(data, { wallet: true })</code>, set the <code>with_wallet</code> flag of <a href="/constructor/widgetQueryTypeData">widgetQueryTypeData</a>: the update received by the bot will also contain a <code>wallet_card</code> with the address and balance of the user&#39;s wallet. This is allowed only after a tap.  </li>
+<li>If the widget calls <code>wallet.sendTransaction(transaction, data)</code>, show the transaction to the user in a confirmation window, along with the name of the bot that sent the widget. Once the user confirms, send the transaction, and then invoke <a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a> with a <a href="/constructor/widgetQueryTypeSentTransaction">widgetQueryTypeSentTransaction</a>, containing the hash of the sent message in <code>msg_hash</code>.  </li>
+<li>If the widget calls <code>wallet.signData(payload, data)</code>, show the payload to the user in a confirmation window. Once the user confirms, sign it for the domain <code>bot&lt;bot_id&gt;</code>, and then invoke <a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a> with a <a href="/constructor/widgetQueryTypeSignData">widgetQueryTypeSignData</a>, containing in <code>sign_data</code> a JSON object with the following fields:  <ul>
+<li><code>signature</code> - The base64-encoded signature</li>
+<li><code>address</code> - Address of the wallet</li>
+<li><code>timestamp</code> - Unix timestamp of the signature</li>
+<li><code>domain</code> - The <code>bot&lt;bot_id&gt;</code> domain</li>
+<li><code>payload</code> - The payload passed by the widget</li>
+</ul>
+</li>
+</ul>
+<p>In the last two cases, <code>data</code> is the value passed by the widget to the call, and <code>wallet</code> is a <a href="/constructor/userWallet">userWallet</a> with the wallet that is actually used by the client, which may differ from the one in the <code>wallet_card</code>; the answer of the bot is returned to the widget as for any other query.  </p>
+<p>The two <code>wallet</code> methods can only be called after a tap, or within 10 seconds of the answer to a call made after a tap.  </p>
+<p>If the user declines, no query is sent, and the call must fail with a <code>REJECTED</code> error; if the transaction or the payload is not valid, it must fail with a <code>BAD_REQUEST</code> error.  </p>
+<p>Bots must verify the received data: transactions must be checked on the blockchain, and signatures using the <code>public_key</code> of the wallet, which must in turn be checked against its address.  </p>
+<h3><a class="anchor" name="profile-widgets" href="#profile-widgets"><i class="anchor-icon"></i></a>Profile widgets</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/botProfileWidget'>botProfileWidget</a>#7c1a8022 flags:<a href='/type/%23'>#</a> can_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> background_query:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> payload:<a href='/type/bytes'>bytes</a> public_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> public_data_hash:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/long'>long</a> chat_data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/string'>string</a> = <a href='/type/BotProfileWidget'>BotProfileWidget</a>;
+<a href='/constructor/updateBotProfileWidget'>updateBotProfileWidget</a>#8ecbfbed flags:<a href='/type/%23'>#</a> bot_id:<a href='/type/long'>long</a> widget:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/BotProfileWidget'>BotProfileWidget</a> = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>A bot can also have a <strong>profile widget</strong>, shown by clients instead of the usual profile page of the bot.  </p>
+<p>If the <a href="/constructor/userFull">userFull</a>.<code>bot_profile_widget</code> field of a bot is set, clients should display the contained <a href="/constructor/botProfileWidget">botProfileWidget</a> when the user opens the profile of the bot.<br>Its <code>payload</code>, <code>can_query</code>, <code>background_query</code> and data fields are used in the same way as those of a <a href="#rendering-widgets">messageMediaWidget &raquo;</a>, with the following differences:</p>
+<ul>
+<li>The widget takes the full width of the profile page, is at least as tall as the page, and scrolls along with it; there are no <code>width</code> and <code>height</code> fields.</li>
+<li>The client should draw its own header and a button to start the bot (or to open its <a href="/api/bots/webapps#main-mini-apps">Main Mini App &raquo;</a>) on top of the widget, informing the widget about the covered areas.</li>
+<li>The widget is not associated to a chat or message: <code>TelegramWidget.chatType</code> is <code>null</code>, and <code>chat_data</code> is specific to the current user.</li>
+<li>The public data is specific to the profile widget, and there is no <code>widget_id</code>.</li>
+<li>The standard profile page should still be reachable, for example from a menu.</li>
+</ul>
+<p>Until the user starts the bot, the <code>can_query</code> and <code>background_query</code> flags must be considered unset: the widget cannot send queries, and must not receive any information about the user or their wallet.  </p>
+<p>When the profile widget is changed or removed, an <a href="/constructor/updateBotProfileWidget">updateBotProfileWidget</a> is received: replace the stored widget with the new one, or remove it if the <code>widget</code> field is not set. If the HTML or the flags have changed, the running widget must be destroyed and created again, preserving its <a href="#sandboxing">storage &raquo;</a>.  </p>
+<h4><a class="anchor" name="profile-widget-data" href="#profile-widget-data"><i class="anchor-icon"></i></a>Profile widget data</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateBotProfileWidgetData'>updateBotProfileWidgetData</a>#e8c61aa8 bot_id:<a href='/type/long'>long</a> chat_data:<a href='/type/string'>string</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/bots.editProfileWidgetData'>bots.editProfileWidgetData</a>#35ff9572 flags:<a href='/type/%23'>#</a> cache_time:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> public_data:<a href='/type/string'>string</a> = <a href='/type/Bool'>Bool</a>;
+<a href='/method/bots.editProfileWidgetChatData'>bots.editProfileWidgetChatData</a>#fcc22359 user_id:<a href='/type/InputUser'>InputUser</a> chat_data:<a href='/type/string'>string</a> = <a href='/type/Bool'>Bool</a>;
+<a href='/method/bots.getProfileWidgetPublicData'>bots.getProfileWidgetPublicData</a>#72a0d773 bot:<a href='/type/InputUser'>InputUser</a> hash:<a href='/type/long'>long</a> = <a href='/type/messages.WidgetPublicData'>messages.WidgetPublicData</a>;</code></pre>
+
+<p>Bots can change the <a href="#public-and-chat-data">data &raquo;</a> of their own profile widget using:</p>
+<ul>
+<li><a href="/method/bots.editProfileWidgetData">bots.editProfileWidgetData</a> - Changes the public data, shown to all users. The optional <code>cache_time</code> is the polling period, as for <a href="#editing-the-data">messages.editWidgetData &raquo;</a>.</li>
+<li><a href="/method/bots.editProfileWidgetChatData">bots.editProfileWidgetChatData</a> - Changes the chat data shown to a specific user, which will receive an <a href="/constructor/updateBotProfileWidgetData">updateBotProfileWidgetData</a> with the new <code>chat_data</code>.</li>
+</ul>
+<p>The public data must be polled by clients using <a href="/method/bots.getProfileWidgetPublicData">bots.getProfileWidgetPublicData</a>, following the same rules <a href="#polling-the-public-data">as for shared widgets &raquo;</a>: only while the profile is visible, and only if the widget called <code>TelegramWidget.watchPublicData()</code>. The initial <code>hash</code> is contained in <a href="/constructor/botProfileWidget">botProfileWidget</a>.<code>public_data_hash</code>.  </p>
+<h4><a class="anchor" name="profile-widget-queries" href="#profile-widget-queries"><i class="anchor-icon"></i></a>Profile widget queries</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateBotProfileWidgetQuery'>updateBotProfileWidgetQuery</a>#a9e0f526 flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> user_id:<a href='/type/long'>long</a> data:<a href='/type/bytes'>bytes</a> wallet_card:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/wallet.Card'>wallet.Card</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/bots.getProfileWidgetQueryAnswer'>bots.getProfileWidgetQueryAnswer</a>#85748074 bot:<a href='/type/InputUser'>InputUser</a> query_type:<a href='/type/WidgetQueryType'>WidgetQueryType</a> data:<a href='/type/bytes'>bytes</a> = <a href='/type/messages.BotWidgetQueryAnswer'>messages.BotWidgetQueryAnswer</a>;
+<a href='/method/messages.setBotWidgetQueryAnswer'>messages.setBotWidgetQueryAnswer</a>#f8cdec6a flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> result:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Profile widgets can send the same <a href="#widget-queries">queries &raquo;</a> as widgets in messages, including <a href="#wallet-queries">wallet queries &raquo;</a>, but clients must use <a href="/method/bots.getProfileWidgetQueryAnswer">bots.getProfileWidgetQueryAnswer</a> instead of <a href="/method/messages.getBotWidgetQueryAnswer">messages.getBotWidgetQueryAnswer</a>, passing the <code>bot</code> instead of a message.  </p>
+<p>The bot will receive an <a href="/constructor/updateBotProfileWidgetQuery">updateBotProfileWidgetQuery</a>, that must be answered using <a href="/method/messages.setBotWidgetQueryAnswer">messages.setBotWidgetQueryAnswer</a>, as <a href="#answering-widget-queries">described here &raquo;</a>.  </p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+

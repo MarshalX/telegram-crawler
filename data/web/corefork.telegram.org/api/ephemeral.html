@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html class="" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Ephemeral and welcome messages</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="description" content="Bots can exchange messages visible only to a single user of a group, and groups can greet new members with welcome messages.">
+    <meta property="og:title" content="Ephemeral and welcome messages">
+    <meta property="og:image" content="">
+    <meta property="og:description" content="Bots can exchange messages visible only to a single user of a group, and groups can greet new members with welcome messages.">
+    <link rel="alternate" type="text/markdown" href="//core.telegram.org/api/ephemeral.md">
+    <link rel="icon" type="image/svg+xml" href="/img/website_icon.svg?4">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+<link rel="alternate icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link href="/css/bootstrap.min.css?3" rel="stylesheet">
+    
+    <link href="/css/telegram.css?256" rel="stylesheet" media="screen">
+    <link href="/css/telegram-theme.css?9" rel="stylesheet" media="screen">
+    <style>
+    </style>
+  </head>
+  <body class="preload">
+    <button class="theme-toggle theme-toggle--static" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"></button>
+    <div class="dev_page_wrap">
+      <div class="dev_page_head navbar navbar-static-top navbar-tg">
+        <div class="navbar-inner">
+          <div class="container clearfix">
+            <ul class="nav navbar-nav navbar-right hidden-xs"><li class="navbar-twitter hidden-xs"><a href="https://x.com/telegram" target="_blank" data-track="Follow/Twitter" onclick="trackDlClick(this, event)"><i class="icon icon-twitter"></i> Follow on X</a></li></ul>
+            <ul class="nav navbar-nav">
+              <li><a href="//telegram.org/">Home</a></li>
+<li class="hidden-xs"><a href="//telegram.org/faq">FAQ</a></li>
+<li class="hidden-xs"><a href="//telegram.org/apps">Apps</a></li>
+<li class="active"><a href="/api">API</a></li>
+<li class=""><a href="/mtproto">Protocol</a></li>
+<li class=""><a href="/schema">Schema</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="container clearfix">
+        <div class="dev_page">
+          <p class="llm-hint">Machine-readable version of this page: //core.telegram.org/api/ephemeral.md.</p>
+          <div id="dev_page_content_wrap" class=" ">
+  <div class="dev_page_bread_crumbs"><ul class="breadcrumb clearfix"><li><a  href="/api" >API</a></li><i class="icon icon-breadcrumb-divider"></i><li><a  href="/api/ephemeral" >Ephemeral and welcome messages</a></li></ul></div>
+  <h1 id="dev_page_title">Ephemeral and welcome messages</h1>
+  
+  <div id="dev_page_content"><!-- scroll_nav -->
+
+<p>Ephemeral messages are messages that are visible only to a single user and to the bot that sent or received them.  </p>
+<p>They are also used to automatically greet new members with <a href="#welcome-messages">welcome messages &raquo;</a>.  </p>
+<p>For a simplified description using the HTTP bot API, see <a href="/bots/features#ephemeral-messages">here&nbsp;&raquo;</a>.  </p>
+<h3><a class="anchor" name="ephemeral-messages" href="#ephemeral-messages"><i class="anchor-icon"></i></a>Ephemeral messages</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/ephemeralMessage'>ephemeralMessage</a>#dd27bee9 flags:<a href='/type/%23'>#</a> out:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> welcome_template:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/constructor/true'>true</a> id:<a href='/type/int'>int</a> from_id:<a href='/type/Peer'>Peer</a> peer_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/Peer'>Peer</a> receiver_id:<a href='/type/long'>long</a> top_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> date:<a href='/type/int'>int</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/MessageMedia'>MessageMedia</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/ReplyMarkup'>ReplyMarkup</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/MessageReplyHeader'>MessageReplyHeader</a> rich_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/RichMessage'>RichMessage</a> chat_instance:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/long'>long</a> anchor_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/type/int'>int</a> = <a href='/type/EphemeralMessage'>EphemeralMessage</a>;
+
+<a href='/constructor/updateNewEphemeralMessage'>updateNewEphemeralMessage</a>#20bcbba1 message:<a href='/type/EphemeralMessage'>EphemeralMessage</a> = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>An ephemeral message is represented by an <a href="/constructor/ephemeralMessage">ephemeralMessage</a> constructor, received through <a href="/constructor/updateNewEphemeralMessage">updateNewEphemeralMessage</a> updates.  </p>
+<p>Ephemeral messages differ from normal messages in the following ways:</p>
+<ul>
+<li>They aren&#39;t part of the message history: they aren&#39;t returned by <a href="/method/messages.getHistory">messages.getHistory</a> or by any other method, clients should store them locally and show them along with the other messages of the chat, sorted by date.  </li>
+<li>Their IDs belong to a separate sequence for each chat, unrelated to the IDs of normal messages, and an ID may be reused after the message is deleted or expires.  </li>
+<li>The related <a href="/api/updates">updates &raquo;</a> do not have a <code>pts</code>. Delivery isn&#39;t guaranteed, especially if the user is offline.  </li>
+<li>The client may delete them after some time, or when it is restarted.  </li>
+<li>The <a href="/api/file-references">file references &raquo;</a> contained in them cannot be refreshed.  </li>
+</ul>
+<p>The chat of an ephemeral message is specified in <code>peer_id</code>; if it is absent, the message belongs to the private chat between the user and the bot, i.e. to the chat with <code>receiver_id</code> if the <code>out</code> flag is set, or with <code>from_id</code> otherwise.<br><code>top_msg_id</code> contains the ID of the <a href="/api/forum#forum-topics">forum topic &raquo;</a> where the message must be shown, if any.  </p>
+<p>If the <code>noforwards</code> flag is set, the message cannot be forwarded and its contents cannot be saved, see <a href="/api/content-protection">here &raquo;</a> for more info.  </p>
+<h4><a class="anchor" name="sending-ephemeral-messages-as-a-bot" href="#sending-ephemeral-messages-as-a-bot"><i class="anchor-icon"></i></a>Sending ephemeral messages as a bot</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateBotCallbackQuery'>updateBotCallbackQuery</a>#b9cfc48d flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> user_id:<a href='/type/long'>long</a> peer:<a href='/type/Peer'>Peer</a> msg_id:<a href='/type/int'>int</a> chat_instance:<a href='/type/long'>long</a> data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/bytes'>bytes</a> game_short_name:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/string'>string</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.sendMessage'>ephemeral.sendMessage</a>#ba8d5f35 flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> welcome:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> anchor:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/constructor/true'>true</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/InputPeer'>InputPeer</a> receiver_id:<a href='/type/InputUser'>InputUser</a> query_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/InputMedia'>InputMedia</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/ReplyMarkup'>ReplyMarkup</a> rich_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/InputRichMessage'>InputRichMessage</a> random_id:<a href='/type/long'>long</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/InputReplyTo'>InputReplyTo</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>Bots can use <a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a> to send an ephemeral message:</p>
+<ul>
+<li>To reply to a <a href="/api/bots/buttons#callback-queries">callback query &raquo;</a>, pass its <code>query_id</code> to <code>query_id</code>.<br>In this case, bots can also omit <code>peer</code> and pass <a href="/constructor/inputUserEmpty">inputUserEmpty</a> to <code>receiver_id</code>: the message will be sent to the user that pressed the button, in the chat where the button was pressed. This can be done in all chats, except for <a href="/api/monoforum">monoforums &raquo;</a>.<br>If <code>receiver_id</code> is specified, it must be the user that pressed the button.<br>The callback query must still be answered separately using <a href="/method/messages.setBotCallbackAnswer">messages.setBotCallbackAnswer</a>.  </li>
+<li>To reply to an ephemeral message received from a user, pass the group to <code>peer</code>, the user to <code>receiver_id</code>, and an <a href="/constructor/inputReplyToEphemeralMessage">inputReplyToEphemeralMessage</a> to <code>reply_to</code>, see <a href="#replying-to-ephemeral-messages">here &raquo;</a> for more info.  </li>
+<li>If the bot is an administrator of the group, it can also send an ephemeral message to any non-bot member at any time, passing the group to <code>peer</code> and the member to <code>receiver_id</code>.  </li>
+</ul>
+<p>In the first two cases, the message must be sent within 15 seconds, and is only delivered to the client that pressed the button or sent the message.  </p>
+<p>Ephemeral messages can contain text, <a href="/api/rich-messages">rich text &raquo;</a>, animations, audio files, contacts, documents, static geopositions, photos, stickers, venues, videos, video notes and voice notes.<br>The buttons attached to them cannot be <a href="/constructor/inlineButtonTypeWebView">Mini App buttons</a> or <a href="/constructor/inlineButtonTypeUrlAuth">URL authorization buttons</a>.  </p>
+<p>The returned <a href="/type/Updates">Updates</a> contain an <a href="/constructor/updateNewEphemeralMessage">updateNewEphemeralMessage</a> with the sent message.  </p>
+<h4><a class="anchor" name="replacing-a-message" href="#replacing-a-message"><i class="anchor-icon"></i></a>Replacing a message</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateDeleteEphemeralMessages'>updateDeleteEphemeralMessages</a>#56dbfcf8 peer:<a href='/type/Peer'>Peer</a> ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/Update'>Update</a>;</code></pre>
+
+<p>Bots can set the <code>anchor</code> flag of <a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a> when replying to a <a href="/api/bots/buttons#callback-queries">callback query &raquo;</a>, to show the ephemeral message in place of the message with the pressed button, only for the user that pressed it.<br>The flag cannot be used for callback queries that originate from an ephemeral message: <a href="#editing-ephemeral-messages">edit the ephemeral message &raquo;</a> instead.  </p>
+<p>The client of the user receives an <a href="/constructor/ephemeralMessage">ephemeralMessage</a> with <code>anchor_msg_id</code> set to the ID of the normal message to replace: the client must show the contents and the buttons of the ephemeral message instead of the ones of the original message, without discarding the original message.  </p>
+<p>The original message must be restored when the ephemeral message is <a href="#deleting-ephemeral-messages">deleted &raquo;</a>, either by the bot or by the user.  </p>
+<h4><a class="anchor" name="ephemeral-bot-commands" href="#ephemeral-bot-commands"><i class="anchor-icon"></i></a>Ephemeral bot commands</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/botCommand'>botCommand</a>#9852d6d2 flags:<a href='/type/%23'>#</a> ephemeral:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> command:<a href='/type/string'>string</a> description:<a href='/type/string'>string</a> = <a href='/type/BotCommand'>BotCommand</a>;</code></pre>
+
+<p>Users can send ephemeral messages to a bot by sending an ephemeral command, i.e. a <a href="/api/bots/commands">bot command &raquo;</a> with the <a href="/constructor/botCommand">botCommand</a>.<code>ephemeral</code> flag set.  </p>
+<p>When the user sends a message starting with a <code>/command</code> or <code>/command@bot_username</code> that matches (ignoring the case) an ephemeral command of one of the bots of the group, clients must invoke <a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a> instead of <a href="/method/messages.sendMessage">messages.sendMessage</a> or <a href="/method/messages.sendMedia">messages.sendMedia</a>, passing the group to <code>peer</code> and the bot to <code>receiver_id</code>.  </p>
+<p>Users cannot send any other ephemeral message: the method fails with a <code>MESSAGE_NOT_COMMAND</code> RPC error if the message is not a command.  </p>
+<p>Ephemeral commands cannot be <a href="/api/scheduled-messages">scheduled &raquo;</a>.  </p>
+<p>Bots receive the message in an <a href="/constructor/updateNewEphemeralMessage">updateNewEphemeralMessage</a> update.<br>Bots can mark a command as ephemeral by setting the <code>ephemeral</code> flag when invoking <a href="/method/bots.setBotCommands">bots.setBotCommands</a>, see <a href="/api/bots/commands#setting-commands">here &raquo;</a> for more info.  </p>
+<h4><a class="anchor" name="replying-to-ephemeral-messages" href="#replying-to-ephemeral-messages"><i class="anchor-icon"></i></a>Replying to ephemeral messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/inputReplyToEphemeralMessage'>inputReplyToEphemeralMessage</a>#4119b95e id:<a href='/type/int'>int</a> = <a href='/type/InputReplyTo'>InputReplyTo</a>;
+
+<a href='/constructor/messageReplyHeader'>messageReplyHeader</a>#ddb5ab75 flags:<a href='/type/%23'>#</a> reply_to_scheduled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/constructor/true'>true</a> forum_topic:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> quote:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/constructor/true'>true</a> reply_to_ephemeral:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/constructor/true'>true</a> reply_to_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> reply_to_peer_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Peer'>Peer</a> reply_from:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/MessageFwdHeader'>MessageFwdHeader</a> reply_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/MessageMedia'>MessageMedia</a> reply_to_top_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> quote_text:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/string'>string</a> quote_entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; quote_offset:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/int'>int</a> todo_item_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/type/int'>int</a> poll_option:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/type/bytes'>bytes</a> quote_rich:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/RichText'>RichText</a>&gt; = <a href='/type/MessageReplyHeader'>MessageReplyHeader</a>;</code></pre>
+
+<p>An ephemeral message can only be replied to with another ephemeral message, by passing an <a href="/constructor/inputReplyToEphemeralMessage">inputReplyToEphemeralMessage</a> with its ID to the <code>reply_to</code> parameter of <a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a>.<br>When users reply to an ephemeral message of a bot, <code>receiver_id</code> must contain that bot.  </p>
+<p>The <a href="/constructor/messageReplyHeader">messageReplyHeader</a> of the reply has the <code>reply_to_ephemeral</code> flag set, which indicates that <code>reply_to_msg_id</code> contains the ID of an ephemeral message.  </p>
+<p>An ephemeral message can also be a reply to a normal message: in this case, use a normal <a href="/constructor/inputReplyToMessage">inputReplyToMessage</a>.  </p>
+<h4><a class="anchor" name="editing-ephemeral-messages" href="#editing-ephemeral-messages"><i class="anchor-icon"></i></a>Editing ephemeral messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateEditEphemeralMessage'>updateEditEphemeralMessage</a>#4bbb8f01 message:<a href='/type/EphemeralMessage'>EphemeralMessage</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.editMessage'>ephemeral.editMessage</a>#cf9c725b flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> welcome:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/InputPeer'>InputPeer</a> receiver_id:<a href='/type/InputUser'>InputUser</a> id:<a href='/type/int'>int</a> message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/InputMedia'>InputMedia</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/ReplyMarkup'>ReplyMarkup</a> rich_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/InputRichMessage'>InputRichMessage</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>Bots can edit the ephemeral messages they sent using <a href="/method/ephemeral.editMessage">ephemeral.editMessage</a>, passing the recipient of the message to <code>receiver_id</code>.<br>Only the specified fields are changed: to change the text, set <code>message</code> or <code>rich_message</code>, to change the media set <code>media</code>, to change the buttons set <code>reply_markup</code>.<br>A message cannot be edited to contain a contact, a geoposition or a venue.  </p>
+<p>The user receives an <a href="/constructor/updateEditEphemeralMessage">updateEditEphemeralMessage</a> update: if a message with the specified ID is not stored by the client, the update must be handled like an <a href="/constructor/updateNewEphemeralMessage">updateNewEphemeralMessage</a>.  </p>
+<h4><a class="anchor" name="deleting-ephemeral-messages" href="#deleting-ephemeral-messages"><i class="anchor-icon"></i></a>Deleting ephemeral messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateDeleteEphemeralMessages'>updateDeleteEphemeralMessages</a>#56dbfcf8 peer:<a href='/type/Peer'>Peer</a> ids:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.deleteMessage'>ephemeral.deleteMessage</a>#92f6e797 flags:<a href='/type/%23'>#</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/InputPeer'>InputPeer</a> receiver_id:<a href='/type/InputUser'>InputUser</a> id:<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Both users and bots can delete an ephemeral message using <a href="/method/ephemeral.deleteMessage">ephemeral.deleteMessage</a>, passing the <a href="/constructor/ephemeralMessage">ephemeralMessage</a>.<code>receiver_id</code> of the message to <code>receiver_id</code> (<a href="/constructor/inputUserSelf">inputUserSelf</a> if it was received by the current user).  </p>
+<p>When ephemeral messages are deleted, clients receive an <a href="/constructor/updateDeleteEphemeralMessages">updateDeleteEphemeralMessages</a> update.  </p>
+<h4><a class="anchor" name="callback-queries-from-ephemeral-messages" href="#callback-queries-from-ephemeral-messages"><i class="anchor-icon"></i></a>Callback queries from ephemeral messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateEphemeralBotCallbackQuery'>updateEphemeralBotCallbackQuery</a>#7c1079d6 flags:<a href='/type/%23'>#</a> query_id:<a href='/type/long'>long</a> user_id:<a href='/type/long'>long</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/Peer'>Peer</a> msg_id:<a href='/type/int'>int</a> data:<a href='/type/bytes'>bytes</a> chat_instance:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/long'>long</a> message:<a href='/type/EphemeralMessage'>EphemeralMessage</a> = <a href='/type/Update'>Update</a>;
+
+<a href='/constructor/messages.botCallbackAnswer'>messages.botCallbackAnswer</a>#36585ea4 flags:<a href='/type/%23'>#</a> alert:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> has_url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> native_ui:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/constructor/true'>true</a> message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> cache_time:<a href='/type/int'>int</a> = <a href='/type/messages.BotCallbackAnswer'>messages.BotCallbackAnswer</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.getCallbackAnswer'>ephemeral.getCallbackAnswer</a>#3fa464c8 flags:<a href='/type/%23'>#</a> peer:<a href='/type/InputPeer'>InputPeer</a> id:<a href='/type/int'>int</a> data:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/bytes'>bytes</a> = <a href='/type/messages.BotCallbackAnswer'>messages.BotCallbackAnswer</a>;
+
+<a href='/method/messages.setBotCallbackAnswer'>messages.setBotCallbackAnswer</a>#d58f130a flags:<a href='/type/%23'>#</a> alert:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/constructor/true'>true</a> query_id:<a href='/type/long'>long</a> message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> url:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/string'>string</a> cache_time:<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>When the user presses a <a href="/api/bots/buttons#callback-queries">callback button &raquo;</a> attached to an ephemeral message, clients must invoke <a href="/method/ephemeral.getCallbackAnswer">ephemeral.getCallbackAnswer</a> instead of <a href="/method/messages.getBotCallbackAnswer">messages.getBotCallbackAnswer</a>, passing the ID of the ephemeral message to <code>id</code> and the <code>data</code> of the button to <code>data</code>.<br><a href="/constructor/inlineButtonTypeGame">Game buttons</a> and buttons with the <a href="/constructor/inlineButtonTypeCallback">inlineButtonTypeCallback</a>.<code>requires_password</code> flag set are not supported.  </p>
+<p>The bot receives an <a href="/constructor/updateEphemeralBotCallbackQuery">updateEphemeralBotCallbackQuery</a> update, which also contains the full ephemeral <code>message</code>, and must answer it by passing its <code>query_id</code> to <a href="/method/messages.setBotCallbackAnswer">messages.setBotCallbackAnswer</a>, like for normal <a href="/api/bots/buttons#answering-a-callback-query">callback queries &raquo;</a>.  </p>
+<p>The returned <a href="/constructor/messages.botCallbackAnswer">messages.botCallbackAnswer</a> is handled as specified <a href="/api/bots/buttons#sending-a-callback-query">here &raquo;</a>.  </p>
+<h4><a class="anchor" name="forwarding-ephemeral-messages" href="#forwarding-ephemeral-messages"><i class="anchor-icon"></i></a>Forwarding ephemeral messages</h4>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/messages.forwardMessages'>messages.forwardMessages</a>#13704a7c flags:<a href='/type/%23'>#</a> silent:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> background:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> with_my_score:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/constructor/true'>true</a> drop_author:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/constructor/true'>true</a> drop_media_captions:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/constructor/true'>true</a> allow_paid_floodskip:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.19?<a href='/constructor/true'>true</a> from_ephemeral:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.25?<a href='/constructor/true'>true</a> from_peer:<a href='/type/InputPeer'>InputPeer</a> id:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/int'>int</a>&gt; random_id:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/long'>long</a>&gt; to_peer:<a href='/type/InputPeer'>InputPeer</a> top_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/int'>int</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.22?<a href='/type/InputReplyTo'>InputReplyTo</a> schedule_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/type/int'>int</a> schedule_repeat_period:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.24?<a href='/type/int'>int</a> send_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/InputPeer'>InputPeer</a> quick_reply_shortcut:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/InputQuickReplyShortcut'>InputQuickReplyShortcut</a> effect:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/long'>long</a> video_timestamp:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.20?<a href='/type/int'>int</a> allow_paid_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/type/long'>long</a> suggested_post:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.23?<a href='/type/SuggestedPost'>SuggestedPost</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>To forward ephemeral messages, set the <code>from_ephemeral</code> flag of <a href="/method/messages.forwardMessages">messages.forwardMessages</a> and pass the IDs of the ephemeral messages to <code>id</code>.<br>Normal and ephemeral messages must be forwarded using separate method calls.  </p>
+<p>Messages with the <a href="/constructor/ephemeralMessage">ephemeralMessage</a>.<code>noforwards</code> flag set cannot be forwarded.  </p>
+<h4><a class="anchor" name="reporting-ephemeral-messages" href="#reporting-ephemeral-messages"><i class="anchor-icon"></i></a>Reporting ephemeral messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/reportResultChooseOption'>reportResultChooseOption</a>#f0e4e0b6 title:<a href='/type/string'>string</a> options:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageReportOption'>MessageReportOption</a>&gt; = <a href='/type/ReportResult'>ReportResult</a>;
+
+<a href='/constructor/reportResultAddComment'>reportResultAddComment</a>#6f09ac31 flags:<a href='/type/%23'>#</a> optional:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/constructor/true'>true</a> option:<a href='/type/bytes'>bytes</a> = <a href='/type/ReportResult'>ReportResult</a>;
+
+<a href='/constructor/reportResultReported'>reportResultReported</a>#8db33c4b = <a href='/type/ReportResult'>ReportResult</a>;
+
+<a href='/constructor/messageReportOption'>messageReportOption</a>#7903e3d9 text:<a href='/type/string'>string</a> option:<a href='/type/bytes'>bytes</a> = <a href='/type/MessageReportOption'>MessageReportOption</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.reportMessage'>ephemeral.reportMessage</a>#8704f2bf peer:<a href='/type/InputPeer'>InputPeer</a> id:<a href='/type/int'>int</a> option:<a href='/type/bytes'>bytes</a> message:<a href='/type/string'>string</a> = <a href='/type/ReportResult'>ReportResult</a>;</code></pre>
+
+<p>Users can report a received ephemeral message to the moderators using <a href="/method/ephemeral.reportMessage">ephemeral.reportMessage</a>, initially passing an empty string to <code>option</code> and <code>message</code>.  </p>
+<p>Depending on the returned constructor:</p>
+<ul>
+<li><a href="/constructor/reportResultChooseOption">reportResultChooseOption</a> - Ask the user to choose one of the <code>options</code>, and invoke the method again, passing the identifier of the chosen option to <code>option</code>.  </li>
+<li><a href="/constructor/reportResultAddComment">reportResultAddComment</a> - Ask the user for a comment (which can be skipped if the <code>optional</code> flag is set), and invoke the method again, passing the returned <code>option</code> to <code>option</code> and the comment to <code>message</code>.  </li>
+<li><a href="/constructor/reportResultReported">reportResultReported</a> - The message was reported.  </li>
+</ul>
+<h3><a class="anchor" name="welcome-messages" href="#welcome-messages"><i class="anchor-icon"></i></a>Welcome messages</h3>
+<pre><code class="nohighlight tl"><a href='/constructor/chatFull'>chatFull</a>#2633421b flags:<a href='/type/%23'>#</a> can_set_username:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> has_scheduled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/constructor/true'>true</a> translations_disabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.19?<a href='/constructor/true'>true</a> has_welcome_messages:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/constructor/true'>true</a> id:<a href='/type/long'>long</a> about:<a href='/type/string'>string</a> participants:<a href='/type/ChatParticipants'>ChatParticipants</a> chat_photo:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/Photo'>Photo</a> notify_settings:<a href='/type/PeerNotifySettings'>PeerNotifySettings</a> exported_invite:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/ExportedChatInvite'>ExportedChatInvite</a> bot_info:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/BotInfo'>BotInfo</a>&gt; pinned_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/type/int'>int</a> folder_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/type/int'>int</a> call:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/type/InputGroupCall'>InputGroupCall</a> ttl_period:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/int'>int</a> groupcall_default_join_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/type/Peer'>Peer</a> theme_emoticon:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.16?<a href='/type/string'>string</a> requests_pending:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/int'>int</a> recent_requesters:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/long'>long</a>&gt; available_reactions:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/ChatReactions'>ChatReactions</a> reactions_limit:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.20?<a href='/type/int'>int</a> = <a href='/type/ChatFull'>ChatFull</a>;
+
+<a href='/constructor/channelFull'>channelFull</a>#c4c4dd40 flags:<a href='/type/%23'>#</a> can_view_participants:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/constructor/true'>true</a> can_set_username:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> can_set_stickers:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> hidden_prehistory:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/constructor/true'>true</a> can_set_location:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.16?<a href='/constructor/true'>true</a> has_scheduled:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.19?<a href='/constructor/true'>true</a> can_view_stats:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.20?<a href='/constructor/true'>true</a> blocked:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.22?<a href='/constructor/true'>true</a> flags2:<a href='/type/%23'>#</a> can_delete_channel:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.0?<a href='/constructor/true'>true</a> antispam:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.1?<a href='/constructor/true'>true</a> participants_hidden:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.2?<a href='/constructor/true'>true</a> translations_disabled:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.3?<a href='/constructor/true'>true</a> stories_pinned_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.5?<a href='/constructor/true'>true</a> view_forum_as_messages:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.6?<a href='/constructor/true'>true</a> restricted_sponsored:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.11?<a href='/constructor/true'>true</a> can_view_revenue:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.12?<a href='/constructor/true'>true</a> paid_media_allowed:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.14?<a href='/constructor/true'>true</a> can_view_stars_revenue:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.15?<a href='/constructor/true'>true</a> paid_reactions_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.16?<a href='/constructor/true'>true</a> stargifts_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.19?<a href='/constructor/true'>true</a> paid_messages_available:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.20?<a href='/constructor/true'>true</a> has_welcome_messages:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.24?<a href='/constructor/true'>true</a> id:<a href='/type/long'>long</a> about:<a href='/type/string'>string</a> participants_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/int'>int</a> admins_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/int'>int</a> kicked_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/int'>int</a> banned_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/int'>int</a> online_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.13?<a href='/type/int'>int</a> read_inbox_max_id:<a href='/type/int'>int</a> read_outbox_max_id:<a href='/type/int'>int</a> unread_count:<a href='/type/int'>int</a> chat_photo:<a href='/type/Photo'>Photo</a> notify_settings:<a href='/type/PeerNotifySettings'>PeerNotifySettings</a> exported_invite:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.23?<a href='/type/ExportedChatInvite'>ExportedChatInvite</a> bot_info:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/BotInfo'>BotInfo</a>&gt; migrated_from_chat_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/long'>long</a> migrated_from_max_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/int'>int</a> pinned_msg_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/int'>int</a> stickerset:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/StickerSet'>StickerSet</a> available_min_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/type/int'>int</a> folder_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.11?<a href='/type/int'>int</a> linked_chat_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.14?<a href='/type/long'>long</a> location:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.15?<a href='/type/ChannelLocation'>ChannelLocation</a> slowmode_seconds:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.17?<a href='/type/int'>int</a> slowmode_next_send_date:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.18?<a href='/type/int'>int</a> stats_dc:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.12?<a href='/type/int'>int</a> pts:<a href='/type/int'>int</a> call:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.21?<a href='/type/InputGroupCall'>InputGroupCall</a> ttl_period:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.24?<a href='/type/int'>int</a> pending_suggestions:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.25?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/string'>string</a>&gt; groupcall_default_join_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.26?<a href='/type/Peer'>Peer</a> theme_emoticon:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.27?<a href='/type/string'>string</a> requests_pending:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.28?<a href='/type/int'>int</a> recent_requesters:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.28?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/long'>long</a>&gt; default_send_as:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.29?<a href='/type/Peer'>Peer</a> available_reactions:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.30?<a href='/type/ChatReactions'>ChatReactions</a> reactions_limit:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.13?<a href='/type/int'>int</a> stories:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.4?<a href='/type/PeerStories'>PeerStories</a> wallpaper:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.7?<a href='/type/WallPaper'>WallPaper</a> boosts_applied:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.8?<a href='/type/int'>int</a> boosts_unrestrict:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.9?<a href='/type/int'>int</a> emojiset:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.10?<a href='/type/StickerSet'>StickerSet</a> bot_verification:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.17?<a href='/type/BotVerification'>BotVerification</a> stargifts_count:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.18?<a href='/type/int'>int</a> send_paid_messages_stars:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.21?<a href='/type/long'>long</a> main_tab:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.22?<a href='/type/ProfileTab'>ProfileTab</a> guard_bot_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.23?<a href='/type/long'>long</a> share_theme:<a href='/mtproto/TL-combinators#conditional-fields'>flags2</a>.25?<a href='/type/ShareTheme'>ShareTheme</a> = <a href='/type/ChatFull'>ChatFull</a>;
+
+<a href='/constructor/ephemeral.welcomeMessages'>ephemeral.welcomeMessages</a>#104fc872 hash:<a href='/type/long'>long</a> messages:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/EphemeralMessage'>EphemeralMessage</a>&gt; = <a href='/type/ephemeral.WelcomeMessages'>ephemeral.WelcomeMessages</a>;
+
+<a href='/constructor/ephemeral.welcomeMessagesNotModified'>ephemeral.welcomeMessagesNotModified</a>#59ffdb31 = <a href='/type/ephemeral.WelcomeMessages'>ephemeral.WelcomeMessages</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.getWelcomeMessages'>ephemeral.getWelcomeMessages</a>#db9ac18d peer:<a href='/type/InputPeer'>InputPeer</a> hash:<a href='/type/long'>long</a> = <a href='/type/ephemeral.WelcomeMessages'>ephemeral.WelcomeMessages</a>;</code></pre>
+
+<p>Administrators can configure one or more welcome messages, that will be automatically sent to new members of a <a href="/api/channel">basic group, supergroup or channel &raquo;</a>.  </p>
+<p>Welcome messages are configured as a list of template <a href="#ephemeral-messages">ephemeral messages &raquo;</a> with the <a href="/constructor/ephemeralMessage">ephemeralMessage</a>.<code>welcome_template</code> flag set; the templates must not be shown in the chat.  </p>
+<p>All methods in this section can only be used by the creator of the chat and by administrators with the <a href="/constructor/chatAdminRights">chatAdminRights</a>.<code>manage_welcome_messages</code> <a href="/api/rights#admin-rights">right &raquo;</a>.  </p>
+<p>The <a href="/constructor/chatFull">chatFull</a>.<code>has_welcome_messages</code> and <a href="/constructor/channelFull">channelFull</a>.<code>has_welcome_messages</code> flags are set if the chat has at least one welcome message, and are visible only to administrators.  </p>
+<p>Use <a href="/method/ephemeral.getWelcomeMessages">ephemeral.getWelcomeMessages</a> to fetch the templates, passing <code>0</code> to <code>hash</code> the first time, and then the <code>hash</code> of the last returned <a href="/constructor/ephemeral.welcomeMessages">ephemeral.welcomeMessages</a>: <a href="/constructor/ephemeral.welcomeMessagesNotModified">ephemeral.welcomeMessagesNotModified</a> will be returned if the templates didn&#39;t change.  </p>
+<h4><a class="anchor" name="adding-and-editing-welcome-messages" href="#adding-and-editing-welcome-messages"><i class="anchor-icon"></i></a>Adding and editing welcome messages</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/updateNewEphemeralMessage'>updateNewEphemeralMessage</a>#20bcbba1 message:<a href='/type/EphemeralMessage'>EphemeralMessage</a> = <a href='/type/Update'>Update</a>;
+
+<a href='/constructor/updateEditEphemeralMessage'>updateEditEphemeralMessage</a>#4bbb8f01 message:<a href='/type/EphemeralMessage'>EphemeralMessage</a> = <a href='/type/Update'>Update</a>;
+
+&#45;--functions---
+
+<a href='/method/ephemeral.sendMessage'>ephemeral.sendMessage</a>#ba8d5f35 flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> welcome:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/constructor/true'>true</a> anchor:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.9?<a href='/constructor/true'>true</a> noforwards:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.10?<a href='/constructor/true'>true</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/type/InputPeer'>InputPeer</a> receiver_id:<a href='/type/InputUser'>InputUser</a> query_id:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/long'>long</a> message:<a href='/type/string'>string</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/InputMedia'>InputMedia</a> reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/ReplyMarkup'>ReplyMarkup</a> rich_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/InputRichMessage'>InputRichMessage</a> random_id:<a href='/type/long'>long</a> reply_to:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/type/InputReplyTo'>InputReplyTo</a> = <a href='/type/Updates'>Updates</a>;
+
+<a href='/method/ephemeral.editMessage'>ephemeral.editMessage</a>#cf9c725b flags:<a href='/type/%23'>#</a> invert_media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> welcome:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> peer:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/InputPeer'>InputPeer</a> receiver_id:<a href='/type/InputUser'>InputUser</a> id:<a href='/type/int'>int</a> message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.0?<a href='/type/string'>string</a> media:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.3?<a href='/type/InputMedia'>InputMedia</a> entities:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.1?<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/MessageEntity'>MessageEntity</a>&gt; reply_markup:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.2?<a href='/type/ReplyMarkup'>ReplyMarkup</a> rich_message:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.4?<a href='/type/InputRichMessage'>InputRichMessage</a> = <a href='/type/Updates'>Updates</a>;</code></pre>
+
+<p>To add a welcome message, invoke <a href="/method/ephemeral.sendMessage">ephemeral.sendMessage</a> with the <code>welcome</code> flag set, passing the chat to <code>peer</code>, <a href="/constructor/inputUserEmpty">inputUserEmpty</a> to <code>receiver_id</code>, and without setting <code>query_id</code> and <code>reply_to</code>.<br>The message can have the same content as <a href="#sending-ephemeral-messages-as-a-bot">other ephemeral messages &raquo;</a>.<br>The returned <a href="/type/Updates">Updates</a> contain an <a href="/constructor/updateNewEphemeralMessage">updateNewEphemeralMessage</a> with the new template.  </p>
+<p>A chat can have at most <a href="/api/config#ephemeral-welcome-messages-max"><code>ephemeral_welcome_messages_max</code> &raquo;</a> welcome messages: when the limit is reached, the method fails with a <code>WELCOME_MESSAGES_TOO_MUCH</code> RPC error.  </p>
+<p>To edit a welcome message, invoke <a href="/method/ephemeral.editMessage">ephemeral.editMessage</a> with the <code>welcome</code> flag set, passing the chat to <code>peer</code>, <a href="/constructor/inputUserEmpty">inputUserEmpty</a> to <code>receiver_id</code> and the ID of the template to <code>id</code>; all other parameters are used as specified <a href="#editing-ephemeral-messages">here &raquo;</a>.<br>The returned <a href="/type/Updates">Updates</a> contain an <a href="/constructor/updateEditEphemeralMessage">updateEditEphemeralMessage</a> with the edited template.  </p>
+<h4><a class="anchor" name="deleting-welcome-messages" href="#deleting-welcome-messages"><i class="anchor-icon"></i></a>Deleting welcome messages</h4>
+<pre><code class="nohighlight tl">---functions---
+
+<a href='/method/ephemeral.deleteWelcomeMessage'>ephemeral.deleteWelcomeMessage</a>#e882a9e1 peer:<a href='/type/InputPeer'>InputPeer</a> id:<a href='/type/int'>int</a> = <a href='/type/Bool'>Bool</a>;
+
+<a href='/method/ephemeral.deleteAllWelcomeMessages'>ephemeral.deleteAllWelcomeMessages</a>#734f9721 peer:<a href='/type/InputPeer'>InputPeer</a> = <a href='/type/Bool'>Bool</a>;</code></pre>
+
+<p>Use <a href="/method/ephemeral.deleteWelcomeMessage">ephemeral.deleteWelcomeMessage</a> to delete a single welcome message, passing the ID of the template to <code>id</code>, or <a href="/method/ephemeral.deleteAllWelcomeMessages">ephemeral.deleteAllWelcomeMessages</a> to delete all of them.  </p>
+<p>Other sessions receive an <a href="/constructor/updateDeleteEphemeralMessages">updateDeleteEphemeralMessages</a> update with the IDs of the deleted templates.</p>
+</div>
+  
+</div>
+          
+        </div>
+      </div>
+      <div class="footer_wrap">
+  <div class="footer_columns_wrap footer_desktop">
+    <div class="footer_column footer_column_telegram">
+      <h5>Telegram</h5>
+      <div class="footer_telegram_description"></div>
+      Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.
+    </div>
+
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+      <ul>
+        <li><a href="//telegram.org/faq">FAQ</a></li>
+        <li><a href="//telegram.org/privacy">Privacy</a></li>
+        <li><a href="//telegram.org/press">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#mobile-apps">Mobile Apps</a></h5>
+      <ul>
+        <li><a href="//telegram.org/dl/ios">iPhone/iPad</a></li>
+        <li><a href="//telegram.org/android">Android</a></li>
+        <li><a href="//telegram.org/dl/web">Mobile Web</a></li>
+      </ul>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/apps#desktop-apps">Desktop Apps</a></h5>
+      <ul>
+        <li><a href="//desktop.telegram.org/">PC/Mac/Linux</a></li>
+        <li><a href="//macos.telegram.org/">macOS</a></li>
+        <li><a href="//telegram.org/dl/web">Web-browser</a></li>
+      </ul>
+    </div>
+    <div class="footer_column footer_column_platform">
+      <h5><a href="//core.telegram.org/">Platform</a></h5>
+      <ul>
+        <li><a href="//core.telegram.org/api">API</a></li>
+        <li><a href="//translations.telegram.org/">Translations</a></li>
+        <li><a href="//instantview.telegram.org/">Instant View</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer_columns_wrap footer_mobile">
+    <div class="footer_column">
+      <h5><a href="//telegram.org/faq">About</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/blog">Blog</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/press">Press</a></h5>
+    </div>
+    <div class="footer_column">
+      <h5><a href="//telegram.org/safety">Safety</a></h5>
+    </div>
+  </div>
+</div>
+    </div>
+    <script src="/js/main.js?49"></script>
+    <script src="/js/tgsticker.js?32"></script>
+<script src="/js/jquery.min.js?1"></script>
+<script src="/js/bootstrap.min.js?1"></script>
+
+    <script src="/js/main-theme.js?6"></script>
+    <script>window.initDevPageNav&&initDevPageNav();
+backToTopInit("Go up");
+removePreloadInit();
+</script>
+  </body>
+</html>
+
