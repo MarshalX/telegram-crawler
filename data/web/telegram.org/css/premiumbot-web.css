@@ -1,0 +1,1088 @@
+/* Inter, the typeface of the site's new pages. One variable file holds every weight. The page preloads it and
+   shows its text in it from the first frame, as those pages do. */
+@font-face {
+  font-family: "Inter Variable";
+  src: url("../fonts/Inter-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+.premiumbot-web {
+  --page: #ffffff;
+  --cell: #f3f3f3;
+  --cell-hover: #e7e7e7;
+  --cell-pressed: #dddddd;
+  /* Text takes the colours of the site's home page: its wordmark, and its tagline for the line under the title. */
+  --text: #4d4d4d;
+  --head-lead: #8c8c8c;
+  --text-secondary: #676c71;
+  --text-small: #676c71;
+  --separator: rgba(0, 0, 0, 0.075);
+  /* Two blues: one for fills, one for text. */
+  --accent: #0c95ef;
+  --accent-text: #0885d9;
+  --destructive: #c9302c;
+  --check-ring: rgba(0, 0, 0, 0.3);
+  --premium-button: linear-gradient(90deg, #0077ff, #6b93ff, #8878ff, #e46ace, #8878ff, #6b93ff, #0077ff);
+  --premium-button-base: #8878ff;
+  --premium: linear-gradient(90deg, #6b93ff, #8878ff, #e46ace);
+  --perk-1: #ef6922; --perk-2: #e95a2c; --perk-3: #e74e33; --perk-4: #e74e33;
+  --perk-5: #e54937; --perk-6: #e3433c; --perk-7: #db374b; --perk-8: #cb3e6d;
+  --perk-9: #bc4395; --perk-10: #bc4395; --perk-11: #ab4ac4; --perk-12: #ab4ac4;
+  --perk-13: #a34cd7; --perk-14: #9b4fed; --perk-15: #8958ff; --perk-16: #8958ff;
+  --perk-17: #676bff; --perk-18: #676bff; --perk-19: #6172ff; --perk-20: #5b79ff;
+  --perk-21: #5b79ff; --perk-22: #4492ff; --perk-23: #429bd5; --perk-24: #41a6a5;
+  --perk-25: #3eb26d; --perk-26: #3dbd4a;
+  --biz-1: #ef6922; --biz-2: #e54937; --biz-3: #db374b; --biz-4: #bc4395;
+  --biz-5: #9b4fed; --biz-6: #8958ff; --biz-7: #676bff; --biz-8: #0088ff;
+  --glow-a: rgba(71, 106, 211, 0.42);
+  --glow-b: rgba(183, 64, 164, 0.22);
+  --gutter: 16px;
+  /* The star stands as tall as the logo on the site's home page: 89 px here, 128 px in wider windows. */
+  --mark: 96px;
+  --mark-top: 32px;
+  --column: 400px;
+  --pay-frame-height: 532px;
+  --wide: 720px;
+  color-scheme: light;
+  background: var(--page);
+  color: var(--text);
+  --font: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* The same weights in both themes: a theme change never moves a line. */
+  --weight-regular: 440;
+  --weight-semibold: 610;
+  --weight-bold: 700;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: var(--weight-regular);
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.premiumbot-web.theme-dark {
+  --page: #17212b;
+  --cell: #232e3c;
+  --cell-hover: #2c3744;
+  --cell-pressed: #333e4b;
+  --text: #e9edf1;
+  --head-lead: #828d99;
+  --text-secondary: #8a9bae;
+  --text-small: #8a9bae;
+  --separator: rgba(255, 255, 255, 0.08);
+  --accent: #3390ec;
+  --accent-text: #5eb0f3;
+  --destructive: #ff6b6b;
+  --check-ring: rgba(255, 255, 255, 0.28);
+  --glow-a: rgba(107, 147, 255, 0.5);
+  --glow-b: rgba(228, 106, 206, 0.26);
+  color-scheme: dark;
+}
+@media (min-width: 481px) {
+  .premiumbot-web { --mark: 136px; }
+}
+@media (min-width: 768px) {
+  .premiumbot-web { --gutter: 20px; }
+}
+.premiumbot-web body {
+  margin: 0;
+}
+.premiumbot-web.is-embed,
+.premiumbot-web.is-embed body {
+  overflow: hidden;
+}
+.premiumbot-web.is-theming *,
+.premiumbot-web.is-theming *::before,
+.premiumbot-web.is-theming *::after {
+  transition: none !important;
+}
+.premiumbot-web *,
+.premiumbot-web *::before,
+.premiumbot-web *::after {
+  box-sizing: border-box;
+}
+
+/* Theme wipe of ads.telegram.org (promote-dark.css): only the old view animates and stays on top. */
+@property --wipe-hole {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.premiumbot-web::view-transition-group(root) {
+  isolation: isolate;
+  overflow: hidden;
+}
+.premiumbot-web::view-transition-image-pair(root) {
+  isolation: auto;
+  overflow: hidden;
+}
+.premiumbot-web::view-transition-old(root),
+.premiumbot-web::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.premiumbot-web::view-transition-old(root) {
+  z-index: 2;
+  will-change: clip-path;
+  transform: translateZ(0);
+}
+.premiumbot-web::view-transition-new(root) {
+  z-index: 1;
+}
+.premiumbot-web.is-reveal::view-transition-old(root) {
+  transform: none;
+  will-change: auto;
+  -webkit-mask-image: radial-gradient(circle at var(--wipe-x) var(--wipe-y), transparent 0, transparent var(--wipe-hole), #000 calc(var(--wipe-hole) + 1px));
+  mask-image: radial-gradient(circle at var(--wipe-x) var(--wipe-y), transparent 0, transparent var(--wipe-hole), #000 calc(var(--wipe-hole) + 1px));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
+}
+.premiumbot-web [hidden] {
+  display: none !important;
+}
+.premiumbot-web button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.premiumbot-web a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.premiumbot-web a:hover {
+  text-decoration: underline;
+}
+.premiumbot-web :focus {
+  outline: none;
+}
+.premiumbot-web :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* A line that takes the focus by script is not a control: it shows no ring. */
+.premiumbot-web [tabindex='-1']:focus-visible {
+  outline: none;
+}
+.premiumbot-web .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.premiumbot-web .pw-page {
+  position: relative;
+  display: flow-root;
+  padding: 0 var(--gutter) 40px;
+}
+
+/* Head: never changes between steps. */
+.premiumbot-web .pw-head {
+  position: relative;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--mark-top) var(--gutter) 0;
+  overflow: hidden;
+  text-align: center;
+}
+.premiumbot-web .pw-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  pointer-events: none;
+}
+.premiumbot-web .pm-mark {
+  position: relative;
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  margin: 0 auto 16px;
+  /* A long press holds the star; the browser must not draw its tap highlight, a selection or its callout over it. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.premiumbot-web .pw-glow {
+  position: absolute;
+  top: var(--mark-top);
+  left: 50%;
+  width: var(--mark);
+  height: var(--mark);
+  margin-left: calc(var(--mark) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow-a), var(--glow-b) 60%, transparent);
+  transform: scale(1.9);
+  opacity: 0;
+  pointer-events: none;
+}
+.premiumbot-web .pm-mark-gl {
+  position: absolute;
+}
+.premiumbot-web .pm-mark::after {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background: url(../img/premiumbot/mark-star.png) center / contain no-repeat;
+  pointer-events: none;
+}
+.premiumbot-web .pm-mark.is-3d::after {
+  content: none;
+}
+.premiumbot-web .pw-title {
+  position: relative;
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+}
+.premiumbot-web .pw-back,
+.premiumbot-web .pw-theme {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.premiumbot-web .pw-back {
+  inset-inline-start: max(var(--gutter), calc(50% - var(--column) / 2));
+  background: none;
+  transition: background-color 0.15s ease;
+}
+.premiumbot-web .pw-back svg {
+  flex: none;
+}
+.premiumbot-web[dir='rtl'] .pw-back svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .premiumbot-web .pw-back:hover {
+    background: var(--cell);
+  }
+}
+.premiumbot-web .pw-back:active {
+  background: var(--cell-pressed);
+}
+.premiumbot-web .pw-theme {
+  inset-inline-end: var(--gutter);
+  background: var(--cell);
+}
+.premiumbot-web .pw-theme .pw-sun,
+.premiumbot-web.theme-dark .pw-theme .pw-moon {
+  display: none;
+}
+.premiumbot-web.theme-dark .pw-theme .pw-sun {
+  display: block;
+}
+.premiumbot-web.is-embed .pw-theme {
+  display: none;
+}
+
+/* Steps */
+/* A flow root keeps the first margins inside, so a leaving body taken out of flow stays in place. */
+.premiumbot-web .pw-steps {
+  position: relative;
+  display: flow-root;
+}
+.premiumbot-web .pw-step {
+  position: relative;
+}
+.premiumbot-web .pw-step.is-leaving {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+/* An arriving body takes no press until it has faded in. */
+.premiumbot-web .pw-step.is-arriving {
+  pointer-events: none;
+}
+.premiumbot-web .pw-col {
+  max-width: var(--column);
+  margin: 0 auto;
+}
+.premiumbot-web .pw-lead {
+  max-width: var(--column);
+  margin: 8px auto 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--weight-regular);
+  text-align: center;
+  /* Lines of even length: no single word left on the last line. */
+  text-wrap: balance;
+  color: var(--text);
+}
+.premiumbot-web .pw-lead b {
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .pw-step[data-step='premium'] > .pw-lead {
+  color: var(--head-lead);
+}
+.premiumbot-web .pw-step[data-step='premium'] > .pw-lead b {
+  color: var(--text);
+}
+.premiumbot-web .pw-small {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-small);
+}
+
+/* Main button */
+.premiumbot-web .cta-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--column);
+  height: 52px;
+  margin: 24px auto 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 26px;
+  background-color: var(--premium-button-base);
+  background-image: var(--premium-button);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  color: #ffffff;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  animation: pw-shimmer 4.5s ease-in-out infinite alternate;
+}
+.premiumbot-web .cta-button:active {
+  opacity: 0.88;
+}
+/* A button that waits for the server: its label dims, as on the site's new pages. */
+.premiumbot-web .cta-button[aria-disabled='true'] {
+  color: rgba(255, 255, 255, 0.6);
+  cursor: default;
+}
+.premiumbot-web .cta-button[aria-disabled='true']:active {
+  opacity: 1;
+}
+/* The second action of a step: the main button's box on the ground of a cell. */
+.premiumbot-web .cta-button--plain {
+  margin-top: 12px;
+  background: var(--cell);
+  color: var(--text);
+  animation: none;
+}
+.premiumbot-web .cta-button--plain:active {
+  background: var(--cell-pressed);
+  opacity: 1;
+}
+/* A glyph before a button's label, in the label's colour. The file's box is 30 px and holds the glyph a little
+   above its middle: drawn at its own size, the glyph is 18 px wide and 19 px high and fills this box's width. */
+.premiumbot-web .cta-icon {
+  flex: none;
+  width: 18px;
+  height: 24px;
+  margin-inline-end: 8px;
+  background: currentColor;
+  -webkit-mask-position: -6px -2px;
+  mask-position: -6px -2px;
+  -webkit-mask-size: 30px 30px;
+  mask-size: 30px 30px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.premiumbot-web .cta-icon--gift {
+  -webkit-mask-image: url(../img/premiumbot/ui-gift.svg);
+  mask-image: url(../img/premiumbot/ui-gift.svg);
+}
+@keyframes pw-shimmer {
+  to { background-position: 100% 0; }
+}
+
+/* Premium step */
+.premiumbot-web .pw-chips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-width: var(--column);
+  margin: 32px auto 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .premiumbot-web .pw-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: var(--wide); }
+  /* Two columns: every row as tall as a card with two lines of text, so the rows keep one step. */
+  .premiumbot-web .pw-chip { min-height: 88px; }
+}
+.premiumbot-web .pw-chips:not(.is-open) .is-extra {
+  display: none;
+}
+.premiumbot-web .pw-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--cell);
+  text-align: start;
+}
+.premiumbot-web .pw-tile {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: var(--tile, var(--perk-26));
+}
+.premiumbot-web .pw-tile .icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.premiumbot-web .pw-chip-body {
+  min-width: 0;
+}
+.premiumbot-web .pw-chip-title {
+  display: block;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .pw-chip-text {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.premiumbot-web .pw-group {
+  grid-column: 1 / -1;
+  margin: 24px 0 4px;
+  text-align: center;
+}
+.premiumbot-web .pw-group-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .pw-group-text {
+  margin: 4px auto 0;
+  max-width: var(--column);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.premiumbot-web .pw-quiet {
+  display: block;
+  width: 100%;
+  max-width: var(--column);
+  min-height: 44px;
+  margin: 16px auto 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+/* Plans */
+.premiumbot-web .section {
+  margin: 24px 0 0;
+}
+.premiumbot-web .section-body {
+  /* A column, not a grid: WebKit keeps a grid row at its old height when the frame narrows and the text wraps. */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.premiumbot-web .cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--cell);
+  text-align: start;
+}
+.premiumbot-web .cell--plan {
+  /* Keeps the ring, which lies under the cell's content, above the cell's own fill. */
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.premiumbot-web .cell--plan:active {
+  background: var(--cell-pressed);
+}
+.premiumbot-web .cell-input {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.premiumbot-web .cell-ring {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* The chosen plan carries a 2 px ring; the best offer wears it, its check and its discount in the Premium colours. */
+.premiumbot-web .cell-input:checked ~ .cell-ring {
+  border-color: var(--accent);
+}
+.premiumbot-web .is-best .cell-input:checked ~ .cell-ring {
+  border-color: transparent;
+  background: linear-gradient(var(--cell), var(--cell)) padding-box, var(--premium) border-box;
+}
+.premiumbot-web .is-best:active .cell-input:checked ~ .cell-ring {
+  background: linear-gradient(var(--cell-pressed), var(--cell-pressed)) padding-box, var(--premium) border-box;
+}
+.premiumbot-web .cell-input:focus-visible ~ .cell-ring {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.premiumbot-web .cell-check {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--check-ring);
+  border-radius: 50%;
+}
+.premiumbot-web .cell-input:checked ~ .cell-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.premiumbot-web .is-best .cell-input:checked ~ .cell-check {
+  border-color: transparent;
+  background: var(--premium) border-box;
+}
+.premiumbot-web .cell-input:checked ~ .cell-check::after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.premiumbot-web .cell-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* Two lines stand 48 px high, so a 72 px cell holds them, a single line and the check circle on the 4 px grid. */
+  gap: 4px;
+  min-width: 0;
+  /* A word longer than the column breaks instead of running under the price. */
+  overflow-wrap: anywhere;
+}
+.premiumbot-web .cell-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 17px;
+  line-height: 24px;
+}
+.premiumbot-web .cell-subtitle {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.premiumbot-web .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .is-best .badge {
+  background: var(--premium);
+}
+/* The price per month leads the right column, bold at the body size; the billed total sits small under the name. */
+.premiumbot-web .plan-amounts {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.premiumbot-web .plan-month {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: var(--weight-semibold);
+  /* The prices stand one under another: figures of one width keep their signs and points in a column. */
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.premiumbot-web .pw-note {
+  margin: 12px 0 0;
+  text-align: center;
+}
+.premiumbot-web .pw-plans-line {
+  margin-top: 8px;
+}
+.premiumbot-web .pw-terms {
+  margin: 16px 0 0;
+  text-align: center;
+}
+/* The link's words stay on one line. */
+.premiumbot-web .pw-terms a {
+  white-space: nowrap;
+}
+.premiumbot-web .pw-terms + .cta-button {
+  margin-top: 12px;
+}
+
+/* Login */
+.premiumbot-web .pw-link {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+/* In a cell the link stands 48 px high, 12 px clear of the cell's top and bottom. */
+.premiumbot-web .cell .pw-link {
+  min-height: 48px;
+}
+.premiumbot-web .pw-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+  text-align: center;
+}
+.premiumbot-web .pw-demo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.premiumbot-web .pw-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--cell);
+  color: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .tg-auth-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--column);
+  height: 44px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 22px;
+  background: #119af5;
+  color: #ffffff;
+  font-family: -apple-system, system-ui, Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.premiumbot-web .tg-auth-button:hover {
+  background: #1090e5;
+}
+.premiumbot-web .tg-auth-button::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  margin-inline-end: 4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath fill='white' d='M2.81376 10.5943C7.36914 8.61002 10.406 7.30175 11.9245 6.66971C16.265 4.86489 17.1658 4.55143 17.7542 4.54094C17.8836 4.53874 18.1716 4.57072 18.3596 4.72281C18.5158 4.85097 18.5598 5.0243 18.5818 5.14588C18.6013 5.26745 18.6282 5.54454 18.6062 5.76083C18.3719 8.23138 17.3539 14.2266 16.8363 16.9938C16.619 18.1647 16.1869 18.5572 15.7695 18.5955C14.8613 18.679 14.1728 17.996 13.294 17.42C11.9196 16.5185 11.1433 15.9575 9.80793 15.0779C8.26505 14.0613 9.26594 13.5025 10.1448 12.5895C10.3743 12.3505 14.373 8.71426 14.4487 8.38445C14.4585 8.34319 14.4683 8.18939 14.3755 8.10834C14.2852 8.02705 14.1508 8.05488 14.0532 8.07685C13.914 8.1081 11.7193 9.56015 7.4618 12.4328C6.83928 12.861 6.27536 13.0697 5.76758 13.0587C5.21097 13.0468 4.13689 12.7433 3.3386 12.484C2.3621 12.166 1.5833 11.9977 1.65166 11.4575C1.68583 11.1763 2.07406 10.8884 2.81376 10.5943Z'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+.premiumbot-web .tg-auth-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.premiumbot-web .tg-auth-button:disabled:hover {
+  background: #119af5;
+}
+.premiumbot-web .pw-status {
+  margin: 12px 0 0;
+}
+.premiumbot-web .pw-status.is-error {
+  color: var(--destructive);
+}
+.premiumbot-web .pw-retry {
+  margin-top: 4px;
+}
+.premiumbot-web .pw-user {
+  width: 100%;
+}
+/* A cell with one line stays 64 px high: the button's box is 40 px, its touch area 44 px. */
+.premiumbot-web .pw-user .pw-link {
+  position: relative;
+  min-height: 40px;
+}
+.premiumbot-web .pw-user .pw-link::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+.premiumbot-web .pw-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+}
+.premiumbot-web .pw-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.premiumbot-web .pw-login .cta-button {
+  margin-top: 16px;
+}
+.premiumbot-web .pw-blocked {
+  width: 100%;
+  margin-top: 16px;
+}
+.premiumbot-web .pw-blocked-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text);
+}
+.premiumbot-web .pw-blocked-link,
+.premiumbot-web .pw-blocked-link:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* Gift recipient */
+.premiumbot-web .pw-recipient {
+  margin: 24px 0 0;
+}
+.premiumbot-web .pw-recipient .pw-demo {
+  justify-content: center;
+}
+/* A cell that is typed into. 16 px type and larger keeps iOS from zooming the page on focus. */
+.premiumbot-web .pw-input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--cell);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 24px;
+  text-align: start;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.premiumbot-web .pw-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+/* The ring stands inside the field, so the field keeps the column's edge. */
+.premiumbot-web .pw-input:focus-visible {
+  outline-offset: -2px;
+}
+.premiumbot-web .pw-input[aria-invalid='true'] {
+  outline: 2px solid var(--destructive);
+  outline-offset: -2px;
+}
+/* The line under the field says where a username is found; a refusal takes its place, so nothing moves. */
+.premiumbot-web .pw-recipient .pw-status {
+  min-height: 20px;
+  margin-top: 8px;
+  text-align: center;
+}
+.premiumbot-web .pw-recipient .cta-button {
+  margin-top: 16px;
+}
+
+/* Payment */
+.premiumbot-web .pw-sum {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--cell);
+}
+.premiumbot-web .pw-sum .cell {
+  border-radius: 0;
+  background: none;
+}
+.premiumbot-web .pw-sum .cell + .cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 16px;
+  inset-inline-end: 0;
+  height: 1px;
+  background: var(--separator);
+}
+.premiumbot-web .pw-pay {
+  display: flex;
+  flex-direction: column;
+  margin-top: 24px;
+  text-align: center;
+}
+.premiumbot-web .pw-pay .pw-demo {
+  justify-content: center;
+}
+.premiumbot-web .pw-pay > .cta-button {
+  margin-top: 0;
+}
+.premiumbot-web .pw-pay-status {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+/* The waiting ring of telegram.org's pages. */
+.premiumbot-web .pw-spinner {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pw-spin 0.7s linear infinite;
+}
+@keyframes pw-spin {
+  to { transform: rotate(360deg); }
+}
+.premiumbot-web .pw-pay-status .pw-spinner {
+  display: none;
+  margin: 12px auto 0;
+}
+.premiumbot-web .pw-pay-status.is-waiting .pw-spinner {
+  display: block;
+}
+.premiumbot-web .pw-pay-methods .cta-button {
+  margin-top: 16px;
+}
+.premiumbot-web .pw-pay-recovery {
+  margin: 16px 0 0;
+}
+.premiumbot-web .pw-confirm {
+  margin-top: 16px;
+  padding: 16px 16px 4px;
+  border-radius: 16px;
+  background: var(--cell);
+}
+.premiumbot-web .pw-confirm-text {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.premiumbot-web .pw-confirm .pw-link {
+  display: block;
+  width: 100%;
+}
+.premiumbot-web .pw-confirm .pw-confirm-yes {
+  color: var(--destructive);
+}
+.premiumbot-web .pw-pay-frame:not(:empty) {
+  margin-top: 16px;
+}
+/* The room of a form that has closed: what stands above it keeps its place. */
+.premiumbot-web .pw-pay-frame.is-held {
+  height: var(--pay-frame-height);
+  margin-top: 16px;
+}
+.premiumbot-web .pw-pay-frame iframe {
+  display: block;
+  width: 100%;
+  height: var(--pay-frame-height);
+  border: 0;
+  border-radius: 16px;
+  background: var(--cell);
+}
+/* Stands in the form's box on the form's ground: nothing moves when one takes the other's place. */
+.premiumbot-web .pw-pay-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: var(--pay-frame-height);
+  margin-top: 16px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--cell);
+  text-align: center;
+}
+.premiumbot-web .pw-pay-wait .pw-spinner {
+  animation: pw-spin 0.7s linear infinite, pw-fade-in 0.22s ease both;
+}
+/* Room for two lines at every width: the ring keeps one place, and the pair stands on the 4 px grid. */
+.premiumbot-web .pw-pay-wait .pw-small {
+  min-height: 40px;
+  margin: 0;
+  text-wrap: balance;
+  animation: pw-fade-in 0.22s ease both;
+}
+@keyframes pw-fade-in {
+  from { opacity: 0; }
+}
+.premiumbot-web .pw-confetti {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* The title takes its large size from 768 px, as on the site's new pages. */
+@media (min-width: 768px) {
+  .premiumbot-web .pw-title {
+    font-size: 34px;
+    line-height: 40px;
+  }
+}
+/* Wide windows: a button as wide as its text, the features in three columns. */
+@media (min-width: 960px) {
+  .premiumbot-web {
+    --mark-top: 40px;
+    /* The page is its own column here: 920 px, 20 px clear of a 960 px window, nothing inset inside it. */
+    --gutter: 0px;
+  }
+  .premiumbot-web .pw-page {
+    max-width: min(920px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+  /* The head clips what it holds: 4 px at each side leave room for the focus ring of a button at its edge. */
+  .premiumbot-web .pw-head {
+    margin: 0 -4px;
+    padding-inline: 4px;
+  }
+  .premiumbot-web .pw-theme {
+    inset-inline-end: 4px;
+  }
+  .premiumbot-web .pm-mark {
+    margin-bottom: 24px;
+  }
+  .premiumbot-web .pw-lead {
+    max-width: 472px;
+    margin-top: 12px;
+  }
+  .premiumbot-web .pw-step[data-step='premium'] > .cta-button {
+    width: auto;
+    min-width: 240px;
+    margin-top: 28px;
+    padding: 0 40px;
+  }
+  .premiumbot-web .pw-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: none;
+    margin-top: 48px;
+  }
+  .premiumbot-web .pw-quiet {
+    width: auto;
+    /* Both labels fit, so the button keeps one width when the list opens. */
+    min-width: 168px;
+    min-height: 48px;
+    margin-top: 24px;
+    padding: 0 24px;
+    border-radius: 24px;
+    background: var(--cell);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: var(--weight-semibold);
+  }
+  .premiumbot-web .pw-quiet:active {
+    background: var(--cell-pressed);
+  }
+}
+@media (min-width: 960px) and (hover: hover) {
+  .premiumbot-web .cta-button--plain:hover {
+    background: var(--cell-hover);
+  }
+  .premiumbot-web .cta-button--plain:active {
+    background: var(--cell-pressed);
+  }
+  .premiumbot-web .pw-quiet:hover {
+    background: var(--cell-hover);
+  }
+  .premiumbot-web .pw-quiet:active {
+    background: var(--cell-pressed);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premiumbot-web .cta-button {
+    animation: none;
+  }
+  .premiumbot-web .pw-spinner,
+  .premiumbot-web .pw-pay-wait .pw-spinner,
+  .premiumbot-web .pw-pay-wait .pw-small {
+    animation: none;
+  }
+}
