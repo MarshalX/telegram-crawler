@@ -129,71 +129,67 @@
     }
 }</code></pre>
 <h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a>Min constructors</h4>
-<p>The <code>min_constructors</code> object is keyed by constructor name, and specifies how to merge a received constructor with the <code>min</code> flag set into the cached constructor.</p>
+<p>The <code>min_constructors</code> object is keyed by constructor name, and specifies how to merge a received constructor with the <code>min</code> flag set into the cached constructor, extracted from <a href="https://github.com/tdlib/td">tdlib &raquo;</a>.</p>
 <p>Each value is an object with the following keys:</p>
 <ul>
-<li><code>if_not_cached</code> – what to do if no constructor without the <code>min</code> flag is cached:<ul>
-<li><code>apply</code> – apply all fields of the received constructor, ignoring the rules below.</li>
-<li><code>discard</code> – discard the received constructor.</li>
-<li><code>merge</code> – if a constructor with the <code>min</code> flag is cached, merge the received constructor into it using the rules below, otherwise apply all fields.</li>
-</ul>
-</li>
-<li><code>discard_if</code> – optional <a href="#min-constructor-conditions">conditions</a>: if satisfied, the received constructor must be discarded.</li>
-<li><code>default</code> – action for all fields not listed in <code>fields</code>: <code>apply</code> (overwrite the cached value, removing it if the field isn&#39;t set in the received constructor) or <code>ignore</code> (keep the cached value).</li>
-<li><code>fields</code> – an object keyed by field path, whose values are objects with the following keys:<ul>
-<li><code>action</code> – <code>apply</code> or <code>ignore</code>, see above.</li>
-<li><code>unless</code> – optional <a href="#min-constructor-conditions">conditions</a>: if satisfied, the opposite action must be used.</li>
+<li><code>discard_if</code> – optional <a href="#min-constructor-conditions">conditions &raquo;</a>: if satisfied, the received constructor must be discarded.</li>
+<li><code>fields</code> – an object keyed by field path, whose values are <a href="#min-constructor-conditions">conditions &raquo;</a>: the field of the received constructor must be ignored (keeping the cached value), unless the conditions are satisfied. An empty array means that the field must always be ignored.</li>
+<li><code>virtual</code> – optional object keyed by the name of a virtual flag that must be stored in the cached constructor, whose values are objects with the following keys:<ul>
+<li><code>fields</code> – the fields of the received constructor whose application also stores the flag.</li>
+<li><code>value</code> – <a href="#min-constructor-conditions">conditions &raquo;</a>: the flag is set if they&#39;re satisfied.</li>
 </ul>
 </li>
 </ul>
-<p>Field paths may refer to nested fields: <code>results[].chosen</code> is the <code>chosen</code> field of each element of the <code>results</code> array, <code>top_reactors[]</code> is each element of the <code>top_reactors</code> array.<br>All other nested fields use the <code>default</code> action.</p>
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<p>Field paths may refer to nested fields: <code>results[].chosen</code> is the <code>chosen</code> field of each element of the <code>results</code> array, <code>top_reactors[]</code> is each element of the <code>top_reactors</code> array.</p>
 <h5><a class="anchor" name="min-constructor-conditions" href="#min-constructor-conditions"><i class="anchor-icon"></i></a>Min constructor conditions</h5>
 <p>Conditions are an array of strings: they&#39;re satisfied if <strong>at least one</strong> of the strings is satisfied.</p>
 <p>Each string is a list of comparisons separated by <code>&amp;&amp;</code>, and is satisfied if <strong>all</strong> of its comparisons are satisfied.</p>
 <p>Each comparison has one of the following forms:</p>
 <ul>
+<li><code>&lt;object&gt;</code> – the object exists.</li>
+<li><code>!&lt;object&gt;</code> – the object doesn&#39;t exist.</li>
 <li><code>&lt;field&gt;</code> – the field is set.</li>
 <li><code>!&lt;field&gt;</code> – the field is not set.</li>
 <li><code>&lt;field&gt; == &lt;value&gt;</code> – the field is equal to the value.</li>
 <li><code>&lt;field&gt; != &lt;value&gt;</code> – the field is not set, or is not equal to the value.</li>
-<li><code>&lt;field&gt; &lt; &lt;value&gt;</code> – the field is smaller than the value.</li>
+<li><code>&lt;field&gt; &lt; &lt;value&gt;</code>, <code>&lt;field&gt; &gt;= &lt;value&gt;</code>, <code>&lt;field&gt; &gt; &lt;value&gt;</code>, <code>&lt;field&gt; &lt;= &lt;value&gt;</code> – the field is set and is smaller than, bigger than or equal to, bigger than, smaller than or equal to the value.</li>
 </ul>
 <p><code>&lt;value&gt;</code> is either another <code>&lt;field&gt;</code>, or a JSON-encoded string (i.e. <code>&quot;&quot;</code> is the empty string).</p>
 <p><code>&lt;field&gt;</code> is the name of the object that contains the field, followed by a <code>.</code> and the path of the field:</p>
 <ul>
 <li>Objects:<ul>
-<li><code>cached</code> – the cached constructor.</li>
+<li><code>cached</code> – the cached constructor: it doesn&#39;t exist if no constructor is cached.</li>
 <li><code>received</code> – the received constructor.</li>
-<li><code>poll</code> – the <a href="/constructor/poll">poll</a> associated with the <a href="/constructor/pollResults">pollResults</a>.</li>
-<li><code>element</code> – the array element the field path refers to.</li>
+<li><code>poll</code> – the <a href="/constructor/poll">poll</a> received along with the <a href="/constructor/pollResults">pollResults</a>: it doesn&#39;t exist if the poll wasn&#39;t received.</li>
+<li><code>element</code> – the array element the field path refers to: <code>element.my</code> is set if the element refers to the current user.</li>
+<li><code>owner</code> – the <a href="/type/Peer">peer</a> that posted the <a href="/constructor/storyItem">story</a>: <code>owner.self</code> is set if it&#39;s the current user.</li>
+<li><code>pending</code> – the queries that are pending: <code>pending.messages.sendVote</code> is set if a <a href="/method/messages.sendVote">messages.sendVote</a> query for the poll is pending.</li>
 </ul>
 </li>
-<li>Paths are made of field names separated by <code>.</code>; <code>_</code> is the constructor name (i.e. <code>cached.status._</code> is the constructor name of the <code>status</code> field of the cached constructor).<br><code>min_access_hash</code> is a virtual flag, defined in the description of the <code>access_hash</code> field of <a href="/constructor/user">user</a>.</li>
+<li>Paths are made of field names separated by <code>.</code>; <code>_</code> is the constructor name (i.e. <code>cached.status._</code> is the constructor name of the <code>status</code> field of the cached constructor).<br>Virtual flags (see <code>virtual</code> above) are also valid field names.</li>
 </ul>
 <p>For example:</p>
 <pre><code class="lang-json">{
     &quot;min_constructors&quot;: {
         &quot;groupCall&quot;: {
-            &quot;if_not_cached&quot;: &quot;discard&quot;,
-            &quot;discard_if&quot;: [&quot;received.version &lt; cached.version&quot;],
-            &quot;default&quot;: &quot;apply&quot;,
+            &quot;discard_if&quot;: [&quot;!cached&quot;],
             &quot;fields&quot;: {
-                &quot;title&quot;: {&quot;action&quot;: &quot;apply&quot;},
-                &quot;creator&quot;: {&quot;action&quot;: &quot;ignore&quot;}
+                &quot;creator&quot;: [],
+                &quot;invite_link&quot;: []
             }
         },
         &quot;user&quot;: {
-            &quot;if_not_cached&quot;: &quot;merge&quot;,
-            &quot;default&quot;: &quot;apply&quot;,
+            &quot;discard_if&quot;: [&quot;received.self &amp;&amp; cached &amp;&amp; received.deleted&quot;],
             &quot;fields&quot;: {
-                &quot;contact&quot;: {&quot;action&quot;: &quot;ignore&quot;},
-                &quot;status&quot;: {
-                    &quot;action&quot;: &quot;ignore&quot;,
-                    &quot;unless&quot;: [&quot;cached.min&quot;, &quot;cached.status._ == \&quot;userStatusEmpty\&quot;&quot;]
-                },
-                &quot;access_hash&quot;: {
-                    &quot;action&quot;: &quot;apply&quot;,
-                    &quot;unless&quot;: [&quot;received.phone != \&quot;\&quot; &amp;&amp; cached.access_hash &amp;&amp; !cached.min_access_hash&quot;]
+                &quot;contact&quot;: [],
+                &quot;status&quot;: [&quot;!cached&quot;, &quot;cached.min&quot;, &quot;cached.status._ == \&quot;userStatusEmpty\&quot;&quot;],
+                &quot;access_hash&quot;: [&quot;!cached&quot;, &quot;!cached.access_hash&quot;, &quot;cached.min_access_hash&quot;, &quot;received.phone == \&quot;\&quot;&quot;]
+            },
+            &quot;virtual&quot;: {
+                &quot;min_access_hash&quot;: {
+                    &quot;fields&quot;: [&quot;access_hash&quot;],
+                    &quot;value&quot;: [&quot;received.min &amp;&amp; received.phone != \&quot;\&quot;&quot;]
                 }
             }
         }
@@ -1222,13 +1218,13 @@
 <h4><a class="anchor" name="phone-country-iso2" href="#phone-country-iso2"><i class="anchor-icon"></i></a><code>phone_country_iso2</code></h4>
 <p>Two-letter <a href="https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2">ISO 3166-1 alpha-2</a> country code of the current user, derived by the server from the user&#39;s phone number. Clients use it to enforce <a href="/api/poll#country-restricted-polls">country-restricted polls &raquo;</a>: the user may vote only if this code is contained in the poll&#39;s <a href="/constructor/poll"><code>countries_iso2</code></a> list. (string)</p>
 <h4><a class="anchor" name="bot-additional-usernames-limit" href="#bot-additional-usernames-limit"><i class="anchor-icon"></i></a><code>bot_additional_usernames_limit</code></h4>
-<p>Maximum number of owned bots that can have an <a href="/api/bots/info#additional-usernames">additional username&nbsp;&raquo;</a>. (integer)</p>
+<p>Maximum total number of <a href="/api/bots/info#additional-usernames">additional usernames&nbsp;&raquo;</a> of the bots owned by the current user; since a bot can have only one additional username, this is also the maximum number of owned bots with an additional username. (integer)</p>
 <h4><a class="anchor" name="community-bot-peers-limit" href="#community-bot-peers-limit"><i class="anchor-icon"></i></a><code>community_bot_peers_limit</code></h4>
-<p>Maximum number of bots that can be added to a <a href="/api/communities#adding-and-removing-chats">community &raquo;</a> (integer)</p>
+<p>Maximum number of bots that can be added to a <a href="/api/communities#adding-and-removing-chats">community &raquo;</a>. (integer)</p>
 <h4><a class="anchor" name="community-peers-limit" href="#community-peers-limit"><i class="anchor-icon"></i></a><code>community_peers_limit</code></h4>
-<p>Maximum number of supergroups and channels that can be added to a <a href="/api/communities#adding-and-removing-chats">community &raquo;</a> (integer)</p>
+<p>Maximum number of supergroups and channels that can be added to a <a href="/api/communities#adding-and-removing-chats">community &raquo;</a>. (integer)</p>
 <h4><a class="anchor" name="ephemeral-welcome-messages-max" href="#ephemeral-welcome-messages-max"><i class="anchor-icon"></i></a><code>ephemeral_welcome_messages_max</code></h4>
-<p>Maximum number of <a href="/api/ephemeral#welcome-messages">welcome messages &raquo;</a> that can be configured in a chat (integer)</p>
+<p>Maximum number of <a href="/api/ephemeral#welcome-messages">welcome messages &raquo;</a> that can be configured in a chat. (integer)</p>
 <h4><a class="anchor" name="rich-message-length-limit" href="#rich-message-length-limit"><i class="anchor-icon"></i></a><code>rich_message_length_limit</code></h4>
 <p>Maximum UTF-8 length of the text of a <a href="/api/rich-messages#limits">rich message &raquo;</a>. (integer)</p>
 <h4><a class="anchor" name="rich-message-max-blocks" href="#rich-message-max-blocks"><i class="anchor-icon"></i></a><code>rich_message_max_blocks</code></h4>
@@ -1246,11 +1242,11 @@
 <h4><a class="anchor" name="stars-resale-ton-topup-enabled" href="#stars-resale-ton-topup-enabled"><i class="anchor-icon"></i></a><code>stars_resale_ton_topup_enabled</code></h4>
 <p>Whether the current user can <a href="/api/gifts#paying-for-a-gift-sold-for-stars-using-grams">pay with Grams from the wallet for gifts on resale for Telegram Stars &raquo;</a>. (boolean)</p>
 <h4><a class="anchor" name="wallet-gasless-daily-transfers" href="#wallet-gasless-daily-transfers"><i class="anchor-icon"></i></a><code>wallet_gasless_daily_transfers</code></h4>
-<p>Maximum number of <a href="/api/wallet#gasless-transfers">gasless transfers &raquo;</a> that can be sent per day from the wallet (integer)</p>
+<p>Maximum number of <a href="/api/wallet#gasless-transfers">gasless transfers &raquo;</a> that can be sent per day from the wallet. (integer)</p>
 <h4><a class="anchor" name="wallet-gasless-min-nanos" href="#wallet-gasless-min-nanos"><i class="anchor-icon"></i></a><code>wallet_gasless_min_nanos</code></h4>
-<p>Minimum amount of a <a href="/api/wallet#gasless-transfers">gasless transfer &raquo;</a>, in nanograms (integer)</p>
+<p>Minimum amount of a <a href="/api/wallet#gasless-transfers">gasless transfer &raquo;</a>, in nanograms. (integer)</p>
 <h4><a class="anchor" name="wallet-transfer-min-nanos" href="#wallet-transfer-min-nanos"><i class="anchor-icon"></i></a><code>wallet_transfer_min_nanos</code></h4>
-<p>Minimum amount of a <a href="/api/wallet#signing-a-transfer">transfer &raquo;</a> from the wallet, in nanograms (integer)</p>
+<p>Minimum amount of a <a href="/api/wallet#signing-a-transfer">transfer &raquo;</a> from the wallet, in nanograms. (integer)</p>
 <h4><a class="anchor" name="bot-allowed-suffixes" href="#bot-allowed-suffixes"><i class="anchor-icon"></i></a><code>bot_allowed_suffixes</code></h4>
 <p>Allowed suffixes for the <a href="/api/bots/info#additional-usernames">additional usernames of bots&nbsp;&raquo;</a>. (array of strings)</p>
 <h4><a class="anchor" name="bot-invites-enabled" href="#bot-invites-enabled"><i class="anchor-icon"></i></a><code>bot_invites_enabled</code></h4>
@@ -1274,17 +1270,17 @@
 <h4><a class="anchor" name="round-video-recorder-2-allowed" href="#round-video-recorder-2-allowed"><i class="anchor-icon"></i></a><code>round_video_recorder_2_allowed</code></h4>
 <p>Currently not used by the official open source clients. (boolean)</p>
 <h4><a class="anchor" name="sim-bind-diagnostics" href="#sim-bind-diagnostics"><i class="anchor-icon"></i></a><code>sim_bind_diagnostics</code></h4>
-<p>Whether the client should collect and send <a href="/api/sim-binding#reporting-diagnostics">SIM binding diagnostics &raquo;</a> for the current account (boolean).</p>
+<p>Whether the client should collect and send <a href="/api/sim-binding#reporting-diagnostics">SIM binding diagnostics &raquo;</a> for the current account. (boolean)</p>
 <h4><a class="anchor" name="speech-to-text" href="#speech-to-text"><i class="anchor-icon"></i></a><code>speech_to_text</code></h4>
 <p>Indicates who can use <a href="/api/transcribe#on-device-transcription">on-device transcription &raquo;</a>: <code>enabled</code> for all users, <code>premium</code> only for <a href="/api/premium">Telegram Premium &raquo;</a> users, <code>disabled</code> for nobody. (string)</p>
 <h4><a class="anchor" name="stargifts-fixed-sale-enabled" href="#stargifts-fixed-sale-enabled"><i class="anchor-icon"></i></a><code>stargifts_fixed_sale_enabled</code></h4>
-<p>Whether <a href="/api/gifts#on-chain-sales-of-collectible-gifts">on-chain sales of collectible gifts at a fixed price &raquo;</a> are available to the current user. (boolean)</p>
+<p>Whether the current user can <a href="/api/gifts#selling-a-collectible-gift-on-chain">put collectible gifts on sale on-chain &raquo;</a> at a fixed price: if set, gifts put on sale with <a href="/method/payments.updateStarGiftOnchainPrice">payments.updateStarGiftOnchainPrice</a> are sold by a sale smart contract (with the <a href="/constructor/starGiftUnique">starGiftUnique</a>.<code>fixed_sale</code> flag set), instead of on Fragment. (boolean)</p>
 <h4><a class="anchor" name="wallet-available" href="#wallet-available"><i class="anchor-icon"></i></a><code>wallet_available</code></h4>
-<p>Whether the built-in <a href="/api/wallet">wallet &raquo;</a> is available (boolean)</p>
+<p>Whether the built-in <a href="/api/wallet">wallet &raquo;</a> is available. (boolean)</p>
 <h4><a class="anchor" name="wallet-card-bg-gifts" href="#wallet-card-bg-gifts"><i class="anchor-icon"></i></a><code>wallet_card_bg_gifts</code></h4>
-<p>Names of the <a href="/api/gifts#collectible-gifts">collectible gift &raquo;</a> collections whose gifts can be used for the background of a <a href="/api/wallet#wallet-cards">wallet card &raquo;</a> (array of strings)</p>
+<p>Collections of <a href="/api/gifts#collectible-gifts">collectible gifts &raquo;</a> that can be used for the background of a <a href="/api/wallet#wallet-cards">wallet card &raquo;</a>, identified by the part of the <a href="/constructor/starGiftUnique">starGiftUnique</a>.<code>slug</code> of their gifts before the final <code>-</code> (e.g. <code>PlushPepe</code> for <code>PlushPepe-123</code>). (array of strings)</p>
 <h4><a class="anchor" name="wallet-staking" href="#wallet-staking"><i class="anchor-icon"></i></a><code>wallet_staking</code></h4>
-<p>Whether <a href="/api/wallet#staking">staking &raquo;</a> is available in the wallet (boolean)</p>
+<p>Whether <a href="/api/wallet#staking">staking &raquo;</a> is available in the wallet. (boolean)</p>
 <!-- end config description -->
 
 <h3><a class="anchor" name="suggestions" href="#suggestions"><i class="anchor-icon"></i></a>Suggestions</h3>

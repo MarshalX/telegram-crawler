@@ -47,7 +47,6 @@
   <h1 id="dev_page_title">storyItem</h1>
   
   <div id="dev_page_content"><p>Represents a <a href="/api/stories">story</a>.</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/storyItem#merging-min-constructors">here »</a> for more info.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -94,7 +93,7 @@
 <tr>
 <td><strong>min</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
-<td>Full information about this story was omitted for space and performance reasons; use <a href="/method/stories.getStoriesByID">stories.getStoriesByID</a> to fetch full info about this story when and if needed.</td>
+<td>Full information about this story was omitted for space and performance reasons; use <a href="/method/stories.getStoriesByID">stories.getStoriesByID</a> to fetch full info about this story when and if needed.<br>If set, this constructor must be merged into the cached constructor as described <a href="/constructor/storyItem#merging-min-constructors">here</a>.</td>
 </tr>
 <tr>
 <td><strong>noforwards</strong></td>
@@ -119,7 +118,7 @@
 <tr>
 <td><strong>out</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.16?<a href="/constructor/true">true</a></td>
-<td>indicates whether we sent this story.</td>
+<td>indicates whether we sent this story.<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless the story was posted by a user and the story wasn&#39;t posted by the current user, see <a href="/constructor/storyItem#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>id</strong></td>
@@ -169,22 +168,22 @@
 <tr>
 <td><strong>privacy</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/PrivacyRule">PrivacyRule</a>&gt;</td>
-<td><a href="/api/privacy">Privacy rules</a> indicating who can and can&#39;t view this story</td>
+<td><a href="/api/privacy">Privacy rules</a> indicating who can and can&#39;t view this story<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless the story was posted by a user and the story wasn&#39;t posted by the current user, see <a href="/constructor/storyItem#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>views</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/StoryViews">StoryViews</a></td>
-<td>View date and reaction information</td>
+<td>View date and reaction information<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless the story was posted by a user and the story wasn&#39;t posted by the current user, see <a href="/constructor/storyItem#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>sent_reaction</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.15?<a href="/type/Reaction">Reaction</a></td>
-<td>The reaction we sent.</td>
+<td>The reaction we sent.<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless the story was posted by a user and the story wasn&#39;t posted by the current user, see <a href="/constructor/storyItem#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>albums</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.19?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/int">int</a>&gt;</td>
-<td><a href="/api/stories#story-albums">Albums</a> this story is part of.</td>
+<td><a href="/api/stories#story-albums">Albums</a> this story is part of.<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless the story was posted by a user and the story wasn&#39;t posted by the current user, see <a href="/constructor/storyItem#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>music</strong></td>
@@ -196,30 +195,30 @@
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/StoryItem">StoryItem</a></p>
 <h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
-<p>If the <code>min</code> flag of the received constructor is set, the following fields must be ignored, keeping the cached values:</p>
-<!-- start storyItem ignored min fields -->
+<!-- start storyItem min rules -->
 
+<p>If the <code>min</code> flag of the received constructor is set and a constructor is cached, the following fields of the received constructor must be ignored, keeping the cached values:</p>
 <ul>
-<li><code>out</code></li>
-<li><code>privacy</code></li>
-<li><code>views</code></li>
-<li><code>sent_reaction</code></li>
-<li><code>albums</code></li>
+<li><code>out</code> - Unless the story was posted by a user and the story wasn&#39;t posted by the current user.</li>
+<li><code>privacy</code> - Unless the story was posted by a user and the story wasn&#39;t posted by the current user.</li>
+<li><code>views</code> - Unless the story was posted by a user and the story wasn&#39;t posted by the current user.</li>
+<li><code>sent_reaction</code> - Unless the story was posted by a user and the story wasn&#39;t posted by the current user.</li>
+<li><code>albums</code> - Unless the story was posted by a user and the story wasn&#39;t posted by the current user.</li>
 </ul>
-<!-- end storyItem ignored min fields -->
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<!-- end storyItem min rules -->
 
 <h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
 <h4><a class="anchor" name="privacy-settings" href="#privacy-settings"><i class="anchor-icon"></i></a><a href="/api/privacy">Privacy settings</a></h4>
 <p>Telegram allows users to specify granular privacy settings, choosing which users can or can&#39;t interact with them in certain ways.</p>
 <h4><a class="anchor" name="stories-getstoriesbyid" href="#stories-getstoriesbyid"><i class="anchor-icon"></i></a><a href="/method/stories.getStoriesByID">stories.getStoriesByID</a></h4>
 <p>Obtain full info about a set of <a href="/api/stories">stories</a> by their IDs.</p>
+<h4><a class="anchor" name="storyitem" href="#storyitem"><i class="anchor-icon"></i></a><a href="/constructor/storyItem">storyItem</a></h4>
+<p>Represents a <a href="/api/stories">story</a>.</p>
 <h4><a class="anchor" name="telegram-stories" href="#telegram-stories"><i class="anchor-icon"></i></a><a href="/api/stories">Telegram Stories</a></h4>
 <p>Telegram users and channels can easily post and view stories through the API.</p>
 <h4><a class="anchor" name="styled-text-with-message-entities" href="#styled-text-with-message-entities"><i class="anchor-icon"></i></a><a href="/api/entities">Styled text with message entities</a></h4>
 <p>How to create styled text with message entities</p>
-<h4><a class="anchor" name="storyitem" href="#storyitem"><i class="anchor-icon"></i></a><a href="/constructor/storyItem">storyItem</a></h4>
-<p>Represents a <a href="/api/stories">story</a>.</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/storyItem#merging-min-constructors">here »</a> for more info.</p>
 </div>
   
 </div>

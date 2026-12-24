@@ -47,7 +47,6 @@
   <h1 id="dev_page_title">pollResults</h1>
   
   <div id="dev_page_content"><p>Results of poll</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/pollResults#merging-min-constructors">here »</a> for more info.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -79,22 +78,22 @@
 <tr>
 <td><strong>min</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
-<td>Similar to <a href="/api/min">min</a> objects, used for poll constructors that are the same for all users so they don&#39;t have the option chosen by the current user (you can use <a href="/method/messages.getPollResults">messages.getPollResults</a> to get the full poll results).</td>
+<td>Similar to <a href="/api/min">min</a> objects, used for poll constructors that are the same for all users so they don&#39;t have the option chosen by the current user (you can use <a href="/method/messages.getPollResults">messages.getPollResults</a> to get the full poll results).<br>If set, this constructor must be merged into the cached constructor as described <a href="/constructor/pollResults#merging-min-constructors">here</a>.</td>
 </tr>
 <tr>
 <td><strong>has_unread_votes</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.6?<a href="/constructor/true">true</a></td>
-<td>Whether there are unread votes in this non-anonymous poll, see <a href="/api/poll#unread-poll-votes">polls »</a></td>
+<td>Whether there are unread votes in this non-anonymous poll, see <a href="/api/poll#unread-poll-votes">polls »</a><br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>can_view_stats</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/constructor/true">true</a></td>
-<td>Whether the current user can view detailed <a href="/api/stats#poll-statistics">poll statistics »</a></td>
+<td>Whether the current user can view detailed <a href="/api/stats#poll-statistics">poll statistics »</a><br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>results</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/PollAnswerVoters">PollAnswerVoters</a>&gt;</td>
-<td>Poll results</td>
+<td>Poll results<br>If the <code>min</code> flag is set, the <code>chosen</code> field of each element of this field must be ignored; the <code>recent_voters</code> field of each element of this field must be ignored unless no constructor is cached and <code>creator</code> of the associated <a href="/constructor/poll">poll</a> is not set, or the associated <a href="/constructor/poll">poll</a> wasn&#39;t received and <code>creator</code> of the cached constructor is not set, or the associated <a href="/constructor/poll">poll</a> wasn&#39;t received and <code>hide_results_until_close</code> of the cached constructor is not set, or the associated <a href="/constructor/poll">poll</a> was received and <code>hide_results_until_close</code> of the associated <a href="/constructor/poll">poll</a> is not set, or <code>creator</code> of the associated <a href="/constructor/poll">poll</a> is not set and <code>creator</code> of the cached constructor is not set; the <code>correct</code> field of each element of this field must be ignored unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>total_voters</strong></td>
@@ -109,54 +108,59 @@
 <tr>
 <td><strong>solution</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/string">string</a></td>
-<td>Explanation of quiz solution</td>
+<td>Explanation of quiz solution<br>If the <code>min</code> flag is set, this field must be ignored unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>solution_entities</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/MessageEntity">MessageEntity</a>&gt;</td>
-<td><a href="/api/entities">Message entities for styled text in quiz solution</a></td>
+<td><a href="/api/entities">Message entities for styled text in quiz solution</a><br>If the <code>min</code> flag is set, this field must be ignored unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>solution_media</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.5?<a href="/type/MessageMedia">MessageMedia</a></td>
-<td>Optional media attachment shown alongside the quiz solution explanation</td>
+<td>Optional media attachment shown alongside the quiz solution explanation<br>If the <code>min</code> flag is set, this field must be ignored unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set, see <a href="/constructor/pollResults#merging-min-constructors">here</a> for more info.</td>
 </tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/PollResults">PollResults</a></p>
 <h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
-<p>If the <code>min</code> flag of the received constructor is set, the following fields must be ignored, keeping the cached values:</p>
-<!-- start pollResults ignored min fields -->
+<!-- start pollResults min rules -->
 
+<p>If the <code>min</code> flag of the received constructor is set, it must be discarded if a constructor is cached and a <a href="/method/messages.sendVote">messages.sendVote</a> query for the poll is pending.</p>
+<p>Otherwise, the following fields of the received constructor must be ignored, keeping the cached values:</p>
 <ul>
 <li><code>has_unread_votes</code></li>
 <li><code>can_view_stats</code></li>
+<li><code>solution</code> - Unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
+<li><code>solution_entities</code> - Unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
+<li><code>solution_media</code> - Unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
 <li><code>results[].chosen</code></li>
-<li><code>results[].correct</code> - Unless <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
-<li><code>results[].recent_voters</code> - Unless <code>creator</code> of the associated <a href="/constructor/poll">poll</a> is not set, or <code>hide_results_until_close</code> of the associated <a href="/constructor/poll">poll</a> is not set.</li>
-<li><code>solution</code> - Unless <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
-<li><code>solution_entities</code> - Unless <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
-<li><code>solution_media</code> - Unless <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
+<li><code>results[].recent_voters</code> - Unless no constructor is cached and <code>creator</code> of the associated <a href="/constructor/poll">poll</a> is not set, or the associated <a href="/constructor/poll">poll</a> wasn&#39;t received and <code>creator</code> of the cached constructor is not set, or the associated <a href="/constructor/poll">poll</a> wasn&#39;t received and <code>hide_results_until_close</code> of the cached constructor is not set, or the associated <a href="/constructor/poll">poll</a> was received and <code>hide_results_until_close</code> of the associated <a href="/constructor/poll">poll</a> is not set, or <code>creator</code> of the associated <a href="/constructor/poll">poll</a> is not set and <code>creator</code> of the cached constructor is not set.</li>
+<li><code>results[].correct</code> - Unless the associated <a href="/constructor/poll">poll</a> was received and <code>closed</code> of the associated <a href="/constructor/poll">poll</a> is set.</li>
 </ul>
-<!-- end pollResults ignored min fields -->
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<!-- end pollResults min rules -->
 
 <h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
 <h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
 <p>In some situations user and channel constructors have reduced set of fields present (although id is always there) and min flag set.</p>
 <h4><a class="anchor" name="messages-getpollresults" href="#messages-getpollresults"><i class="anchor-icon"></i></a><a href="/method/messages.getPollResults">messages.getPollResults</a></h4>
 <p>Get poll results</p>
+<h4><a class="anchor" name="pollresults" href="#pollresults"><i class="anchor-icon"></i></a><a href="/constructor/pollResults">pollResults</a></h4>
+<p>Results of poll</p>
 <h4><a class="anchor" name="polls-and-quizzes" href="#polls-and-quizzes"><i class="anchor-icon"></i></a><a href="/api/poll">Polls and quizzes</a></h4>
 <p>Telegram allows sending polls and quizzes, that can be voted on by thousands, if not millions of users in chats and channels.</p>
 <h4><a class="anchor" name="channel-statistics" href="#channel-statistics"><i class="anchor-icon"></i></a><a href="/api/stats">Channel statistics</a></h4>
 <p>Telegram offers detailed channel statistics for channels and supergroups.</p>
-<h4><a class="anchor" name="styled-text-with-message-entities" href="#styled-text-with-message-entities"><i class="anchor-icon"></i></a><a href="/api/entities">Styled text with message entities</a></h4>
-<p>How to create styled text with message entities</p>
-<h4><a class="anchor" name="pollresults" href="#pollresults"><i class="anchor-icon"></i></a><a href="/constructor/pollResults">pollResults</a></h4>
-<p>Results of poll</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/pollResults#merging-min-constructors">here »</a> for more info.</p>
 <h4><a class="anchor" name="poll" href="#poll"><i class="anchor-icon"></i></a><a href="/constructor/poll">poll</a></h4>
 <p>Poll</p>
+<h4><a class="anchor" name="styled-text-with-message-entities" href="#styled-text-with-message-entities"><i class="anchor-icon"></i></a><a href="/api/entities">Styled text with message entities</a></h4>
+<p>How to create styled text with message entities</p>
+<h4><a class="anchor" name="messages-sendvote" href="#messages-sendvote"><i class="anchor-icon"></i></a><a href="/method/messages.sendVote">messages.sendVote</a></h4>
+<p>Vote in a <a href="/constructor/poll">poll</a></p>
+<p>Starting from layer 159, the vote will be sent from the peer specified using <a href="/method/messages.saveDefaultSendAs">messages.saveDefaultSendAs</a>.</p>
+<p>Before voting, clients should check that the user is actually allowed to vote: voting is not possible if the poll is closed, if it is <a href="/api/poll#subscriber-only-polls">subscriber-only »</a> and the user is not an eligible subscriber, or if it is <a href="/api/poll#country-restricted-polls">country-restricted »</a> and the user&#39;s <a href="/api/config#phone-country-iso2"><code>phone_country_iso2</code> »</a> is not in the poll&#39;s allowed country list. See <a href="/api/poll#vote-restrictions">vote restrictions »</a> for the full list of conditions.</p>
 </div>
   
 </div>

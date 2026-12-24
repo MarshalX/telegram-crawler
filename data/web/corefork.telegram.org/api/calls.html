@@ -131,9 +131,34 @@
 
 <a href='/method/messages.getVoipModels'>messages.getVoipModels</a>#208de40b version:<a href='/type/int'>int</a> = <a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/VoipModel'>VoipModel</a>&gt;;</code></pre>
 
-<p>Opus DRED (Deep REDundancy) is an extension of the Opus audio codec used in calls: each audio packet also contains a compressed copy of the preceding audio, used by the receiver to rebuild the audio of lost packets.  </p>
-<p>The neural network weights needed by DRED can be downloaded from the server, instead of being bundled with the client: pass to <a href="/method/messages.getVoipModels">messages.getVoipModels</a> the version of the models supported by the local build of tgcalls (<code>1</code> in the current official clients), download the <code>document</code> of the first returned <a href="/constructor/voipModel">voipModel</a>, store it for future calls and pass its contents to tgcalls when starting a one-to-one or <a href="/api/group-calls">group call &raquo;</a>.  </p>
-<p>If no models are returned or the download fails, make the call without DRED.  </p>
+<p>Calls recover lost audio packets using <a href="https://datatracker.ietf.org/doc/draft-ietf-mlcodec-opus-dred/">DRED (Deep REDundancy)</a>, an extension of the Opus audio codec: the sender adds to each Opus packet up to 1 second of compressed copies of the preceding audio, used by the receiver to rebuild the audio of lost packets.  </p>
+<p>When receiving DRED, clients also enable the neural packet loss concealment of Opus, which synthesizes the audio of lost packets that can&#39;t be rebuilt from DRED.  </p>
+<p>Both features need the weights of the neural networks of libopus (about 2 MB), which are downloaded from the server instead of being bundled with the client.</p>
+<p>Pass to <a href="/method/messages.getVoipModels">messages.getVoipModels</a> the version of the weights format supported by the local build of libopus: version <code>1</code> is the blob written by <code>dnn/write_lpcnet_weights.c</code> of libopus 1.6.1 (1998208 bytes), passed to tgcalls as-is.  </p>
+<p>The server may also return models of older versions than the passed one (e.g. passing <code>2</code> currently returns the version <code>1</code> model): use the first returned <a href="/constructor/voipModel">voipModel</a> whose <code>version</code> is supported by the local build of libopus.  </p>
+<p>Download its <code>document</code>, check that its size matches the one expected by the local build of libopus (official clients also check its SHA-256 hash), and store it outside of the media cache, for use in all future calls; to refresh the <a href="/api/file_reference">file reference &raquo;</a> of the <code>document</code>, invoke <a href="/method/messages.getVoipModels">messages.getVoipModels</a> again.  </p>
+<p>Official clients start the download when a call starts, if the weights aren&#39;t already stored: <a href="/api/group-calls">group calls &raquo;</a> wait for the download for at most a few seconds, one-to-one calls don&#39;t wait.  </p>
+<p>If no models are returned, the download fails or the weights aren&#39;t ready when the call starts, the call is made without DRED and without neural concealment, both when sending and receiving.</p>
+<h4><a class="anchor" name="dred-in-one-to-one-calls" href="#dred-in-one-to-one-calls"><i class="anchor-icon"></i></a>DRED in one-to-one calls</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/phoneCall'>phoneCall</a>#30535af5 flags:<a href='/type/%23'>#</a> p2p_allowed:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.5?<a href='/constructor/true'>true</a> video:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.6?<a href='/constructor/true'>true</a> conference_supported:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.8?<a href='/constructor/true'>true</a> id:<a href='/type/long'>long</a> access_hash:<a href='/type/long'>long</a> date:<a href='/type/int'>int</a> admin_id:<a href='/type/long'>long</a> participant_id:<a href='/type/long'>long</a> g_a_or_b:<a href='/type/bytes'>bytes</a> key_fingerprint:<a href='/type/long'>long</a> protocol:<a href='/type/PhoneCallProtocol'>PhoneCallProtocol</a> connections:<a href='/type/Vector%20t'>Vector</a>&lt;<a href='/type/PhoneConnection'>PhoneConnection</a>&gt; start_date:<a href='/type/int'>int</a> custom_parameters:<a href='/mtproto/TL-combinators#conditional-fields'>flags</a>.7?<a href='/type/DataJSON'>DataJSON</a> = <a href='/type/PhoneCall'>PhoneCall</a>;</code></pre>
+
+<p>In one-to-one calls using tgcalls versions <code>10.0.0</code> and <code>11.0.0</code>, DRED is enabled unless the <code>audio_dred</code> key of the <a href="/constructor/phoneCall">phoneCall</a>.<code>custom_parameters</code> JSON object is <code>false</code>.  </p>
+<p>libopus picks the amount of redundancy based on the packet loss reported by the other party, adding none if no loss is reported.  </p>
+<p>Each party enables DRED independently: a party without DRED ignores the redundancy sent by the other party.</p>
+<h4><a class="anchor" name="dred-in-group-calls" href="#dred-in-group-calls"><i class="anchor-icon"></i></a>DRED in group calls</h4>
+<pre><code class="nohighlight tl"><a href='/constructor/help.appConfig'>help.appConfig</a>#dd18782e hash:<a href='/type/int'>int</a> config:<a href='/type/JSONValue'>JSONValue</a> = <a href='/type/help.AppConfig'>help.AppConfig</a>;
+
+&#45;--functions---
+
+<a href='/method/help.getAppConfig'>help.getAppConfig</a>#61e3f854 hash:<a href='/type/int'>int</a> = <a href='/type/help.AppConfig'>help.AppConfig</a>;</code></pre>
+
+<p>In <a href="/api/group-calls">group calls &raquo;</a>, the audio is relayed by the server, so senders can&#39;t know the packet loss of each listener: instead, senders tell libopus to expect a fixed packet loss percentage regardless of the actual loss, so that redundancy is added to every packet; the percentage is contained in the <code>group_call_dred_loss</code> <a href="/api/config#client-configuration">client configuration &raquo;</a> parameter:</p>
+<ul>
+<li>If absent or <code>true</code>, the packet loss percentage is <code>25</code>.</li>
+<li>If <code>false</code> or <code>0</code>, DRED is disabled when sending.</li>
+<li>Otherwise, it&#39;s the packet loss percentage, between <code>0</code> and <code>100</code>.</li>
+</ul>
+<p>DRED isn&#39;t used for the audio of <a href="/api/group-calls#presentations">presentations &raquo;</a>, or when receiving a group call in <a href="/api/group-calls#stream-mode">stream mode &raquo;</a>.</p>
 <h3><a class="anchor" name="call-rating" href="#call-rating"><i class="anchor-icon"></i></a>Call rating</h3>
 <pre><code class="nohighlight tl">---functions---
 

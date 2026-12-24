@@ -47,7 +47,6 @@
   <h1 id="dev_page_title">messageReactions</h1>
   
   <div id="dev_page_content"><p><a href="/api/reactions">Message reactions »</a></p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/messageReactions#merging-min-constructors">here »</a> for more info.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -79,7 +78,7 @@
 <tr>
 <td><strong>min</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
-<td>Similar to <a href="/api/min">min</a> objects, used for <a href="/api/reactions">message reaction »</a> constructors that are the same for all users so they don&#39;t have the reactions sent by the current user (you can use <a href="/method/messages.getMessagesReactions">messages.getMessagesReactions</a> to get the full reaction info).</td>
+<td>Similar to <a href="/api/min">min</a> objects, used for <a href="/api/reactions">message reaction »</a> constructors that are the same for all users so they don&#39;t have the reactions sent by the current user (you can use <a href="/method/messages.getMessagesReactions">messages.getMessagesReactions</a> to get the full reaction info).<br>If set, this constructor must be merged into the cached constructor as described <a href="/constructor/messageReactions#merging-min-constructors">here</a>.</td>
 </tr>
 <tr>
 <td><strong>can_see_list</strong></td>
@@ -94,32 +93,34 @@
 <tr>
 <td><strong>results</strong></td>
 <td align="center"><a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/ReactionCount">ReactionCount</a>&gt;</td>
-<td>Reactions</td>
+<td>Reactions<br>If the <code>min</code> flag is set, the <code>chosen_order</code> field of each element of this field must be ignored if a constructor is cached unless <code>min</code> of the cached constructor is set, see <a href="/constructor/messageReactions#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>recent_reactions</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.1?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/MessagePeerReaction">MessagePeerReaction</a>&gt;</td>
-<td>List of recent peers and their reactions</td>
+<td>List of recent peers and their reactions<br>If the <code>min</code> flag is set, the <code>big</code> field of each element of this field must be ignored if a constructor is cached unless <code>min</code> of the cached constructor is set; the <code>unread</code> field of each element of this field must be ignored if a constructor is cached unless <code>min</code> of the cached constructor is set, see <a href="/constructor/messageReactions#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>top_reactors</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.4?<a href="/type/Vector%20t">Vector</a>&lt;<a href="/type/MessageReactor">MessageReactor</a>&gt;</td>
-<td><a href="/api/reactions#paid-reactions">Paid Telegram Star reactions leaderboard »</a> for this message.</td>
+<td><a href="/api/reactions#paid-reactions">Paid Telegram Star reactions leaderboard »</a> for this message.<br>If the <code>min</code> flag is set, each element of this field must be ignored unless <code>my</code> of the array element is not set, see <a href="/constructor/messageReactions#merging-min-constructors">here</a> for more info.</td>
 </tr>
 </tbody>
 </table>
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/MessageReactions">MessageReactions</a></p>
 <h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
-<p>If the <code>min</code> flag of the received constructor is set, the following fields must be ignored, keeping the values of the cached non-<code>min</code> constructor:</p>
-<!-- start messageReactions ignored min fields -->
+<!-- start messageReactions min rules -->
 
+<p>If the <code>min</code> flag of the received constructor is set, the following fields of the received constructor must be ignored, keeping the cached values:</p>
 <ul>
-<li><code>results[].chosen_order</code></li>
-<li><code>recent_reactions[].unread</code></li>
 <li><code>top_reactors[]</code> - Unless <code>my</code> of the array element is not set.</li>
+<li><code>recent_reactions[].big</code> - Unless no constructor is cached, or <code>min</code> of the cached constructor is set.</li>
+<li><code>recent_reactions[].unread</code> - Unless no constructor is cached, or <code>min</code> of the cached constructor is set.</li>
+<li><code>results[].chosen_order</code> - Unless no constructor is cached, or <code>min</code> of the cached constructor is set.</li>
 </ul>
-<!-- end messageReactions ignored min fields -->
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<!-- end messageReactions min rules -->
 
 <h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
 <h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
@@ -128,13 +129,12 @@
 <p>Telegram allows users to react on any message using specific emojis, triggering cute lottie animations.</p>
 <h4><a class="anchor" name="messages-getmessagesreactions" href="#messages-getmessagesreactions"><i class="anchor-icon"></i></a><a href="/method/messages.getMessagesReactions">messages.getMessagesReactions</a></h4>
 <p>Get <a href="/api/reactions">message reactions »</a></p>
+<h4><a class="anchor" name="messagereactions" href="#messagereactions"><i class="anchor-icon"></i></a><a href="/constructor/messageReactions">messageReactions</a></h4>
+<p><a href="/api/reactions">Message reactions »</a></p>
 <h4><a class="anchor" name="messages-getmessagereactionslist" href="#messages-getmessagereactionslist"><i class="anchor-icon"></i></a><a href="/method/messages.getMessageReactionsList">messages.getMessageReactionsList</a></h4>
 <p>Get <a href="/api/reactions">message reaction</a> list, along with the sender of each reaction.</p>
 <h4><a class="anchor" name="saved-messages" href="#saved-messages"><i class="anchor-icon"></i></a><a href="/api/saved-messages">Saved messages</a></h4>
 <p>The Saved Messages chat allows users to bookmark messages and media: it&#39;s a personal cloud storage for any messages or media you may want to send or forward there.</p>
-<h4><a class="anchor" name="messagereactions" href="#messagereactions"><i class="anchor-icon"></i></a><a href="/constructor/messageReactions">messageReactions</a></h4>
-<p><a href="/api/reactions">Message reactions »</a></p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/messageReactions#merging-min-constructors">here »</a> for more info.</p>
 </div>
   
 </div>

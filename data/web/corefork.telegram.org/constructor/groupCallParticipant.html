@@ -47,7 +47,6 @@
   <h1 id="dev_page_title">groupCallParticipant</h1>
   
   <div id="dev_page_content"><p>Describes a group call participant and their current state, see <a href="/api/group-calls#applying-group-call-updates">applying group call updates »</a>.</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here »</a> for more info.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -104,22 +103,22 @@
 <tr>
 <td><strong>min</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.8?<a href="/constructor/true">true</a></td>
-<td>If not set, the <code>volume</code> and <code>muted_by_you</code> fields can be safely used to overwrite locally cached information; otherwise, <code>volume</code> will contain valid information only if <code>volume_by_admin</code> is set both in the cache and in the received constructor.</td>
+<td>Whether this is a partial constructor.<br>If set, this constructor must be merged into the cached constructor as described <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a>.</td>
 </tr>
 <tr>
 <td><strong>muted_by_you</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.9?<a href="/constructor/true">true</a></td>
-<td>Whether this participant was muted by the current user</td>
+<td>Whether this participant was muted by the current user<br>If the <code>min</code> flag is set, this field must be ignored unless <code>left</code> of the received constructor is set, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>volume_by_admin</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.10?<a href="/constructor/true">true</a></td>
-<td>Whether our volume can only changed by an admin</td>
+<td>Whether our volume can only changed by an admin<br>If the <code>min</code> flag is set, this field must be ignored unless <code>volume_by_admin</code> of the cached constructor is set, or <code>left</code> of the received constructor is set, or <code>volume_by_admin</code> of the received constructor is not set, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>self</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
-<td>Whether this participant is the current user</td>
+<td>Whether this participant is the current user<br>If the <code>min</code> flag is set, this field must be ignored unless <code>source</code> of the cached constructor is not equal to <code>source</code> of the received constructor, or <code>left</code> of the received constructor is set, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>video_joined</strong></td>
@@ -134,12 +133,12 @@
 <tr>
 <td><strong>date</strong></td>
 <td align="center"><a href="/type/int">int</a></td>
-<td>When did this participant join the group call</td>
+<td>When did this participant join the group call<br>If the <code>min</code> flag is set, this field must be ignored unless <code>date</code> of the received constructor is not smaller than <code>date</code> of the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>active_date</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.3?<a href="/type/int">int</a></td>
-<td>When was this participant last active in the group call</td>
+<td>When was this participant last active in the group call<br>If the <code>min</code> flag is set, this field must be ignored unless <code>active_date</code> of the received constructor is not smaller than <code>active_date</code> of the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>source</strong></td>
@@ -149,7 +148,7 @@
 <tr>
 <td><strong>volume</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.7?<a href="/type/int">int</a></td>
-<td>Volume, between <code>1</code> and <code>20000</code>; <code>10000</code> represents 100% volume. If not set, the volume is set to 100%.</td>
+<td>Volume, between <code>1</code> and <code>20000</code>; <code>10000</code> represents 100% volume. If not set, the volume is set to 100%.<br>If the <code>min</code> flag is set, this field must be ignored unless <code>volume_by_admin</code> of the cached constructor is set, or <code>left</code> of the received constructor is set, or <code>volume_by_admin</code> of the received constructor is not set, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>about</strong></td>
@@ -181,23 +180,26 @@
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/GroupCallParticipant">GroupCallParticipant</a></p>
 <h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
-<p>If the <code>min</code> flag of the received constructor is set, the following fields must be ignored, keeping the values of the cached non-<code>min</code> constructor:</p>
-<!-- start groupCallParticipant ignored min fields -->
+<!-- start groupCallParticipant min rules -->
 
+<p>If the <code>min</code> flag of the received constructor is set, it must be discarded if no constructor is cached and <code>left</code> of the received constructor is not set.</p>
+<p>Otherwise, the following fields of the received constructor must be ignored, keeping the cached values:</p>
 <ul>
-<li><code>muted_by_you</code></li>
-<li><code>volume_by_admin</code> - Unless <code>volume_by_admin</code> of the cached constructor is set and <code>volume_by_admin</code> of the received constructor is set.</li>
-<li><code>self</code> - Unless <code>source</code> of the received constructor is not equal to <code>source</code> of the cached constructor.</li>
-<li><code>volume</code> - Unless <code>volume_by_admin</code> of the cached constructor is set and <code>volume_by_admin</code> of the received constructor is set.</li>
+<li><code>muted_by_you</code> - Unless <code>left</code> of the received constructor is set.</li>
+<li><code>volume_by_admin</code> - Unless <code>volume_by_admin</code> of the cached constructor is set, or <code>left</code> of the received constructor is set, or <code>volume_by_admin</code> of the received constructor is not set.</li>
+<li><code>self</code> - Unless <code>source</code> of the cached constructor is not equal to <code>source</code> of the received constructor, or <code>left</code> of the received constructor is set.</li>
+<li><code>date</code> - Unless <code>date</code> of the received constructor is not smaller than <code>date</code> of the cached constructor.</li>
+<li><code>active_date</code> - Unless <code>active_date</code> of the received constructor is not smaller than <code>active_date</code> of the cached constructor.</li>
+<li><code>volume</code> - Unless <code>volume_by_admin</code> of the cached constructor is set, or <code>left</code> of the received constructor is set, or <code>volume_by_admin</code> of the received constructor is not set.</li>
 </ul>
-<!-- end groupCallParticipant ignored min fields -->
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<!-- end groupCallParticipant min rules -->
 
 <h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
 <h4><a class="anchor" name="group-calls" href="#group-calls"><i class="anchor-icon"></i></a><a href="/api/group-calls">Group calls</a></h4>
 <p>How to start, join and manage group calls and video chats.</p>
 <h4><a class="anchor" name="groupcallparticipant" href="#groupcallparticipant"><i class="anchor-icon"></i></a><a href="/constructor/groupCallParticipant">groupCallParticipant</a></h4>
 <p>Describes a group call participant and their current state, see <a href="/api/group-calls#applying-group-call-updates">applying group call updates »</a>.</p>
-<p>If the <code>min</code> flag is set, some information must be kept from the cached constructor, see <a href="/constructor/groupCallParticipant#merging-min-constructors">here »</a> for more info.</p>
 </div>
   
 </div>

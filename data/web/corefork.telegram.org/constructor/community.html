@@ -47,7 +47,6 @@
   <h1 id="dev_page_title">community</h1>
   
   <div id="dev_page_content"><p>Represents a community.</p>
-<p>If the <code>min</code> flag is set, some fields must not be applied over the cached constructor, see <a href="/constructor/community#merging-min-constructors">here »</a> for the full list.</p>
 <p><div class="clearfix">
   <ul class="dev_layer_select slightly-pull-right nav nav-pills">
     <li class="dropdown">
@@ -79,17 +78,17 @@
 <tr>
 <td><strong>creator</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.0?<a href="/constructor/true">true</a></td>
-<td>Whether the current user is the creator of the community</td>
+<td>Whether the current user is the creator of the community<br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>left</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.2?<a href="/constructor/true">true</a></td>
-<td>If set, the current user is not a member of any chat of the community</td>
+<td>If set, the current user is not a member of any chat of the community<br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>min</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.12?<a href="/constructor/true">true</a></td>
-<td>See <a href="/api/min">min »</a></td>
+<td>See <a href="/api/min">min »</a><br>If set, this constructor must be merged into the cached constructor as described <a href="/constructor/community#merging-min-constructors">here</a>.</td>
 </tr>
 <tr>
 <td><strong>flags2</strong></td>
@@ -99,7 +98,7 @@
 <tr>
 <td><strong>collapsed_in_dialogs</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags2</a>.20?<a href="/constructor/true">true</a></td>
-<td>Whether all chats of the community are <a href="/api/communities#communities-in-the-chat-list">collapsed into a single row of the chat list »</a>.</td>
+<td>Whether all chats of the community are <a href="/api/communities#communities-in-the-chat-list">collapsed into a single row of the chat list »</a>.<br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>id</strong></td>
@@ -109,7 +108,7 @@
 <tr>
 <td><strong>access_hash</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.13?<a href="/type/long">long</a></td>
-<td>Access hash, see <a href="/api/peers#access-hash">here »</a> for more info</td>
+<td>Access hash, see <a href="/api/peers#access-hash">here »</a> for more info<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless <code>access_hash</code> of the cached constructor is not set, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>title</strong></td>
@@ -124,12 +123,12 @@
 <tr>
 <td><strong>date</strong></td>
 <td align="center"><a href="/type/int">int</a></td>
-<td>Date when the user joined the community, or when the community was created if the user is not a member</td>
+<td>Date when the user joined the community, or when the community was created if the user is not a member<br>If the <code>min</code> flag is set, this field must be ignored if a constructor is cached unless <code>date</code> of the cached constructor is not set, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>admin_rights</strong></td>
 <td align="center"><a href="/mtproto/TL-combinators#conditional-fields">flags</a>.14?<a href="/type/ChatAdminRights">ChatAdminRights</a></td>
-<td>Rights of the current user, if they&#39;re an administrator of the community, see <a href="/api/communities#managing-a-community">here »</a> for more info on the rights used in communities.</td>
+<td>Rights of the current user, if they&#39;re an administrator of the community, see <a href="/api/communities#managing-a-community">here »</a> for more info on the rights used in communities.<br>If the <code>min</code> flag is set, this field must be ignored, see <a href="/constructor/community#merging-min-constructors">here</a> for more info.</td>
 </tr>
 <tr>
 <td><strong>default_banned_rights</strong></td>
@@ -141,29 +140,32 @@
 <h3><a class="anchor" name="type" href="#type"><i class="anchor-icon"></i></a>Type</h3>
 <p><a href="/type/Chat">Chat</a></p>
 <h3><a class="anchor" name="merging-min-constructors" href="#merging-min-constructors"><i class="anchor-icon"></i></a>Merging min constructors</h3>
-<p>If the <code>min</code> flag of the received constructor is set, the following fields must be ignored, keeping the cached values:</p>
-<!-- start community ignored min fields -->
+<!-- start community min rules -->
 
+<p>If the <code>min</code> flag of the received constructor is set, the following fields of the received constructor must be ignored:</p>
 <ul>
 <li><code>creator</code></li>
 <li><code>left</code></li>
 <li><code>collapsed_in_dialogs</code></li>
-<li><code>access_hash</code> - Unless <code>access_hash</code> of the cached constructor is not set.</li>
-<li><code>date</code></li>
 <li><code>admin_rights</code></li>
 </ul>
-<!-- end community ignored min fields -->
+<p>If a constructor is cached, the following fields must also be ignored, keeping the cached values:</p>
+<ul>
+<li><code>access_hash</code> - Unless <code>access_hash</code> of the cached constructor is not set.</li>
+<li><code>date</code> - Unless <code>date</code> of the cached constructor is not set.</li>
+</ul>
+<p>All other fields must be applied as if the <code>min</code> flag wasn&#39;t set.</p>
+<!-- end community min rules -->
 
 <h3><a class="anchor" name="related-pages" href="#related-pages"><i class="anchor-icon"></i></a>Related pages</h3>
+<h4><a class="anchor" name="community" href="#community"><i class="anchor-icon"></i></a><a href="/constructor/community">community</a></h4>
+<p>Represents a community.</p>
 <h4><a class="anchor" name="min-constructors" href="#min-constructors"><i class="anchor-icon"></i></a><a href="/api/min">Min constructors</a></h4>
 <p>In some situations user and channel constructors have reduced set of fields present (although id is always there) and min flag set.</p>
 <h4><a class="anchor" name="telegram-communities" href="#telegram-communities"><i class="anchor-icon"></i></a><a href="/api/communities">Telegram communities</a></h4>
 <p>Communities group supergroups, channels and bots dedicated to the same topic.</p>
 <h4><a class="anchor" name="peer-database" href="#peer-database"><i class="anchor-icon"></i></a><a href="/api/peers">Peer database</a></h4>
 <p>Many constructors in the API need to be stored in a local database upon reception and should only ever be updated reactively (passively) when received via updates or by other means (as specified in the documentation), to avoid overloading the server by continuously requesting changes for the same unchanged information.</p>
-<h4><a class="anchor" name="community" href="#community"><i class="anchor-icon"></i></a><a href="/constructor/community">community</a></h4>
-<p>Represents a community.</p>
-<p>If the <code>min</code> flag is set, some fields must not be applied over the cached constructor, see <a href="/constructor/community#merging-min-constructors">here »</a> for the full list.</p>
 </div>
   
 </div>
