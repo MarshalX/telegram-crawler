@@ -69,6 +69,9 @@ PASSPORT_SSID_REGEX = r'passport_ssid=[a-z0-9]+_[a-z0-9]+_[a-z0-9]+'
 PASSPORT_SSID_TEMPLATE = f'passport_ssid={DYNAMIC_PART_MOCK}'
 NONCE_REGEX = r'"nonce":"[a-z0-9]+_[a-z0-9]+_[a-z0-9]+'
 NONCE_TEMPLATE = f'"nonce":"{DYNAMIC_PART_MOCK}'
+JS_API_HASH_REGEX = r'(apiHash = ")[a-f0-9]+(?=")'
+JS_NONCE_REGEX = r'(nonce: ")[a-f0-9]+(?=")'
+JS_TOKEN_TEMPLATE = rf'\g<1>{DYNAMIC_PART_MOCK}'
 PROXY_CONFIG_SUB_NET_REGEX = r'\d+\.\d+:8888;'
 PROXY_CONFIG_SUB_NET_TEMPLATE = 'X.X:8888;'
 TRANSLATE_SUGGESTION_REGEX = r'<div class="tr-value-suggestion">(.?)+</div>'
@@ -1172,6 +1175,8 @@ async def _crawl(url: str, session: httpx.AsyncClient, output_dir: str):
     content = re.sub(PAGE_API_HASH_REGEX, PAGE_API_HASH_TEMPLATE, content)
     content = re.sub(PASSPORT_SSID_REGEX, PASSPORT_SSID_TEMPLATE, content)
     content = re.sub(NONCE_REGEX, NONCE_TEMPLATE, content)
+    content = re.sub(JS_API_HASH_REGEX, JS_TOKEN_TEMPLATE, content, flags=re.IGNORECASE)
+    content = re.sub(JS_NONCE_REGEX, JS_TOKEN_TEMPLATE, content)
     content = re.sub(PROXY_CONFIG_SUB_NET_REGEX, PROXY_CONFIG_SUB_NET_TEMPLATE, content)
     content = re.sub(SPARKLE_SIG_REGEX, SPARKLE_SIG_TEMPLATE, content)
     content = re.sub(SPARKLE_SE_REGEX, SPARKLE_SE_TEMPLATE, content)
